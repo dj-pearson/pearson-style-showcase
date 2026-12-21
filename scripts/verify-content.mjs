@@ -34,7 +34,7 @@ export function diffArticles(expectedSlugs, rows) {
   return { missing, unpublished, ok: missing.length === 0 && unpublished.length === 0 };
 }
 
-function readCredentials() {
+export function readCredentials() {
   let url = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
   let key = process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY;
 
