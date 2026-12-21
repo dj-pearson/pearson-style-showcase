@@ -3,17 +3,24 @@ import { Resend } from 'npm:resend@2.0.0';
 import { validateEmail } from './validation.ts';
 import { getCorsHeaders } from '../_shared/cors.ts';
 import { checkRateLimit, getClientIdentifier } from '../_shared/rate-limiter.ts';
-import { generateConfirmationToken } from '../_shared/newsletter-tokens.ts';
+import { generateConfirmationToken, signUnsubscribeToken } from '../_shared/newsletter-tokens.ts';
 import {
   NEWSLETTER_FROM,
   NEWSLETTER_REPLY_TO,
   confirmPageUrl,
   confirmationEmail,
+  listUnsubscribeHeaders,
+  oneClickUnsubscribeUrl,
+  unsubscribePageUrl,
 } from '../_shared/newsletter-emails.ts';
+import { parseNewsletterSource } from '../_shared/newsletter-consent.ts';
+import { postalAddress } from '../_shared/newsletter-config.ts';
 import { decideSignupAction, type ExistingSubscriber } from './policy.ts';
 
 interface SubscribeRequest {
   email: string;
+  /** Which form this came from; see NEWSLETTER_SOURCES. */
+  source?: string;
 }
 
 // 5 signups per client IP per hour. Keyed with the shared getClientIdentifier,
@@ -82,6 +89,11 @@ const handler = async (req: Request): Promise<Response> => {
       });
     }
 
+    const source = parseNewsletterSource(body?.source);
+    if (source === undefined) {
+      return json({ error: 'Unknown source' }, 400, corsHeaders);
+    }
+
     const email = rawEmail.trim().toLowerCase();
 
     const supabase = createClient(
@@ -114,7 +126,11 @@ const handler = async (req: Request): Promise<Response> => {
     }
 
     const { token, hash } = await generateConfirmationToken();
+    const subscriberId = (existing as ExistingSubscriber | null)?.id ?? crypto.randomUUID();
+    // consent_basis is left alone: asking is not agreeing. newsletter-confirm
+    // records it on the click.
     const pending = {
+      source,
       active: false,
       confirmed_at: null,
       confirmation_token_hash: hash,
@@ -124,7 +140,7 @@ const handler = async (req: Request): Promise<Response> => {
     if (action === 'insert') {
       const { error: insertError } = await supabase
         .from('newsletter_subscribers')
-        .insert([{ email, ...pending }]);
+        .insert([{ id: subscriberId, email, ...pending }]);
 
       if (insertError) {
         // 23505: a concurrent request for the same address inserted first and
@@ -147,7 +163,14 @@ const handler = async (req: Request): Promise<Response> => {
       }
     }
 
-    const confirmation = confirmationEmail(confirmPageUrl(token));
+    // The confirmation carries an unsubscribe too, for someone who was signed up
+    // by a stranger. Confirming needs the same secret, so it is normally set.
+    const secret = Deno.env.get('NEWSLETTER_TOKEN_SECRET') ?? '';
+    const unsubscribeToken = secret ? await signUnsubscribeToken(subscriberId, secret) : null;
+    const confirmation = confirmationEmail(confirmPageUrl(token), {
+      postalAddress: postalAddress(),
+      unsubscribeUrl: unsubscribeToken ? unsubscribePageUrl(unsubscribeToken) : undefined,
+    });
     const resend = new Resend(Deno.env.get('RESEND_API'));
     const { error: sendError } = await resend.emails.send({
       from: NEWSLETTER_FROM,
@@ -156,6 +179,9 @@ const handler = async (req: Request): Promise<Response> => {
       subject: confirmation.subject,
       html: confirmation.html,
       text: confirmation.text,
+      ...(unsubscribeToken && {
+        headers: listUnsubscribeHeaders(oneClickUnsubscribeUrl(unsubscribeToken)),
+      }),
     });
 
     if (sendError) {

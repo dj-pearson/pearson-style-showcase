@@ -11,7 +11,12 @@
  *   invalid    no row holds this token
  * Server faults are 5xx.
  *
- * Needs NEWSLETTER_TOKEN_SECRET (to sign the unsubscribe link) and RESEND_API.
+ * The click is also the consent record: it sets consent_basis, consented_at and
+ * nurture_enrolled_at (LEAP-007).
+ *
+ * Needs NEWSLETTER_TOKEN_SECRET (to sign the unsubscribe link), RESEND_API and
+ * NEWSLETTER_POSTAL_ADDRESS. Without the address the subscription still stands
+ * but the welcome email is not sent.
  */
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.51.0';
 import { Resend } from 'npm:resend@2.0.0';
@@ -30,6 +35,8 @@ import {
   unsubscribePageUrl,
   welcomeEmail,
 } from '../_shared/newsletter-emails.ts';
+import { consentRecord } from '../_shared/newsletter-consent.ts';
+import { isSendingEnabled, postalAddress } from '../_shared/newsletter-config.ts';
 import { decideConfirmAction, wonConfirmRace } from './policy.ts';
 
 const CONFIRM_RATE_LIMIT = {
@@ -109,6 +116,8 @@ const handler = async (req: Request): Promise<Response> => {
         confirmed_at: now,
         subscribed_at: now,
         unsubscribed_at: null,
+        ...consentRecord('double_opt_in', now),
+        nurture_enrolled_at: now,
       })
       .eq('id', row.id)
       .is('confirmed_at', null)
@@ -122,8 +131,17 @@ const handler = async (req: Request): Promise<Response> => {
       return json({ status: 'confirmed' }, 200, corsHeaders);
     }
 
+    const address = postalAddress();
+    if (!address) {
+      console.error('NEWSLETTER_POSTAL_ADDRESS is not set; welcome email not sent');
+      return json({ status: 'confirmed' }, 200, corsHeaders);
+    }
+
     const unsubscribeToken = await signUnsubscribeToken(row.id, secret);
-    const welcome = welcomeEmail(unsubscribePageUrl(unsubscribeToken));
+    const welcome = welcomeEmail(unsubscribePageUrl(unsubscribeToken), {
+      postalAddress: address,
+      nurture: isSendingEnabled(),
+    });
     const resend = new Resend(Deno.env.get('RESEND_API'));
     const { error: sendError } = await resend.emails.send({
       from: NEWSLETTER_FROM,

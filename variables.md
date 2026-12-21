@@ -103,6 +103,14 @@ These are automatically available to all Edge Functions when deployed to Supabas
 | ------------ | ------ | ------------ | --------------------------------------------------------- | --------------------------------------- |
 | `RESEND_API` | Secret | **Required** | `send-contact-email`, `newsletter-signup`, `health-check` | Resend API key for transactional emails |
 
+### Newsletter
+
+| Variable                    | Type       | Required       | Used By                                                                                | Description                                                                               |
+| --------------------------- | ---------- | -------------- | -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `NEWSLETTER_TOKEN_SECRET`   | Secret     | **Required**   | `newsletter-signup`, `newsletter-confirm`, `newsletter-unsubscribe`, `newsletter-send` | Signs unsubscribe links. Changing it breaks the links in mail already sent.               |
+| `NEWSLETTER_POSTAL_ADDRESS` | Plain text | **Required**   | `newsletter-signup`, `newsletter-confirm`, `newsletter-send`                           | Physical address printed in newsletter email. Unset: no welcome email, issues or nurture. |
+| `NEWSLETTER_SEND_ENABLED`   | Plain text | Optional (off) | `newsletter-send`, `newsletter-confirm`                                                | Issues and the nurture sequence go out only when this is exactly `true`.                  |
+
 ### Email (Amazon SES SMTP)
 
 | Variable                | Type   | Required  | Used By                                                      | Description                                                           |

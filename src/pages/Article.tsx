@@ -645,7 +645,7 @@ const Article = () => {
                   </Button>
                 </div>
               ) : (
-                <NewsletterSignup compact />
+                <NewsletterSignup compact source="article" />
               )}
             </aside>
 

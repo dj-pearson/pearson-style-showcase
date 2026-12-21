@@ -45,7 +45,8 @@ const PrivacyPolicy = () => {
             you submit our contact form.
           </li>
           <li>
-            <strong>Newsletter data:</strong> your email address when you subscribe to updates.
+            <strong>Newsletter data:</strong> your email address when you subscribe to updates,
+            which page you signed up from, when you confirmed, and which emails we sent you.
           </li>
           <li>
             <strong>Usage &amp; device data:</strong> with your consent, analytics data such as

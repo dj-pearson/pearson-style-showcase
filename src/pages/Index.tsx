@@ -613,7 +613,7 @@ const Index = () => {
               anchorIds={['newsletter']}
               reserveClassName="min-h-[420px] sm:min-h-[320px]"
             >
-              <NewsletterSignup />
+              <NewsletterSignup source="homepage" />
             </LazySection>
           </div>
         </section>
