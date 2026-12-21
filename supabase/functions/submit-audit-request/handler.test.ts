@@ -75,6 +75,20 @@ Deno.test(
   }
 );
 
+Deno.test('a repeat whose first request is still pending is not reported as notified', async () => {
+  const fake = fakeLeadDeps();
+  const handler = createAuditRequestHandler(() => fake.deps);
+  await handler(leadRequest(answers));
+  assertEquals((await (await handler(leadRequest(answers))).json()).notified, true);
+
+  fake.tables.audit_requests[0].notification_status = 'pending';
+  assertEquals(await (await handler(leadRequest(answers))).json(), {
+    success: true,
+    notified: false,
+  });
+  assertEquals(fake.emails.length, 1);
+});
+
 Deno.test('bad answers are refused and stored nowhere', async () => {
   const fake = fakeLeadDeps();
   const handler = createAuditRequestHandler(() => fake.deps);

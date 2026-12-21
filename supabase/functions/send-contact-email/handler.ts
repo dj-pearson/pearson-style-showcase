@@ -14,9 +14,11 @@ import {
   attributionColumns,
   notifyOwner,
   oneLine,
+  SEND_TIMEOUT_MS,
   storeLead,
   submissionId,
   text,
+  withTimeout,
   type LeadDeps,
 } from '../_shared/leads.ts';
 import { createEdgeFunctionLogger } from '../_shared/production-logger.ts';
@@ -33,7 +35,7 @@ const CONTACT_RATE_LIMIT: RateLimitConfig = {
 };
 
 export const createContactHandler =
-  (getDeps: () => LeadDeps) =>
+  (getDeps: () => LeadDeps, timeoutMs: number = SEND_TIMEOUT_MS) =>
   async (req: Request): Promise<Response> => {
     const corsHeaders = getCorsHeaders(req.headers.get('origin'));
 
@@ -75,7 +77,7 @@ export const createContactHandler =
       // Stored before any mail goes out. storeLead throws if it can't, and the
       // catch below turns that into a 500 so the visitor knows to try again.
       const deps = getDeps();
-      const { notifyId } = await storeLead(deps.db, 'contact_submissions', {
+      const { notifyId, alreadyNotified } = await storeLead(deps.db, 'contact_submissions', {
         submission_id: submissionId(body.submission_id),
         name,
         email,
@@ -85,7 +87,7 @@ export const createContactHandler =
         ...attributionColumns(body),
       });
 
-      let notified = true;
+      let notified = alreadyNotified;
       if (notifyId) {
         notified = await notifyOwner(
           deps,
@@ -103,7 +105,8 @@ export const createContactHandler =
         <p>${messageToHtml(message)}</p>
       `,
           },
-          log
+          log,
+          timeoutMs
         );
 
         if (notified) {
@@ -111,8 +114,8 @@ export const createContactHandler =
           // they submitted (name, subject, message) goes in this body; echoing
           // it would let anyone relay their own text to any inbox from our
           // verified sender.
-          await deps
-            .sendEmail({
+          await withTimeout(
+            deps.sendEmail({
               to: email,
               subject: 'Thank you for contacting us!',
               html: `
@@ -121,7 +124,9 @@ export const createContactHandler =
         <hr />
         <p>Best regards,<br>Dan Pearson</p>
       `,
-            })
+            }),
+            timeoutMs
+          )
             // The owner already has the message; a failed courtesy copy
             // shouldn't make the visitor resubmit.
             .catch((error: unknown) =>

@@ -46,7 +46,7 @@ const UNIQUE_VIOLATION = '23505';
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** A mail provider that never answers must not turn a stored lead into a 504. */
-const SEND_TIMEOUT_MS = 10_000;
+export const SEND_TIMEOUT_MS = 10_000;
 
 /**
  * Trimmed and capped, or '' for anything that is not a string. NUL goes too:
@@ -94,19 +94,20 @@ export function attributionColumns(body: Record<string, unknown>) {
  * not be stored, which callers must report as a failure.
  *
  * `notifyId` is the row to send mail for, or null when another request for the
- * same submission has sent it or is sending it.
+ * same submission has sent it or is sending it. `alreadyNotified` tells those
+ * two apart: true only when the stored row says the owner's email went out.
  */
 export async function storeLead(
   db: LeadDb,
   table: LeadTable,
   row: Record<string, unknown> & { submission_id: string }
-): Promise<{ notifyId: string | null }> {
+): Promise<{ notifyId: string | null; alreadyNotified: boolean }> {
   const { data, error } = await db
     .from(table)
     .insert({ ...row, notification_status: 'pending' })
     .select('id')
     .single();
-  if (!error) return { notifyId: data.id };
+  if (!error) return { notifyId: data.id, alreadyNotified: false };
   if (error.code !== UNIQUE_VIOLATION) {
     throw new Error(`${table} insert failed (${error.code ?? 'no code'}): ${error.message}`);
   }
@@ -120,10 +121,20 @@ export async function storeLead(
     .eq('notification_status', 'failed')
     .select('id');
   if (claimError) throw new Error(`${table} retry lookup failed: ${claimError.message}`);
-  return { notifyId: claimed?.[0]?.id ?? null };
+  if (claimed?.[0]) return { notifyId: claimed[0].id, alreadyNotified: false };
+
+  // Pending means another request is still sending it, or died trying. Either
+  // way nobody can say yet that the owner was told. Nor can we when this read
+  // fails, and the lead itself is safe, so that is no reason for an error.
+  const { data: stored } = await db
+    .from(table)
+    .select('notification_status')
+    .eq('submission_id', row.submission_id)
+    .maybeSingle();
+  return { notifyId: null, alreadyNotified: stored?.notification_status === 'sent' };
 }
 
-async function withTimeout<T>(work: Promise<T>, ms: number): Promise<T> {
+export async function withTimeout<T>(work: Promise<T>, ms: number): Promise<T> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<never>((_, reject) => {
     timer = setTimeout(() => reject(new Error(`no answer from the mail provider in ${ms}ms`)), ms);

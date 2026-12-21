@@ -33,6 +33,21 @@ export function fakeLeadDeps() {
           };
           return { select: () => ({ single: () => Promise.resolve(run()) }) };
         },
+        select(_columns: string) {
+          const filters: Array<[string, unknown]> = [];
+          const builder = {
+            eq(column: string, value: unknown) {
+              filters.push([column, value]);
+              return builder;
+            },
+            maybeSingle: () =>
+              Promise.resolve({
+                data: rows.find((r) => filters.every(([k, v]) => r[k] === v)) ?? null,
+                error: null,
+              }),
+          };
+          return builder;
+        },
         update(patch: Record<string, unknown>) {
           const filters: Array<[string, unknown]> = [];
           const run = () => {

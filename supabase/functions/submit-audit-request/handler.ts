@@ -70,14 +70,14 @@ export const createAuditRequestHandler =
       const source = attributionColumns(body);
 
       const deps = getDeps();
-      const { notifyId } = await storeLead(deps.db, 'audit_requests', {
+      const { notifyId, alreadyNotified } = await storeLead(deps.db, 'audit_requests', {
         submission_id: submissionId(body.submission_id),
         ...input,
         ...source,
         user_agent: text(req.headers.get('user-agent'), 500) || null,
       });
 
-      let notified = true;
+      let notified = alreadyNotified;
       if (notifyId) {
         const facts: Array<[string, string]> = [
           ['From', `${input.name} (${input.email})`],

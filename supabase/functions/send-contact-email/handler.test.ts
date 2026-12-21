@@ -100,6 +100,36 @@ Deno.test('retrying after a mail failure sends the notification that was missed'
   assertEquals(fake.emails.filter((e) => e.to === 'owner@example.com').length, 1);
 });
 
+Deno.test('a repeat reports the owner as told only once the row says sent', async () => {
+  const fake = fakeLeadDeps();
+  const handler = createContactHandler(() => fake.deps);
+  await handler(leadRequest(message));
+  const [row] = fake.tables.contact_submissions;
+  assertEquals((await (await handler(leadRequest(message))).json()).notified, true);
+
+  row.notification_status = 'pending';
+  const response = await handler(leadRequest(message));
+  assertEquals(response.status, 200);
+  assertEquals((await response.json()).notified, false);
+  assertEquals(fake.emails.filter((e) => e.to === 'owner@example.com').length, 1);
+});
+
+Deno.test('a thank-you mail that never gets an answer does not hold up the reply', async () => {
+  const fake = fakeLeadDeps();
+  const send = fake.deps.sendEmail;
+  fake.deps.sendEmail = (email) =>
+    email.to === 'owner@example.com' ? send(email) : new Promise(() => {});
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const response = await Promise.race([
+    createContactHandler(() => fake.deps, 20)(leadRequest(message)),
+    new Promise<null>((resolve) => (timer = setTimeout(() => resolve(null), 2000))),
+  ]);
+  clearTimeout(timer);
+  if (!response) throw new Error('the handler is still waiting for the thank-you mail');
+  assertEquals(response.status, 200);
+  assertEquals((await response.json()).notified, true);
+});
+
 Deno.test('a page cached from before the change can still submit', async () => {
   const fake = fakeLeadDeps();
   const { name, email, subject, message: body } = message;
