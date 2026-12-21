@@ -77,7 +77,7 @@ describe('NewsletterConfirm', () => {
     await screen.findByText("You're subscribed.");
     expect(document.querySelector('meta[name="robots"]')).toHaveAttribute(
       'content',
-      'noindex, nofollow'
+      'noindex, follow'
     );
   });
 });

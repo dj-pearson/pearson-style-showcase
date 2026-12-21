@@ -12,6 +12,7 @@ import { Tables } from '@/integrations/supabase/types';
 import { ArticleListSkeleton } from '@/components/skeletons';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import { validateUrlParam } from '@/lib/security';
+import { isListingIndexed } from '@/lib/indexing';
 import {
   fetchSeededStaticSlugs,
   selectStaticArticles,
@@ -101,8 +102,9 @@ const TagArchive = () => {
     return <Navigate to="/news" replace />;
   }
 
-  // A failed load or an empty tag is a thin page; keep it out of the index.
-  const noIndex = !isLoading && (!!error || (articles?.length ?? 0) === 0);
+  // A failed load, an empty tag, or one holding only noindexed articles stays
+  // out of the index.
+  const noIndex = !isLoading && (!!error || !isListingIndexed(articles ?? []));
 
   // Format tag name for display
   const tagDisplay = tag

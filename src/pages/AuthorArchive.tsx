@@ -14,6 +14,7 @@ import { ArticleListSkeleton } from '@/components/skeletons';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import { SEO_CONFIG, getCanonicalUrl, getArchiveMetadata } from '@/lib/seo';
 import { validateUrlParam } from '@/lib/security';
+import { isListingIndexed } from '@/lib/indexing';
 import {
   fetchSeededStaticSlugs,
   selectStaticArticles,
@@ -86,9 +87,9 @@ const AuthorArchive = () => {
     return <Navigate to="/news" replace />;
   }
 
-  // A failed load or an author with no articles is a thin page; keep it out
-  // of the index.
-  const noIndex = !isLoading && (!!error || (articles?.length ?? 0) === 0);
+  // A failed load, or an author with no indexed articles, stays out of the
+  // index.
+  const noIndex = !isLoading && (!!error || !isListingIndexed(articles ?? []));
   const authorPath = `/author/${encodeURIComponent(author)}`;
 
   // Format author name for display

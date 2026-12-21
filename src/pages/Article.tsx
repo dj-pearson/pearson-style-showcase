@@ -29,6 +29,7 @@ import { useArticleView } from '@/hooks/useArticleView';
 import { useAffiliateTracking } from '@/hooks/useAffiliateTracking';
 import { useToast } from '@/hooks/use-toast';
 import { validateUrlParam } from '@/lib/security';
+import { isArticleIndexed } from '@/lib/indexing';
 import { articlePrerenderKey, readPrerenderData, toStaticArticleRow } from '@/lib/prerenderData';
 import { ARTICLE_HEADER } from '@/lib/prerender-classes';
 import AuthorByline from '../components/article/AuthorByline';
@@ -388,6 +389,7 @@ const Article = () => {
         }
         url={`https://danpearson.net/news/${article.slug}`}
         type="article"
+        noIndex={!isArticleIndexed(article)}
         image={
           article.social_image_url && article.social_image_url.startsWith('http')
             ? article.social_image_url

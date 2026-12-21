@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { logger } from '@/lib/logger';
 import { publicDb } from '@/integrations/supabase/public-client';
+import { isArticleIndexed } from '@/lib/indexing';
 
 const BASE_URL = 'https://danpearson.net';
 
@@ -28,16 +29,16 @@ const RSSFeed = () => {
     const generateRSS = async () => {
       try {
         // Fetch the latest published articles
-        const { data: articles, error } = await publicDb
+        const { data, error } = await publicDb
           .from('articles')
-          .select(
-            'slug, title, excerpt, content, category, tags, image_url, created_at, updated_at, author'
-          )
+          .select('slug, title, excerpt, category, tags, image_url, created_at, updated_at, author')
           .eq('published', true)
-          .order('created_at', { ascending: false })
-          .limit(50); // Limit to 50 most recent articles
+          .order('created_at', { ascending: false });
 
         if (error) throw error;
+
+        // The 50 most recent indexed articles, as in scripts/prerender.mjs.
+        const articles = (data || []).filter(isArticleIndexed).slice(0, 50);
 
         const currentDate = new Date().toUTCString();
 
