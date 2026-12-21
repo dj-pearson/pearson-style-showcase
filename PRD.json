@@ -1941,7 +1941,7 @@
     {
       "id": "US-122",
       "title": "Find every migration the production baseline skipped, and re-assert the ones known to be missing",
-      "description": "As the owner, I need production's schema compared with the migrations, because the 2026-11-17 baseline recorded every older file as applied without checking. Two gaps are proven from outside: on 2026-12-21 the public anon key read all 3 rows of ai_model_configs, which 20260811000003 made admin-only, and none of the 12 CRM articles seeded by 20260811000002, 20260814000000 and 20260814000003 is in public.articles (155 published rows, 0 of those slugs). Nothing recorded as applied is ever re-run, so any other gap stays open silently.",
+      "description": "As the owner, I need production's schema compared with the migrations, because the 2026-11-17 baseline recorded every older file as applied without checking, and checks from outside on 2026-12-21 showed that at least four of them are not in effect. Nothing recorded as applied is ever re-run, so any other gap stays open silently.",
       "acceptanceCriteria": [
         "A generator builds the expected catalog by applying supabase/migrations to a scratch Postgres (Supabase roles and schemas stubbed) and writes a committed manifest of tables, columns, RLS state, policies with their expressions, functions and grants; any migration that cannot be applied to the scratch database is listed, never silently skipped",
         "scripts/sql/audit-schema-drift.sql is read-only, runs with one psql command against production, and lists each missing, extra or different object with the migration that defines it",
@@ -1952,7 +1952,7 @@
       ],
       "priority": 1,
       "passes": false,
-      "notes": "Whether the anon key can also WRITE to ai_model_configs is untested: the policy the missing migration replaces was FOR ALL USING (true). Treat it as open until the audit runs."
+      "notes": "This repo is public: details of any open gap go to the owner directly, not here."
     },
     {
       "id": "US-123",
