@@ -91,6 +91,8 @@ async function loadPrerenderHelpers() {
       contents: [
         "export * from '@/lib/prerenderData';",
         "export { findStaticArticle } from '@/content/crm-articles.generated';",
+        "export { articleCta } from '@/lib/article-cta';",
+        "export { NEWSLETTER_PITCH } from '@/lib/newsletter-pitch';",
       ].join('\n'),
       resolveDir: process.cwd(),
       loader: 'ts',
@@ -280,6 +282,16 @@ const absoluteImage = (src) => (/^https:\/\//.test(src || '') ? src : OG_IMAGE.u
 const formatArticleDate = (value) =>
   new Date(value).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
 
+/** Static copy of components/article/ArticleCta.tsx. The signup form needs JavaScript. */
+function articleCtaHtml(slug, category) {
+  const cta = helpers.articleCta(slug, category);
+  const inner =
+    cta.kind === 'newsletter'
+      ? `<h3>${escapeHtml(helpers.NEWSLETTER_PITCH.heading)}</h3><p>${escapeHtml(helpers.NEWSLETTER_PITCH.text)}</p>`
+      : `<p>${escapeHtml(cta.text)}</p><a href="${cta.href}?cta=${encodeURIComponent(slug)}">${escapeHtml(cta.label)}</a>`;
+  return `<aside class="mt-12" aria-label="What next">${inner}</aside>`;
+}
+
 /**
  * The article page in Article.tsx's layout: the same wrappers, breadcrumbs and
  * header classes, filled from the row React's first render reads (the
@@ -350,6 +362,7 @@ function articleShell(meta, row, html, related) {
             <div class="${A.body}">
               ${html}
             </div>
+            ${articleCtaHtml(meta.slug, category)}
             <nav aria-label="Related">
               ${related}
             </nav>
@@ -846,6 +859,9 @@ function staticRouteExtras(route, { articlePages, topicHubs }) {
       return `<p><a href="/ai-crm-automation">Questions on AI CRM automation, answered on the services page</a></p>`;
     case '/connect':
       return `<p><a href="/ai-crm-automation">What the CRM automation audit covers and what it costs</a></p>`;
+    case '/book-audit':
+      return `<p>The audit is ${escapeHtml(crm.SERVICE_TIERS[0].priceLabel)} and takes ${escapeHtml(crm.SERVICE_TIERS[0].duration)}. <a href="/ai-crm-automation">What it covers</a></p>
+      <p>The audit is for teams of ${crm.AUDIT_SEAT_BAND.min} to ${crm.AUDIT_SEAT_BAND.max} CRM seats.</p>`;
     default:
       return '';
   }

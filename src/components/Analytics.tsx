@@ -115,6 +115,17 @@ export function trackContactForm(status: 'start' | 'submit' | 'success' | 'failu
   }
 }
 
+export function trackAuditRequest(status: 'submit' | 'success' | 'failure') {
+  trackEvent(`audit_request_${status}`, 'Audit', `Audit request ${status}`);
+  if (status === 'success') {
+    sendEvent('generate_lead', {
+      lead_source: 'audit_request',
+      currency: 'USD',
+      value: LEAD_VALUE,
+    });
+  }
+}
+
 export function trackOutboundLink(url: string, label?: string) {
   trackEvent('outbound_click', 'Outbound Link', label || url);
 }
@@ -182,6 +193,7 @@ const helpers = {
   trackNewsletterSignup,
   trackNewsletterConfirmed,
   trackContactForm,
+  trackAuditRequest,
   trackOutboundLink,
   trackCTA,
   trackSearch,

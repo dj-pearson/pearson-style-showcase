@@ -82,6 +82,7 @@ const SitemapXML = () => {
             lastmod: aiTools[0]?.updated_at,
           },
           { path: '/connect', priority: '0.7', changefreq: 'monthly' as const },
+          { path: '/book-audit', priority: '0.8', changefreq: 'monthly' as const },
           { path: '/faq', priority: '0.8', changefreq: 'weekly' as const },
           { path: '/topics', priority: '0.8', changefreq: 'weekly' as const },
           { path: '/accessibility', priority: '0.3', changefreq: 'yearly' as const },

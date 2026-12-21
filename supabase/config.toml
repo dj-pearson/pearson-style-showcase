@@ -229,6 +229,9 @@ verify_jwt = true
 [functions.send-contact-email]
 verify_jwt = false
 
+[functions.submit-audit-request]
+verify_jwt = false
+
 [functions.generate-ai-article]
 verify_jwt = true
 

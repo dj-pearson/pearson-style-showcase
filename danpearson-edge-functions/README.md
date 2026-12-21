@@ -157,6 +157,7 @@ The runtime and the function source sit side by side under the repository root:
     ├── send-notification-email/ # Notification emails
     ├── send-ticket-email/       # Support ticket emails
     ├── slack-test/              # Slack webhook test
+    ├── submit-audit-request/    # /book-audit intake
     ├── test-ai-model/           # AI model testing
     ├── test-api-setup/          # API setup testing
     └── track-affiliate-click/   # Affiliate tracking

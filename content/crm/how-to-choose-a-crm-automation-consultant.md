@@ -2,6 +2,7 @@
 title: 'How to Choose a CRM Automation Consultant (2026 Buyer Guide)'
 slug: how-to-choose-a-crm-automation-consultant
 category: CRM
+ctaKind: book-audit
 tags: ['CRM', 'CRM Automation', 'RevOps', 'Sales Automation', 'Consulting', 'HubSpot', 'Salesforce']
 target_keyword: CRM automation consultant
 seo_title: 'How to Choose a CRM Automation Consultant: 9 Questions to Ask'

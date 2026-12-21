@@ -1,7 +1,9 @@
+import { Link } from 'react-router-dom';
 import Navigation from '../components/Navigation';
 import Footer from '../components/Footer';
 import ContactForm from '../components/ContactForm';
 import SEO from '../components/SEO';
+import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import {
   Accordion,
@@ -12,6 +14,7 @@ import {
 import { HelpCircle } from 'lucide-react';
 import { useAnalytics } from '@/components/Analytics';
 import { SERVICE_TIERS } from '@/lib/crm-automation';
+import { bookAuditPath } from '@/lib/lead-form';
 
 const Connect = () => {
   const { trackOutboundLink, trackCTA } = useAnalytics();
@@ -45,6 +48,22 @@ const Connect = () => {
 
               {/* Contact Information */}
               <div className="order-1 lg:order-2 space-y-5">
+                <div className="mobile-card border bg-card hover:border-primary/30 transition-colors">
+                  <h2 className="mobile-heading-sm mb-3">Ready to book?</h2>
+                  <p className="text-base text-muted-foreground mb-4 leading-relaxed">
+                    Answer four questions about your CRM, then we set a time to talk.
+                  </p>
+                  <Button size="lg" asChild>
+                    <Link
+                      to={bookAuditPath('connect-card')}
+                      state={{ from: '/connect' }}
+                      onClick={() => trackCTA('Book an audit', 'Connect page', '/book-audit')}
+                    >
+                      Book an audit
+                    </Link>
+                  </Button>
+                </div>
+
                 <div className="mobile-card border bg-card hover:border-primary/30 transition-colors">
                   <h2 className="mobile-heading-sm mb-3">Email</h2>
                   <p className="text-base sm:text-base text-muted-foreground mb-4 leading-relaxed">

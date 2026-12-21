@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Link } from 'react-router-dom';
 
 /** Single source of truth for the policy revision date. */
-export const PRIVACY_LAST_UPDATED = 'July 23, 2026';
+export const PRIVACY_LAST_UPDATED = 'December 21, 2026';
 
 const PrivacyPolicy = () => {
   return (
@@ -43,6 +43,15 @@ const PrivacyPolicy = () => {
           <li>
             <strong>Contact form data:</strong> your name, email address, subject, and message when
             you submit our contact form.
+          </li>
+          <li>
+            <strong>Audit request data:</strong> your name, email address, team size, CRM, and your
+            answers about your sales pipeline when you submit the audit form.
+          </li>
+          <li>
+            <strong>Where a request came from:</strong> when you submit either of those forms, the
+            page and link you used to reach it, the first page of your visit, the website that
+            referred you, any campaign tags in the link you followed, and your browser type.
           </li>
           <li>
             <strong>Newsletter data:</strong> your email address when you subscribe to updates,

@@ -23,7 +23,7 @@
 
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { readArticles } from './lib/content.mjs';
+import { CTA_KINDS, readArticles } from './lib/content.mjs';
 
 const OUT = join('src', 'content', 'crm-articles.generated.ts');
 const INDEX_OUT = join('src', 'content', 'crm-article-index.generated.ts');
@@ -37,6 +37,7 @@ function toEntries(articles) {
       excerpt: meta.excerpt,
       content: body,
       category: meta.category,
+      ctaKind: meta.ctaKind,
       tags: meta.tags,
       author: meta.author,
       read_time: meta.read_time,
@@ -60,12 +61,15 @@ export function renderModule(articles) {
 // Edit the markdown in content/crm and regenerate. Freshness is asserted by
 // scripts/__tests__/article-fallback.test.ts.
 
+import type { CtaKind } from './crm-article-index.generated';
+
 export interface StaticArticle {
   slug: string;
   title: string;
   excerpt: string;
   content: string;
   category: string;
+  ctaKind: CtaKind;
   tags: string[];
   author: string;
   read_time: string;
@@ -99,11 +103,15 @@ export function renderIndexModule(articles) {
 // Article metadata without the bodies, for listing pages. Edit the markdown in
 // content/crm and regenerate.
 
+/** Allowed ctaKind values, from CTA_KINDS in scripts/lib/content.mjs. */
+export type CtaKind = ${CTA_KINDS.map((kind) => `'${kind}'`).join(' | ')};
+
 export interface StaticArticleSummary {
   slug: string;
   title: string;
   excerpt: string;
   category: string;
+  ctaKind: CtaKind;
   tags: string[];
   author: string;
   read_time: string;

@@ -2,6 +2,7 @@
 title: 'CRM Automation for Real Estate Teams'
 slug: crm-automation-for-real-estate-teams
 category: CRM
+ctaKind: book-audit
 tags:
   [
     'CRM',

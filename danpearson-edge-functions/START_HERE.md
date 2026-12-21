@@ -374,6 +374,7 @@ that set is rejected with 401 before it loads.
 - `oauth-proxy` - OAuth authorize and callback
 - `receive-email` - Email webhook receiver
 - `send-contact-email` - Contact form handler
+- `submit-audit-request` - Audit intake from /book-audit
 - `track-affiliate-click` - Affiliate tracking
 
 **Authenticated Functions** (require JWT):

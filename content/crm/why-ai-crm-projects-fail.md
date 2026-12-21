@@ -2,6 +2,7 @@
 title: 'Why AI CRM Projects Fail: Five Failure Modes'
 slug: why-ai-crm-projects-fail
 category: CRM
+ctaKind: scorecard
 tags: ['CRM', 'CRM Automation', 'Sales Automation', 'AI Agents', 'RevOps', 'Pipeline']
 target_keyword: why do AI CRM projects fail
 seo_title: 'Why AI CRM Projects Fail: Five Failure Modes (2026)'

@@ -80,6 +80,12 @@ const SitemapGenerator = () => {
           changefreq: 'monthly',
           priority: '0.7',
         },
+        {
+          loc: `${baseUrl}/book-audit`,
+          lastmod: currentDate,
+          changefreq: 'monthly',
+          priority: '0.8',
+        },
       ];
 
       // Dynamic pages

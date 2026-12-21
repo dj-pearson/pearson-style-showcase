@@ -110,6 +110,38 @@ describe('ContactForm while sending', () => {
   });
 });
 
+describe('ContactForm lead details', () => {
+  const body = (call: number) => invokeEdgeFunction.mock.calls[call][1].body;
+
+  it('sends the source, and the same id when the same message is retried', async () => {
+    invokeEdgeFunction.mockResolvedValue({ data: null, error: new Error('timeout') });
+    const user = userEvent.setup();
+    render(<ContactForm />, { initialEntries: ['/connect?cta=some-article'] });
+    await fill(user);
+    await user.click(screen.getByRole('button', { name: /send message/i }));
+    await screen.findByText(/didn't go through/i);
+    expect(body(0)).toMatchObject({
+      cta_id: 'some-article',
+      attribution: { landing_page: expect.any(String) },
+    });
+
+    await user.click(screen.getByRole('button', { name: /send message/i }));
+    await waitFor(() => expect(invokeEdgeFunction).toHaveBeenCalledTimes(2));
+    expect(body(0).submission_id).toMatch(/^[0-9a-f-]{36}$/);
+    expect(body(1).submission_id).toBe(body(0).submission_id);
+  });
+
+  it('says the message is saved, not sent, when the notification failed', async () => {
+    invokeEdgeFunction.mockResolvedValue({ data: { success: true, notified: false }, error: null });
+    const user = userEvent.setup();
+    render(<ContactForm />);
+    await fill(user);
+    await user.click(screen.getByRole('button', { name: /send message/i }));
+    expect(await screen.findByRole('heading', { name: 'Message saved.' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'dan@danpearson.net' })).toBeInTheDocument();
+  });
+});
+
 describe('ContactForm tracking', () => {
   it('fires start once on first focus, then submit and success', async () => {
     invokeEdgeFunction.mockResolvedValue({ error: null });
