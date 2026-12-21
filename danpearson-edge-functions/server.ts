@@ -95,6 +95,8 @@ const PUBLIC_FUNCTIONS = new Set([
   'newsletter-confirm',
   'newsletter-unsubscribe',
   'send-contact-email',
+  // The /book-audit intake form.
+  'submit-audit-request',
   'receive-email',
   'email-webhook-receiver',
 ]);

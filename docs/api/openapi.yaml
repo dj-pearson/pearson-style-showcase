@@ -112,6 +112,21 @@ components:
           description: Human-readable error message.
       required:
         - error
+    LeadStored:
+      type: object
+      properties:
+        success: { type: boolean }
+        notified: { type: boolean }
+    LeadAttribution:
+      type: object
+      properties:
+        landing_page: { type: string }
+        referrer: { type: string }
+        utm_source: { type: string }
+        utm_medium: { type: string }
+        utm_campaign: { type: string }
+        utm_term: { type: string }
+        utm_content: { type: string }
     SuccessFlag:
       type: object
       properties:
@@ -638,8 +653,11 @@ paths:
     post:
       tags: [Notifications]
       operationId: sendContactEmail
-      summary: Send a contact-form email
-      description: Public; rate limited (3/hour). HTML fields are escaped server-side.
+      summary: Store a contact-form message and email it
+      description: >-
+        Public; rate limited (3/hour). The message is written to
+        contact_submissions before any email is sent; if it cannot be stored the
+        response is a 500. HTML fields are escaped server-side.
       security: []
       requestBody:
         required: true
@@ -652,6 +670,13 @@ paths:
                 email: { type: string, format: email, maxLength: 255 }
                 subject: { type: string, minLength: 3, maxLength: 200 }
                 message: { type: string, minLength: 10, maxLength: 5000 }
+                submission_id:
+                  type: string
+                  format: uuid
+                  description: Reused on a retry so the same message is stored once.
+                cta_id: { type: string }
+                referring_page: { type: string }
+                attribution: { $ref: '#/components/schemas/LeadAttribution' }
               required: [name, email, subject, message]
             example:
               name: Jane Doe
@@ -660,15 +685,69 @@ paths:
               message: I'd like to discuss an AI automation project.
       responses:
         '200':
-          description: Email sent.
+          description: Message stored. `notified` is false when the email failed.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/SuccessFlag'
+                $ref: '#/components/schemas/LeadStored'
         '400':
           $ref: '#/components/responses/BadRequest'
         '429':
           $ref: '#/components/responses/RateLimited'
+        '500':
+          description: The message could not be stored. Nothing was emailed.
+
+  /submit-audit-request:
+    post:
+      tags: [Notifications]
+      operationId: submitAuditRequest
+      summary: Store a CRM automation audit request and email it
+      description: >-
+        Public; rate limited (5/hour). Backs the /book-audit form. The answers are
+        written to audit_requests before the owner is emailed.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: { type: string, minLength: 2, maxLength: 100 }
+                email: { type: string, format: email, maxLength: 255 }
+                seat_count: { type: integer, minimum: 1 }
+                crm: { type: string, pattern: '^[a-z0-9-]{1,40}$' }
+                ladder_rung: { type: integer, minimum: 0 }
+                biggest_complaint: { type: string, minLength: 10, maxLength: 2000 }
+                scorecard_result_id: { type: string, nullable: true }
+                submission_id:
+                  type: string
+                  format: uuid
+                  description: Reused on a retry so the same request is stored once.
+                cta_id: { type: string }
+                referring_page: { type: string }
+                attribution: { $ref: '#/components/schemas/LeadAttribution' }
+              required: [name, email, seat_count, crm, ladder_rung, biggest_complaint]
+            example:
+              name: Jane Doe
+              email: jane@example.com
+              seat_count: 12
+              crm: hubspot
+              ladder_rung: 1
+              biggest_complaint: Reps update deal stages on Friday from memory.
+      responses:
+        '200':
+          description: Request stored. `notified` is false when the email failed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LeadStored'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          description: The request could not be stored. Nothing was emailed.
 
   /newsletter-signup:
     post:
