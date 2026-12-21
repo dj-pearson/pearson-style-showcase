@@ -94,7 +94,8 @@ export function toStaticArticleRow(article: StaticArticle): Article {
     updated_at: `${article.updated_at}T12:00:00.000Z`,
     image_url: null,
     social_image_url: null,
-    view_count: 0,
+    // Unknown, not zero: there is no row to count on.
+    view_count: null,
   } as unknown as Article;
 }
 

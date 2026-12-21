@@ -194,10 +194,12 @@ const RelatedArticles = ({
                     <Clock className="w-3 h-3" aria-hidden="true" />
                     <span>{relatedArticle.read_time}</span>
                   </span>
-                  <span className="flex items-center gap-1">
-                    <Eye className="w-3 h-3" aria-hidden="true" />
-                    <span>{relatedArticle.view_count || 0} views</span>
-                  </span>
+                  {relatedArticle.view_count != null && (
+                    <span className="flex items-center gap-1">
+                      <Eye className="w-3 h-3" aria-hidden="true" />
+                      <span>{relatedArticle.view_count} views</span>
+                    </span>
+                  )}
                 </div>
               </div>
             </Link>
