@@ -126,7 +126,10 @@ export const AI_VISION_TIMEOUT_MS = 60_000;
 export const AI_DEFAULT_TOTAL_BUDGET_MS = 300_000;
 
 /** Used when a config names no model or a deprecated provider is redirected. */
-export const DEFAULT_CLAUDE_MODEL_FALLBACK = 'claude-sonnet-4-6';
+export const DEFAULT_CLAUDE_MODEL_FALLBACK = 'claude-sonnet-5-6';
+
+/** Smallest max_tokens sent to Claude; thinking spends from the same budget. */
+export const CLAUDE_MIN_MAX_TOKENS = 4000;
 
 /** Claude model for fallbacks: env AI_DEFAULT_CLAUDE_MODEL, else DEFAULT_CLAUDE_MODEL_FALLBACK. */
 export function getDefaultClaudeModel(): string {
@@ -259,18 +262,27 @@ function buildRequest(
         headers,
         body: {
           model,
-          max_tokens: req.maxTokens,
+          // Current Claude models always think (adaptive) and thinking tokens
+          // count against max_tokens, so a small caller budget would starve
+          // the answer. Floor it at CLAUDE_MIN_MAX_TOKENS.
+          max_tokens: Math.max(req.maxTokens, CLAUDE_MIN_MAX_TOKENS),
           // Claude takes the system prompt as a top-level field. Concatenating
           // it into the user turn instead measurably weakens instruction
           // following, so keep it separate here.
           ...(req.system ? { system: req.system } : {}),
           messages: [{ role: 'user', content }],
-          ...(req.temperature !== undefined ? { temperature: req.temperature } : {}),
+          // No temperature: claude-sonnet-5-6 and claude-opus-5-6 reject any
+          // sampling parameter with a 400, even a default value.
         },
-        extract: (r) =>
-          (Array.isArray(r?.content)
+        extract: (r) => {
+          if (r?.stop_reason === 'refusal') {
+            throw new AIProviderError(provider, 'claude declined the request (stop_reason refusal)');
+          }
+          // content[0] may be a thinking block; read the first text block.
+          return Array.isArray(r?.content)
             ? r.content.find((b: { type?: string }) => b?.type === 'text')?.text
-            : undefined) ?? r?.content?.[0]?.text,
+            : undefined;
+        },
       };
     }
 
