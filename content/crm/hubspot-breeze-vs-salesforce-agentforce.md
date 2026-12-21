@@ -2,6 +2,7 @@
 title: 'HubSpot Breeze vs Salesforce Agentforce for Teams Under 50 Seats'
 slug: hubspot-breeze-vs-salesforce-agentforce
 category: CRM
+ctaKind: book-audit
 tags: ['CRM', 'CRM Automation', 'HubSpot', 'Salesforce', 'AI Agents', 'RevOps']
 target_keyword: HubSpot AI vs Salesforce Einstein
 seo_title: 'HubSpot Breeze vs Salesforce Agentforce: Honest 2026 Comparison'

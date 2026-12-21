@@ -7,12 +7,16 @@ import { registerServiceWorker } from './lib/registerSW';
 import { initErrorTracking } from './lib/error-tracking';
 import { initErrorAlerting, connectToErrorTracking } from './lib/error-alerting';
 import { initConsent } from './lib/consent';
+import { initAttribution } from './lib/attribution';
 import { preloadPrerenderedRoute } from './lib/routeComponents';
 
 // Apply any previously stored cookie-consent decision to Google Consent Mode
 // before other trackers initialize. No-op (leaving the denied default from
 // index.html in place) when the visitor has not yet chosen.
 initConsent();
+
+// Note where the visit came from before the router can change the URL.
+initAttribution();
 
 // Initialize Sentry first so it can capture the earliest errors (no-op if
 // VITE_SENTRY_DSN is not configured, or if functional consent is not granted).

@@ -68,6 +68,19 @@ export const STATIC_ROUTES = [
     sitemap: { priority: '0.8', changefreq: 'monthly' },
   },
   {
+    path: '/book-audit',
+    source: 'src/pages/BookAudit.tsx',
+    title: 'CRM Audit Intake: Four Questions, Then a Call | Dan Pearson',
+    description:
+      'Start a CRM automation audit: your seat count, your CRM, how much of the pipeline is automated today, and what it gets wrong. Then we set a time to talk.',
+    h1: 'Four questions, then we talk',
+    intro:
+      'I read your answers before the call, so it starts with your pipeline and skips the introductions.',
+    schemaType: 'ContactPage',
+    crumb: 'Book an audit',
+    sitemap: { priority: '0.8', changefreq: 'monthly' },
+  },
+  {
     path: '/ai-tools',
     source: 'src/pages/AITools.tsx',
     title: 'AI Tools Directory: Pricing and Skill Level | Dan Pearson',

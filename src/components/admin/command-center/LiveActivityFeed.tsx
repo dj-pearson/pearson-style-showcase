@@ -12,6 +12,7 @@ import type {
   AffiliateClickRow,
   NewsletterSubscriberRow,
   ContactSubmissionRow,
+  AuditRequestRow,
   ToolSubmissionRow,
   AdminActionRow,
 } from '@/types/supabase-realtime';
@@ -23,6 +24,7 @@ interface ActivityEvent {
     | 'affiliate_click'
     | 'newsletter_signup'
     | 'contact_form'
+    | 'audit_request'
     | 'tool_submission'
     | 'admin_action';
   title: string;
@@ -32,6 +34,16 @@ interface ActivityEvent {
   icon: React.ReactNode;
   color: string;
 }
+
+const auditActivity = (row: AuditRequestRow): ActivityEvent => ({
+  id: `audit-${row.id}`,
+  type: 'audit_request',
+  title: 'Audit Requested',
+  description: `${row.name || 'New lead'}, ${row.seat_count ?? 'unknown'} seats`,
+  timestamp: new Date(row.submitted_at),
+  icon: <MessageSquare className="h-4 w-4" />,
+  color: 'text-purple-500',
+});
 
 export const LiveActivityFeed: React.FC = () => {
   const [activities, setActivities] = useState<ActivityEvent[]>([]);
@@ -69,6 +81,15 @@ export const LiveActivityFeed: React.FC = () => {
           table: 'contact_submissions',
         },
         handleNewContact
+      )
+      .on(
+        'postgres_changes',
+        {
+          event: 'INSERT',
+          schema: 'public',
+          table: 'audit_requests',
+        },
+        handleNewAuditRequest
       )
       .on(
         'postgres_changes',
@@ -128,6 +149,15 @@ export const LiveActivityFeed: React.FC = () => {
         .order('submitted_at', { ascending: false })
         .limit(10);
 
+      // Fetch recent audit requests. The generated types predate the table
+      // (20261221000301_lead_capture.sql), so it is queried untyped.
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const { data: auditRequests } = await (supabase.from('audit_requests' as any) as any)
+        .select('id, name, seat_count, submitted_at')
+        .gte('submitted_at', thirtyMinutesAgo.toISOString())
+        .order('submitted_at', { ascending: false })
+        .limit(10);
+
       // Fetch recent AI tool submissions
       const { data: toolSubmissions } = await supabase
         .from('ai_tool_submissions')
@@ -182,6 +212,10 @@ export const LiveActivityFeed: React.FC = () => {
           icon: <MessageSquare className="h-4 w-4" />,
           color: 'text-purple-500',
         });
+      });
+
+      auditRequests?.forEach((row: AuditRequestRow) => {
+        allActivities.push(auditActivity(row));
       });
 
       toolSubmissions?.forEach((tool: ToolSubmissionRow) => {
@@ -260,6 +294,11 @@ export const LiveActivityFeed: React.FC = () => {
       icon: <MessageSquare className="h-4 w-4" />,
       color: 'text-purple-500',
     };
+    setActivities((prev) => [newActivity, ...prev].slice(0, 50));
+  };
+
+  const handleNewAuditRequest = (payload: RealtimePayload<AuditRequestRow>) => {
+    const newActivity = auditActivity(payload.new as AuditRequestRow);
     setActivities((prev) => [newActivity, ...prev].slice(0, 50));
   };
 

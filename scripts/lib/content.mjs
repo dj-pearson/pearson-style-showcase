@@ -12,6 +12,12 @@ import { join } from 'node:path';
 
 export const CONTENT_DIR = 'content/crm';
 
+/**
+ * What an article offers when it ends. src/lib/article-cta.ts maps each kind
+ * to a card; the generated index carries the list to it as a type.
+ */
+export const CTA_KINDS = ['scorecard', 'calculator', 'book-audit', 'newsletter'];
+
 const REQUIRED_FIELDS = [
   'slug',
   'title',
@@ -27,6 +33,7 @@ const REQUIRED_FIELDS = [
   'seo_description',
   'seo_keywords',
   'target_keyword',
+  'ctaKind',
 ];
 
 /**
@@ -126,6 +133,11 @@ export function parseFrontmatter(raw, file) {
   }
   if (!body.trim()) {
     throw new Error(`${file}: empty body`);
+  }
+  if (!CTA_KINDS.includes(meta.ctaKind)) {
+    throw new Error(
+      `${file}: ctaKind must be one of ${CTA_KINDS.join(', ')}, got "${meta.ctaKind}"`
+    );
   }
   // published_at feeds datePublished in the Article schema, <lastmod> in the
   // sitemap and <pubDate> in the RSS feed, all of which are date-typed. A

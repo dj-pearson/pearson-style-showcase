@@ -38,7 +38,7 @@ import RelatedArticles from '../components/article/RelatedArticles';
 import KeyTakeaways, { extractKeyTakeaways } from '../components/article/KeyTakeaways';
 import TableOfContents from '../components/article/TableOfContents';
 import OptimizedImage from '../components/OptimizedImage';
-import NewsletterSignup from '../components/NewsletterSignup';
+import ArticleCta from '../components/article/ArticleCta';
 import { useAnalytics } from '@/components/Analytics';
 
 // Fallback for og:image, the Article image and the publisher logo. The 512px
@@ -77,7 +77,7 @@ async function loadStaticArticle(slug: string): Promise<Article | null> {
 const Article = () => {
   const { slug: rawSlug } = useParams<{ slug: string }>();
   const { toast } = useToast();
-  const { trackShare, trackCTA } = useAnalytics();
+  const { trackShare } = useAnalytics();
   // Set after mount so the prerendered markup and the first client render match.
   const [canNativeShare, setCanNativeShare] = useState(false);
   useEffect(() => {
@@ -629,23 +629,7 @@ const Article = () => {
               )}
             </div>
 
-            {/* End of article: the audit for CRM readers, the newsletter for everyone else */}
-            <aside className="mt-12" aria-label="What next">
-              {/\bcrm\b/i.test(article.category || '') ? (
-                <div className="rounded-xl border border-primary/30 bg-card p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center gap-4 justify-between">
-                  <p className="text-base sm:text-lg text-foreground max-w-[60ch]">
-                    Want this applied to your CRM? The audit is $2,500 flat and takes two weeks.
-                  </p>
-                  <Button size="lg" className="mobile-button shrink-0" asChild>
-                    <Link to="/connect" onClick={() => trackCTA('Book an audit', 'Article end')}>
-                      Book an audit
-                    </Link>
-                  </Button>
-                </div>
-              ) : (
-                <NewsletterSignup compact />
-              )}
-            </aside>
+            <ArticleCta slug={article.slug} category={article.category} />
 
             {/* Author Byline - E-E-A-T Signal */}
             <div className="mt-12 pt-8 border-t border-border">

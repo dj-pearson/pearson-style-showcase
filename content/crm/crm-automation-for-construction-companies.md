@@ -2,6 +2,7 @@
 title: 'CRM Automation for Construction Companies'
 slug: crm-automation-for-construction-companies
 category: CRM
+ctaKind: book-audit
 tags:
   [
     'CRM',

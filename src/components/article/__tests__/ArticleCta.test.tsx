@@ -1,0 +1,51 @@
+import { describe, it, expect, vi } from 'vitest';
+import { render, screen } from '@/test/test-utils';
+import userEvent from '@testing-library/user-event';
+
+// One article per kind, plus none for the slugs that stand in for database rows.
+vi.mock('@/content/crm-article-index.generated', () => ({
+  CRM_ARTICLE_INDEX: ['scorecard', 'calculator', 'book-audit', 'newsletter'].map((ctaKind) => ({
+    slug: `about-${ctaKind}`,
+    category: 'CRM',
+    ctaKind,
+  })),
+}));
+
+const { trackCTA } = vi.hoisted(() => ({ trackCTA: vi.fn() }));
+vi.mock('@/components/Analytics', () => ({
+  useAnalytics: () => ({ trackCTA, trackNewsletterSignup: vi.fn() }),
+}));
+
+import { SERVICE_TIERS } from '@/lib/crm-automation';
+import ArticleCta from '../ArticleCta';
+
+const auditLink = () => screen.queryByRole('link', { name: 'Book an audit' });
+
+describe('ArticleCta', () => {
+  // scorecard and calculator have no page yet; a link to one would be a 404.
+  it.each(['book-audit', 'scorecard', 'calculator'])(
+    'shows the audit card for %s and passes the slug as the CTA id',
+    async (kind) => {
+      render(<ArticleCta slug={`about-${kind}`} category="CRM" />);
+      expect(auditLink()).toHaveAttribute('href', `/book-audit?cta=about-${kind}`);
+      expect(screen.getByText(new RegExp(`\\${SERVICE_TIERS[0].priceLabel}`))).toBeInTheDocument();
+      await userEvent.setup().click(auditLink()!);
+      expect(trackCTA).toHaveBeenCalledWith('Book an audit', 'Article end', '/book-audit');
+    }
+  );
+
+  it('shows the newsletter for newsletter, even on a CRM article', () => {
+    render(<ArticleCta slug="about-newsletter" category="CRM" />);
+    expect(screen.getByText('The pipeline notes')).toBeInTheDocument();
+    expect(auditLink()).toBeNull();
+  });
+
+  it('defaults a database article by category', () => {
+    const { unmount } = render(<ArticleCta slug="from-the-database" category="CRM" />);
+    expect(auditLink()).toHaveAttribute('href', '/book-audit?cta=from-the-database');
+    unmount();
+    render(<ArticleCta slug="from-the-database" category="AI News" />);
+    expect(auditLink()).toBeNull();
+    expect(screen.getByText('The pipeline notes')).toBeInTheDocument();
+  });
+});

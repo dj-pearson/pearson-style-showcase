@@ -7,6 +7,7 @@ import { Loader2, Mail, ArrowRight, CheckCircle } from 'lucide-react';
 import { useAnalytics } from '@/components/Analytics';
 import { invokeEdgeFunction } from '@/lib/edge-functions';
 import { logger } from '@/lib/logger';
+import { NEWSLETTER_PITCH } from '@/lib/newsletter-pitch';
 import { validateEmail } from '@/lib/security';
 import { cn } from '@/lib/utils';
 
@@ -107,11 +108,8 @@ const NewsletterSignup = ({ compact = false }: NewsletterSignupProps) => {
                   <Mail className="w-6 h-6 text-primary" aria-hidden="true" />
                 </div>
               )}
-              <h3 className={cn(heading, 'font-bold mb-2')}>The pipeline notes</h3>
-              <p className="text-muted-foreground">
-                One email when a new teardown or CRM automation guide goes up. What broke, why, and
-                the fix. No more than twice a month.
-              </p>
+              <h3 className={cn(heading, 'font-bold mb-2')}>{NEWSLETTER_PITCH.heading}</h3>
+              <p className="text-muted-foreground">{NEWSLETTER_PITCH.text}</p>
             </div>
 
             <form onSubmit={onSubmit} noValidate className="space-y-4">

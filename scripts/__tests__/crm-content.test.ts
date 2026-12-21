@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 // @ts-expect-error - plain .mjs helper shared with the build scripts, no types
-import { readArticles, extractFaqs } from '../lib/content.mjs';
+import { CTA_KINDS, extractFaqs, parseFrontmatter, readArticles } from '../lib/content.mjs';
 
 interface Article {
   meta: {
@@ -28,6 +28,41 @@ const articles: Article[] = readArticles();
  * HTML, the CRM category is what routes an article into /topics/ai-crm-automation,
  * and the internal links are the whole point of a hub-and-spoke structure.
  */
+describe('ctaKind', () => {
+  const frontmatter = (extra: string) =>
+    [
+      '---',
+      ...['slug', 'title', 'excerpt', 'category', 'author', 'read_time', 'seo_title'],
+      ...['seo_description', 'target_keyword'],
+    ]
+      .map((line) => (line === '---' ? line : `${line}: x`))
+      .concat(
+        'tags: [x]',
+        'seo_keywords: [x]',
+        'featured: false',
+        'published: true',
+        "published_at: '2026-01-01'",
+        ...(extra ? [extra] : []),
+        '---',
+        'Body.',
+        ''
+      )
+      .join('\n');
+
+  it('accepts every known kind', () => {
+    for (const kind of CTA_KINDS) {
+      expect(parseFrontmatter(frontmatter(`ctaKind: ${kind}`), 'a.md').meta.ctaKind).toBe(kind);
+    }
+  });
+
+  it('refuses a missing or unknown kind', () => {
+    expect(() => parseFrontmatter(frontmatter(''), 'a.md')).toThrow(/missing.*ctaKind/);
+    expect(() => parseFrontmatter(frontmatter('ctaKind: webinar'), 'a.md')).toThrow(
+      /ctaKind must be one of.*webinar/
+    );
+  });
+});
+
 describe('CRM article standards', () => {
   it('has articles to check', () => {
     expect(articles.length).toBeGreaterThan(0);

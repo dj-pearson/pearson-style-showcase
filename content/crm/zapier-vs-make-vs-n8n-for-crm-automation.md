@@ -2,6 +2,7 @@
 title: 'Zapier vs Make vs n8n for CRM Automation'
 slug: zapier-vs-make-vs-n8n-for-crm-automation
 category: CRM
+ctaKind: calculator
 tags: ['CRM', 'CRM Automation', 'Zapier', 'Make', 'n8n', 'Sales Automation', 'RevOps']
 target_keyword: Zapier vs Make vs n8n
 seo_title: 'Zapier vs Make vs n8n for CRM Automation: Error Handling, Cost and AI Steps'

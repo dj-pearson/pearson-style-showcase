@@ -14,7 +14,7 @@ import { publicDb } from '@/integrations/supabase/public-client';
 export const PROFILE_SETTINGS_QUERY_KEY = ['profile-settings', 'public'] as const;
 
 export const PROFILE_SETTINGS_PUBLIC_COLUMNS =
-  'availability_status, availability_text, linkedin_url, github_url, email, bio_headline, bio_subheadline, profile_photo_url, location, years_experience';
+  'availability_status, availability_text, linkedin_url, github_url, email, bio_headline, bio_subheadline, profile_photo_url, location, years_experience, calendly_url';
 
 export interface PublicProfileSettings {
   availability_status: string | null;
@@ -27,6 +27,7 @@ export interface PublicProfileSettings {
   profile_photo_url: string | null;
   location: string | null;
   years_experience: number | null;
+  calendly_url: string | null;
 }
 
 export const fetchPublicProfileSettings = async (): Promise<PublicProfileSettings | null> => {

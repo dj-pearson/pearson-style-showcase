@@ -48,6 +48,12 @@ export interface ContactSubmissionRow extends RealtimeRow {
   created_at?: string | null;
 }
 
+export interface AuditRequestRow extends RealtimeRow {
+  name?: string | null;
+  seat_count?: number | null;
+  submitted_at: string;
+}
+
 export interface ToolSubmissionRow extends RealtimeRow {
   tool_name?: string | null;
   submitted_at?: string | null;

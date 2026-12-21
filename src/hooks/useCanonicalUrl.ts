@@ -19,6 +19,7 @@ const ROUTE_PATTERNS: Record<string, { priority: number; changefreq: string }> =
   '/news': { priority: 0.9, changefreq: 'daily' },
   '/ai-tools': { priority: 0.8, changefreq: 'weekly' },
   '/connect': { priority: 0.7, changefreq: 'monthly' },
+  '/book-audit': { priority: 0.8, changefreq: 'monthly' },
 };
 
 interface CanonicalUrlResult {

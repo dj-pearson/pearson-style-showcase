@@ -18,6 +18,7 @@ const PUBLIC_PAGES = [
   '/news',
   '/projects',
   '/connect',
+  '/book-audit',
   '/search',
   '/ai-crm-automation',
   '/topics/ai-crm-automation',

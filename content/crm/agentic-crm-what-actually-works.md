@@ -2,6 +2,7 @@
 title: 'Agentic CRM: What Actually Works Today'
 slug: agentic-crm-what-actually-works
 category: CRM
+ctaKind: book-audit
 tags: ['CRM', 'CRM Automation', 'AI Agents', 'RevOps', 'Sales Automation', 'HubSpot', 'Salesforce']
 target_keyword: agentic CRM
 seo_title: 'Agentic CRM in 2026: What Actually Works and What Does Not'

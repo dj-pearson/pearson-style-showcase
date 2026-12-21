@@ -2,6 +2,7 @@
 title: 'AI CRM Automation: The Complete 2026 Guide'
 slug: ai-crm-automation-complete-guide
 category: CRM
+ctaKind: scorecard
 tags: ['CRM', 'CRM Automation', 'Sales Automation', 'AI Agents', 'RevOps', 'Pipeline']
 target_keyword: AI CRM automation
 seo_title: 'AI CRM Automation: The Complete 2026 Guide'

@@ -206,7 +206,7 @@ describe('Article page', () => {
     // Scope to the article ending: the site nav carries its own "Book an audit" link.
     const ending = await screen.findByRole('complementary', { name: 'What next' });
     const link = within(ending).getByRole('link', { name: 'Book an audit' });
-    expect(link).toHaveAttribute('href', '/connect');
+    expect(link).toHaveAttribute('href', '/book-audit?cta=automating-with-ai');
     expect(screen.queryByText('The pipeline notes')).not.toBeInTheDocument();
   });
 

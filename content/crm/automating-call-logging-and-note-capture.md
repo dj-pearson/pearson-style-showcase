@@ -2,6 +2,7 @@
 title: 'Automating Call Logging and Note Capture: A Build Teardown'
 slug: automating-call-logging-and-note-capture
 category: CRM
+ctaKind: calculator
 tags: ['CRM', 'CRM Automation', 'Sales Automation', 'RevOps', 'Pipeline', 'AI Agents', 'HubSpot']
 target_keyword: automate call logging
 seo_title: 'Automating Call Logging and Note Capture: Build Teardown'
