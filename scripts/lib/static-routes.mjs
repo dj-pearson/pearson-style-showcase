@@ -12,6 +12,9 @@
  *
  * `titleInSource` covers pages whose layout appends " | Dan Pearson" itself
  * (LegalPageLayout), so the test can still find the literal in the page.
+ *
+ * `noIndex: true` gives a route a robots noindex and drops it from sitemap.xml
+ * and llms.txt. Set `noIndex` on the page's <SEO> as well; the test checks both.
  */
 
 export const STATIC_ROUTES = [

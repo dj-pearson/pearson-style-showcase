@@ -7,6 +7,7 @@ import {
   prerenderedSchemaTypes,
   truncateDescription,
 } from '@/lib/seo';
+import { ROBOTS_INDEX, ROBOTS_NOINDEX } from '@/lib/indexing';
 
 interface SEOProps {
   title?: string;
@@ -115,7 +116,7 @@ const SEO = ({
     updateMetaTag('description', optimizedDescription);
     updateMetaTag('keywords', keywords);
     updateMetaTag('author', author);
-    updateMetaTag('robots', noIndex ? 'noindex, nofollow' : 'index, follow');
+    updateMetaTag('robots', noIndex ? ROBOTS_NOINDEX : ROBOTS_INDEX);
     updateMetaTag('viewport', 'width=device-width, initial-scale=1.0');
 
     // Open Graph tags

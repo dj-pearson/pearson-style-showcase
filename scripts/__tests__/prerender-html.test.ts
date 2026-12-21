@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
 import { truncateDescription } from '@/lib/seo';
 import { PRERENDER_NAV } from '@/lib/prerender-classes';
+import { ROBOTS_INDEX, ROBOTS_NOINDEX } from '@/lib/indexing';
 import {
   applyBody,
   applyHead,
@@ -24,6 +25,7 @@ const ctx = {
   nav: PRERENDER_NAV,
   navLinks: NAV_LINKS,
   footerLinks: FOOTER_LINKS,
+  robotsNoIndex: ROBOTS_NOINDEX,
   year: 2026,
 };
 
@@ -92,6 +94,28 @@ describe('applyHead', () => {
     expect(blocks).toHaveLength(1);
     const graph = JSON.parse(blocks[0].textContent || '');
     expect(graph['@graph'][0].headline).toBe('x</script><script>alert(1)</script>');
+  });
+});
+
+describe('applyHead noIndex', () => {
+  const head = (noIndex?: boolean) =>
+    doc(
+      applyHead(
+        template,
+        { title: 't', description: 'd', url: 'https://danpearson.net/x', path: '/x', noIndex },
+        ctx
+      )
+    );
+
+  it('writes one robots noindex and keeps the canonical', () => {
+    const d = head(true);
+    expect(d.querySelectorAll('meta[name="robots"]')).toHaveLength(1);
+    expect(meta(d, 'name', 'robots')).toBe(ROBOTS_NOINDEX);
+    expect(d.querySelector('link[rel="canonical"]')).not.toBeNull();
+  });
+
+  it('leaves the template value, the one SEO.tsx writes, on indexed pages', () => {
+    expect(meta(head(), 'name', 'robots')).toBe(ROBOTS_INDEX);
   });
 });
 

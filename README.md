@@ -1,19 +1,37 @@
-# Dan Pearson Style Showcase
+# danpearson.net
 
 [![CI Pipeline](https://github.com/dj-pearson/pearson-style-showcase/actions/workflows/ci.yml/badge.svg)](https://github.com/dj-pearson/pearson-style-showcase/actions/workflows/ci.yml)
 [![Deploy to Cloudflare Pages](https://github.com/dj-pearson/pearson-style-showcase/actions/workflows/deploy.yml/badge.svg)](https://github.com/dj-pearson/pearson-style-showcase/actions/workflows/deploy.yml)
 
-A modern, full-stack portfolio and content management system featuring AI-powered article generation, Amazon affiliate marketing automation, and a comprehensive admin dashboard. Built with React, TypeScript, Supabase, and deployed on Cloudflare Pages.
+The site for Dan Pearson's AI CRM automation practice. He works with revenue teams of 5 to 50 seats and automates the capture layer first (calls, notes, enrichment, stage changes), because AI reporting built on a CRM nobody updates only repeats the bad data.
 
-## ✨ Key Features
+It is a React and TypeScript app on a self-hosted Supabase backend, prerendered to static HTML and deployed on Cloudflare Pages.
 
-- **AI-Powered Content Generation**: Automated article creation using GPT-4
-- **Amazon Affiliate Pipeline**: Automated product research, content generation, and revenue tracking
-- **CMS Admin Dashboard**: Full-featured content management for articles, projects, and AI tools
-- **Performance Optimized**: Code splitting, lazy loading, and Core Web Vitals monitoring
-- **SEO Ready**: Dynamic meta tags, structured data, sitemaps, and robots.txt
-- **Security Hardened**: CSP headers, input validation, DOMPurify sanitization
-- **3D Interactive Elements**: Three.js animations for engaging user experience
+## What the site sells
+
+| Step       | Offer                | Length        | Price                                       |
+| ---------- | -------------------- | ------------- | ------------------------------------------- |
+| Start here | CRM Automation Audit | 2 weeks       | $2,500 flat; the findings are yours to keep |
+| Build      | Capture-Layer Build  | 4 to 12 weeks | Scoped from the audit                       |
+| Operate    | Automation Retainer  | Monthly       | Scoped to the work                          |
+
+The audit scores a team on the Pipeline Automation Ladder, five rungs from manual entry upward. The offers, the ladder, the audit checks and the FAQ are defined in `src/lib/crm-automation.ts`; the page at `/ai-crm-automation` and its structured data both render from that file, so change the copy there. The reasoning is in `AI_CRM_AUTOMATION_STRATEGY.md`.
+
+## What is in the repo
+
+- **Public site**: the services page, twelve CRM automation articles in `content/crm/`, projects, news, topic hubs and contact.
+- **Prerendering**: `scripts/prerender.mjs` writes HTML for every public route, plus `sitemap.xml`, `news-sitemap.xml`, `rss.xml` and `llms.txt`.
+- **Admin dashboard**: articles, projects, support tickets, accounting and a credential vault, behind MFA.
+- **Secondary surfaces**: the `/ai-tools` directory and the `/showcase` WebGL page.
+- **Content pipelines**: Supabase edge functions that draft a daily AI news brief and Amazon buying guides. Their articles are readable but not indexed (below).
+
+## What search engines index
+
+The articles that are about CRM automation, and the others Dan wrote, are indexed. Everything else in the archive stays readable at its URL with `noindex, follow`, and is left out of the sitemaps, `rss.xml` and `llms.txt`. So are category, tag, author and topic pages that list only noindexed articles.
+
+The rule is `src/lib/indexing.ts`, used by both the React pages and the prerenderer. An article is indexed when its author is Dan Pearson and its category is not one the pipelines write (`AI News`, `Product Reviews`), because the pipelines use his byline too. To index an exception, add its slug to `INDEXED_SLUGS`.
+
+For any other page, set `noIndex` on its `<SEO>` and `noIndex: true` on its entry in `scripts/lib/static-routes.mjs` (or on the page object in `scripts/prerender.mjs`). Don't disallow a noindexed URL in `robots.txt`: a crawler has to fetch the page to see the tag.
 
 ## 🔄 CI/CD Pipeline
 
