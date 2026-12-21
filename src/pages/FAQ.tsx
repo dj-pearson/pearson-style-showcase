@@ -66,15 +66,17 @@ const FAQ = () => {
       />
 
       {/* FAQ Page Schema - targets rich snippets for FAQ queries */}
-      <StructuredData
-        type="faq"
-        data={{
-          questions: faqData.map((item) => ({
-            question: item.question,
-            answer: item.answer,
-          })),
-        }}
-      />
+      {faqData.length > 0 && (
+        <StructuredData
+          type="faq"
+          data={{
+            questions: faqData.map((item) => ({
+              question: item.question,
+              answer: item.answer,
+            })),
+          }}
+        />
+      )}
 
       {/* Breadcrumb Schema for better navigation in search results */}
       <StructuredData
@@ -267,10 +269,10 @@ const FAQ = () => {
                 <Link to="/projects" className="group">
                   <Card className="p-6 h-full transition-all duration-200 hover:shadow-lg hover:border-primary/50">
                     <h3 className="font-semibold mb-2 group-hover:text-primary transition-colors">
-                      Case Studies
+                      Projects
                     </h3>
                     <p className="text-sm text-muted-foreground">
-                      See real examples of AI implementations and results.
+                      The platforms I build and run, with a link to each.
                     </p>
                   </Card>
                 </Link>

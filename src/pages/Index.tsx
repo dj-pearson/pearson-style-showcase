@@ -565,33 +565,19 @@ const Index = () => {
           </div>
         </section>
 
-        {/* Current Ventures Section */}
-        <section
+        {/* Current Ventures and Case Studies: each renders its own heading, and
+            nothing at all without rows, so neither reserves space. */}
+        <LazySection
           id="current-ventures"
-          className="mobile-section mobile-container animate-section pointer-events-auto"
+          className="animate-section pointer-events-auto"
+          reserveClassName=""
         >
-          <div className="max-w-6xl mx-auto">
-            <div className="text-center mb-10 sm:mb-12">
-              <h2 className="mobile-heading-lg text-primary mb-4">Current Ventures</h2>
-              <p className="mobile-body text-muted-foreground max-w-3xl mx-auto">
-                Building 7 AI-powered SaaS platforms under Pearson Media LLC. Here's what I'm
-                working on right now.
-              </p>
-            </div>
-            <LazySection
-              anchorIds={['current-ventures']}
-              reserveClassName="min-h-[2280px] sm:min-h-[1990px] md:min-h-[1430px] lg:min-h-[1150px]"
-            >
-              <CurrentVentures />
-            </LazySection>
-          </div>
-        </section>
-
-        {/* Case Studies Section */}
+          <CurrentVentures />
+        </LazySection>
         <LazySection
           id="case-studies"
           className="animate-section pointer-events-auto"
-          reserveClassName="min-h-[3100px] sm:min-h-[2860px] md:min-h-[2740px] lg:min-h-[2080px]"
+          reserveClassName=""
         >
           <CaseStudies />
         </LazySection>

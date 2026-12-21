@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import Navigation from '../components/Navigation';
 import Footer from '../components/Footer';
 import SEO from '../components/SEO';
-import { useProfileSettings } from '@/hooks/useProfileSettings';
+import { DEFAULT_BIO_HEADLINE, useProfileSettings } from '@/hooks/useProfileSettings';
 import { publicDb } from '@/integrations/supabase/public-client';
 import {
   Briefcase,
@@ -221,7 +221,7 @@ const About = () => {
                 ) : (
                   <>
                     <p className="text-xl sm:text-2xl text-primary font-semibold mb-4">
-                      {profile?.bio_headline || 'AI CRM Automation Consultant'}
+                      {profile?.bio_headline || DEFAULT_BIO_HEADLINE}
                     </p>
                     <p className="mobile-body text-muted-foreground mb-6 max-w-2xl">
                       {profile?.bio_subheadline ||
