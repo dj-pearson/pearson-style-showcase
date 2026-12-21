@@ -4,8 +4,15 @@ import { fireEvent, render, screen, waitFor, within } from '@/test/test-utils';
 import userEvent from '@testing-library/user-event';
 
 vi.mock('@/integrations/supabase/public-client', () => import('@/test/mocks/public-client'));
-const { invokeEdgeFunction } = vi.hoisted(() => ({ invokeEdgeFunction: vi.fn() }));
+const { invokeEdgeFunction, recordFunnelEvent } = vi.hoisted(() => ({
+  invokeEdgeFunction: vi.fn(),
+  recordFunnelEvent: vi.fn(),
+}));
 vi.mock('@/lib/edge-functions', () => ({ invokeEdgeFunction }));
+vi.mock('@/lib/funnel-events', async (original) => ({
+  ...(await original<typeof import('@/lib/funnel-events')>()),
+  recordFunnelEvent,
+}));
 
 import { AUDIT_CHECKS, SCORECARD_PATH } from '@/lib/crm-automation';
 import { SCORECARD_QUESTIONS } from '@/lib/scorecard';
@@ -32,6 +39,7 @@ const auditLink = () =>
 
 beforeEach(() => {
   invokeEdgeFunction.mockReset();
+  recordFunnelEvent.mockReset();
   invokeEdgeFunction.mockResolvedValue({ data: { id: ID }, error: null });
   window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
 });
@@ -54,6 +62,18 @@ describe('CrmScorecard', () => {
     expect(screen.getByText('11 of 12 still need an answer.')).toBeInTheDocument();
     expect(document.activeElement).toHaveAttribute('name', 'email-sync');
     expect(invokeEdgeFunction).not.toHaveBeenCalled();
+  });
+
+  it('records one start and the finished rung', async () => {
+    render(<CrmScorecard />);
+    expect(recordFunnelEvent).not.toHaveBeenCalled();
+    answerAll();
+    expect(recordFunnelEvent.mock.calls).toEqual([['scorecard_started']]);
+    await submit();
+    expect(recordFunnelEvent.mock.calls).toEqual([
+      ['scorecard_started'],
+      ['scorecard_completed', { rung: '0' }],
+    ]);
   });
 
   it('shows the result before the save answers, then the link', async () => {

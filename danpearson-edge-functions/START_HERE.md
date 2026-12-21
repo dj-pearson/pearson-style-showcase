@@ -377,6 +377,7 @@ that set is rejected with 401 before it loads.
 - `submit-audit-request` - Audit intake from /book-audit
 - `crm-scorecard` - Free CRM scorecard: save, read and email a result
 - `track-affiliate-click` - Affiliate tracking
+- `track-event` - First-party funnel events
 
 **Authenticated Functions** (require JWT):
 

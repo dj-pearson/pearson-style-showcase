@@ -25,7 +25,7 @@ import {
 import { publicDb } from '@/integrations/supabase/public-client';
 import { Tables } from '@/integrations/supabase/types';
 import { Link } from 'react-router-dom';
-import { useArticleView } from '@/hooks/useArticleView';
+import { useArticleFunnelView, useArticleView } from '@/hooks/useArticleView';
 import { useAffiliateTracking } from '@/hooks/useAffiliateTracking';
 import { useToast } from '@/hooks/use-toast';
 import { validateUrlParam } from '@/lib/security';
@@ -152,6 +152,7 @@ const Article = () => {
   // Count the read. Skipped for an article served from the build-time markdown:
   // there is no row behind it, so there is nothing to count yet.
   useArticleView(slug, Boolean(article) && !article?.id?.startsWith('static-'));
+  useArticleFunnelView(slug, Boolean(article));
 
   const handleShare = async (platform: SharePlatform) => {
     const url = buildShareUrl(platform);
@@ -547,13 +548,15 @@ const Article = () => {
                     {article.read_time}
                   </span>
                 </div>
-                <div className={ARTICLE_HEADER.metaItem}>
-                  <Eye className={ARTICLE_HEADER.metaIcon} aria-hidden="true" />
-                  <span>
-                    <span className="sr-only">Article has </span>
-                    {article.view_count || 0} views
-                  </span>
-                </div>
+                {article.view_count != null && (
+                  <div className={ARTICLE_HEADER.metaItem}>
+                    <Eye className={ARTICLE_HEADER.metaIcon} aria-hidden="true" />
+                    <span>
+                      <span className="sr-only">Article has </span>
+                      {article.view_count} views
+                    </span>
+                  </div>
+                )}
                 <div itemProp="author" itemScope itemType="https://schema.org/Person">
                   <span>
                     By <span itemProp="name">{article.author || 'Dan Pearson'}</span>

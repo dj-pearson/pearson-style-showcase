@@ -40,9 +40,9 @@ function toListing(article: StaticArticleSummary): ArticleListing {
     image_url: null,
     created_at: `${article.published_at}T12:00:00.000Z`,
     read_time: article.read_time,
-    // No row means no recorded views. Zero rather than a fabricated number, so
-    // "popular" orderings stay honest.
-    view_count: 0,
+    // No row means nobody counted, which is not the same as no views. Null, so
+    // a card leaves the number out; orderings treat it as zero.
+    view_count: null,
     featured: article.featured,
     author: article.author,
   };

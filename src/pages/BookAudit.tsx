@@ -86,7 +86,7 @@ function outOfBandReason(seats: number): string {
 const AuditSent = ({ email, seats, notified }: Sent) => {
   const headingRef = useRef<HTMLHeadingElement>(null);
   const { data: settings } = useProfileSettings();
-  const { trackCTA } = useAnalytics();
+  const { trackBookingIntent } = useAnalytics();
   const scheduler = schedulerUrl(settings?.calendly_url);
   const inBand = isAuditSeatCount(seats);
 
@@ -119,7 +119,7 @@ const AuditSent = ({ email, seats, notified }: Sent) => {
                 href={scheduler}
                 target="_blank"
                 rel="noopener noreferrer"
-                onClick={() => trackCTA('Pick a time', 'Book audit', scheduler)}
+                onClick={() => trackBookingIntent('Pick a time', 'Book audit', scheduler)}
               >
                 Pick a time
                 <ExternalLink aria-hidden="true" />

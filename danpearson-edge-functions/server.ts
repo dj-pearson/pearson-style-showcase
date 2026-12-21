@@ -89,6 +89,8 @@ const PUBLIC_FUNCTIONS = new Set([
   // fetched anonymously and would 401 without this.
   'health-dashboard',
   'track-affiliate-click',
+  // Funnel events from visitors who accepted analytics.
+  'track-event',
   'newsletter-signup',
   // Opened from links in newsletter email; the one-click unsubscribe POST
   // comes straight from mail providers. Both check their own token.

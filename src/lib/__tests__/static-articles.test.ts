@@ -23,9 +23,9 @@ describe('mergeStaticArticles', () => {
     expect(merged).toHaveLength(CRM_ARTICLE_INDEX.length + 1);
   });
 
-  it('reports no views for an article with no row, rather than inventing any', () => {
-    const merged = mergeStaticArticles([]) as { view_count: number }[];
-    expect(merged.every((a) => a.view_count === 0)).toBe(true);
+  it('leaves the view count unknown for an article with no row, not zero', () => {
+    const merged = mergeStaticArticles([]) as { view_count: number | null }[];
+    expect(merged.every((a) => a.view_count === null)).toBe(true);
   });
 });
 

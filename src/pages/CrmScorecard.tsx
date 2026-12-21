@@ -9,6 +9,7 @@ import ScoringRules from '@/components/scorecard/ScoringRules';
 import ShareResult, { type SaveState } from '@/components/scorecard/ShareResult';
 import { AuditPrompt, ScorecardSummary } from '@/components/scorecard/ScorecardSummary';
 import { invokeEdgeFunction } from '@/lib/edge-functions';
+import { recordFunnelEvent } from '@/lib/funnel-events';
 import { logger } from '@/lib/logger';
 import {
   CHECK_GROUPS,
@@ -77,6 +78,7 @@ const CrmScorecard = () => {
   const [completed, setCompleted] = useState<ScorecardAnswers | null>(null);
   const [save, setSave] = useState<SaveState>('saving');
   const attempt = useRef(0);
+  const sentStarted = useRef(false);
   const headingRef = useRef<HTMLHeadingElement>(null);
 
   const answered = Object.keys(answers).length;
@@ -104,8 +106,13 @@ const CrmScorecard = () => {
     setSave({ id: data.id });
   };
 
-  const onAnswer = (id: string, position: number) =>
+  const onAnswer = (id: string, position: number) => {
+    if (!sentStarted.current) {
+      sentStarted.current = true;
+      recordFunnelEvent('scorecard_started');
+    }
     setAnswers((current) => ({ ...current, [id]: position }));
+  };
 
   const onSubmit = (event: FormEvent) => {
     event.preventDefault();
@@ -118,6 +125,7 @@ const CrmScorecard = () => {
     }
     // Shown from the browser's own score, whether or not the save works.
     setCompleted(final);
+    recordFunnelEvent('scorecard_completed', { rung: String(scoreAnswers(final).rung) });
     void saveResult(final);
   };
 

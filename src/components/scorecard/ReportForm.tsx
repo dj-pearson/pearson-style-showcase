@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
+import { trackNewsletterSignup } from '@/components/Analytics';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { invokeEdgeFunction } from '@/lib/edge-functions';
@@ -38,7 +39,9 @@ const ReportForm = ({ resultId }: { resultId: string }) => {
       logger.error('Newsletter signup from the scorecard failed:', error);
       return 'failed';
     }
-    return data?.status === 'already_subscribed' ? 'already' : 'confirm';
+    if (data?.status === 'already_subscribed') return 'already';
+    trackNewsletterSignup('success');
+    return 'confirm';
   };
 
   const onSubmit = async (event: FormEvent) => {

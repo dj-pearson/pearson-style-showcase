@@ -1,5 +1,6 @@
 import LegalPageLayout, { LegalSection } from '@/components/legal/LegalPageLayout';
 import { openCookiePreferences } from '@/lib/cookie-preferences';
+import { FUNNEL_RETENTION_MONTHS } from '@/lib/funnel-events';
 import { Button } from '@/components/ui/button';
 import { Link } from 'react-router-dom';
 
@@ -72,6 +73,13 @@ const PrivacyPolicy = () => {
             <strong>Usage &amp; device data:</strong> with your consent, analytics data such as
             pages viewed, referring page, approximate location (from an anonymized IP),
             device/browser type, and interactions. IP addresses used for analytics are anonymized.
+          </li>
+          <li>
+            <strong>Our own visit counts:</strong> with the same consent, we also record in our own
+            database which article you read, which buttons you use, and that a form was sent. Each
+            record has the day and a random number that your browser forgets when you close the tab.
+            It has no name, email, or IP address, and we don&apos;t connect it to anything you send
+            us.
           </li>
           <li>
             <strong>Diagnostic data:</strong> with your consent, error reports and limited
@@ -148,8 +156,8 @@ const PrivacyPolicy = () => {
         </p>
         <ul className="list-disc ml-6 space-y-2">
           <li>
-            <strong>Supabase</strong> — database and backend hosting for form submissions and
-            content.
+            <strong>Supabase</strong> — database and backend hosting for form submissions, content,
+            and our own visit counts.
           </li>
           <li>
             <strong>Google Analytics (Google LLC)</strong> — website analytics (consent-gated, IP
@@ -185,9 +193,10 @@ const PrivacyPolicy = () => {
           We keep personal information only as long as necessary for the purposes above: contact
           messages are retained while we correspond and for a reasonable period afterward;
           newsletter data until you unsubscribe; scorecard results until you send us the link and
-          ask us to delete it; scorecard report requests until you ask us to delete them; and
-          analytics/diagnostic data for a limited period per the provider's default retention. We
-          delete or anonymize data when it is no longer needed.
+          ask us to delete it; scorecard report requests until you ask us to delete them; our own
+          visit counts for {FUNNEL_RETENTION_MONTHS} months; and other analytics/diagnostic data for
+          a limited period per the provider's default retention. We delete or anonymize data when it
+          is no longer needed.
         </p>
       </LegalSection>
 

@@ -599,6 +599,41 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
 
+  /track-event:
+    post:
+      tags: [Utility]
+      operationId: trackEvent
+      summary: Record one funnel event
+      description: >-
+        Public; 120 per 10 minutes per address, 1024 bytes at most, and only from
+        an allowed Origin. The site calls it after analytics consent. Event names
+        and the properties each may carry are declared in
+        supabase/functions/_shared/funnel-events.ts; anything else is a 400.
+      security: []
+      requestBody:
+        required: true
+        content:
+          text/plain:
+            schema:
+              type: string
+              description: >-
+                JSON text with event, session_id (a random UUID) and optional
+                properties. Sent as text/plain to avoid a CORS preflight.
+            example: '{"event":"article_viewed","session_id":"4fa85f64-5717-4562-b3fc-2c963f66afa6","properties":{"slug":"what-crm-automation-costs"}}'
+      responses:
+        '204':
+          description: Event stored.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          description: The Origin is missing or not allowed.
+        '413':
+          description: The body is over 1024 bytes.
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          description: The event could not be stored.
+
   /process-accounting-document:
     post:
       tags: [Accounting]
