@@ -82,7 +82,9 @@ if (process.argv[1] && process.argv[1].endsWith('verify-content.mjs')) {
   const { missing, unpublished, ok } = diffArticles(slugs, rows);
 
   if (ok) {
-    console.log(`verify:content: all ${slugs.length} prerendered articles are live in the database`);
+    console.log(
+      `verify:content: all ${slugs.length} prerendered articles are live in the database`
+    );
     process.exit(0);
   }
 
@@ -93,9 +95,8 @@ if (process.argv[1] && process.argv[1].endsWith('verify-content.mjs')) {
   for (const slug of missing) console.error(`  missing from the database  /news/${slug}`);
   for (const slug of unpublished) console.error(`  present but unpublished   /news/${slug}`);
   console.error(
-    '\nFix: apply the seed migrations in supabase/migrations (20260811000002_seed_crm_pillar_articles.sql,\n' +
-      '20260814000000_seed_crm_commercial_articles.sql, 20260814000003_seed_crm_industry_articles.sql)\n' +
-      'against the database, or regenerate one with `node scripts/generate-article-seed.mjs`.'
+    '\nFix: apply 20261221000102_restore_missing_crm_articles.sql with the migration runner. If it is already\n' +
+      'recorded as applied, write a new one with `node scripts/generate-article-seed.mjs restore`.'
   );
   process.exit(1);
 }

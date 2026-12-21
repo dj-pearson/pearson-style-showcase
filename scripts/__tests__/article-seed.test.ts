@@ -64,3 +64,37 @@ describe('article seed migration', () => {
     expect(generated).toContain("'ai-crm-automation-complete-guide'");
   });
 });
+
+/** Adds whichever of the articles a database lacks. Regenerate, do not edit. */
+describe('missing CRM articles migration', () => {
+  const NAME = '20261221000102_restore_missing_crm_articles.sql';
+  const generate = (mode: string) =>
+    execFileSync('node', [GENERATOR, mode], { encoding: 'utf8' }).replace(/\r\n/g, '\n');
+  const committed = (...path: string[]) =>
+    readFileSync(join(MIGRATIONS_DIR, ...path), 'utf8').replace(/\r\n/g, '\n');
+  const frontmatter = readdirSync('content/crm').map((file) =>
+    readFileSync(join('content/crm', file), 'utf8')
+  );
+
+  it('matches content/crm, and so does its rollback', () => {
+    expect(generate('restore')).toBe(committed(NAME));
+    expect(generate('rollback')).toBe(committed('rollbacks', NAME));
+  });
+
+  it('only inserts, and covers every article', () => {
+    const sql = generate('restore');
+    expect(sql).not.toMatch(/^\s*(UPDATE|DELETE)\b|ON CONFLICT/m);
+    expect(frontmatter.length).toBeGreaterThan(0);
+    for (const text of frontmatter) {
+      expect(sql).toContain(`\n    '${text.match(/^slug: *['"]?([a-z0-9-]+)/m)![1]}',\n`);
+    }
+  });
+
+  it('dates each row as published, not as the day it runs', () => {
+    const rows = [
+      ...generate('restore').matchAll(/^ {4}'(\d{4}-\d\d-\d\d)T12:00:00Z'::timestamptz,$/gm),
+    ];
+    const dates = frontmatter.map((text) => text.match(/^published_at: *(\S+)/m)![1]);
+    expect(rows.map((m) => m[1]).sort()).toEqual(dates.sort());
+  });
+});
