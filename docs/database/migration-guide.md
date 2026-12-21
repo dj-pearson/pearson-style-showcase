@@ -62,6 +62,22 @@ Verify:
 
 ---
 
+## Checking a database against the migrations
+
+`scripts/sql/audit-schema-drift.sql` compares a database with what the
+migrations build and prints each missing, extra or different object with the
+migration that defines it. It only reads:
+
+```bash
+docker exec -i <supabase-db-container> psql -U postgres -d postgres -X -q -A -t < scripts/sql/audit-schema-drift.sql
+```
+
+The script is generated. After adding a migration, rebuild it with
+`node scripts/generate-schema-manifest.mjs`, which needs a throwaway local
+Postgres; the top of that file shows how to start one.
+
+---
+
 ## Rollback procedures
 
 1. **Back up first** (see `backup-procedures.md`): `npm run db:backup`.
