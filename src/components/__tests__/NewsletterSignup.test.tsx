@@ -92,4 +92,22 @@ describe('NewsletterSignup', () => {
     expect(screen.queryByText(/relation does not exist/)).not.toBeInTheDocument();
     expect(trackNewsletterSignup).toHaveBeenCalledWith('failure');
   });
+
+  it('sends the declared source, and none when the form has none', async () => {
+    const user = userEvent.setup();
+    for (const [form, body] of [
+      [
+        <NewsletterSignup key="a" source="scorecard" />,
+        { email: 'new@example.com', source: 'scorecard' },
+      ],
+      [<NewsletterSignup key="b" />, { email: 'new@example.com' }],
+    ] as const) {
+      const { unmount } = render(form);
+      await user.type(screen.getByLabelText('Email address'), 'new@example.com');
+      await user.click(screen.getByRole('button', { name: /subscribe/i }));
+      await screen.findByText('One more step.');
+      expect(invokeEdgeFunction).toHaveBeenLastCalledWith('newsletter-signup', { body });
+      unmount();
+    }
+  });
 });

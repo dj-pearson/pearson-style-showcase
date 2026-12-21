@@ -16,6 +16,7 @@ import { Search, Mail, Users, TrendingUp, Download } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { logger } from '@/lib/logger';
+import NewsletterIssues from './NewsletterIssues';
 
 interface Subscriber {
   id: string;
@@ -27,13 +28,17 @@ interface Subscriber {
   // Added by 20261116000107_newsletter_double_opt_in.sql.
   confirmed_at: string | null;
   unsubscribed_at: string | null;
+  // Added by 20261221000401_newsletter_issues_and_nurture.sql.
+  source: string | null;
+  consent_basis: string | null;
+  consented_at: string | null;
 }
 
 const PAGE_SIZE = 50;
 /** PostgREST max_rows (supabase/config.toml). */
 const EXPORT_PAGE = 1000;
 const SUBSCRIBER_COLUMNS =
-  'id, email, subscribed_at, welcome_email_sent, active, created_at, confirmed_at, unsubscribed_at';
+  'id, email, subscribed_at, welcome_email_sent, active, created_at, confirmed_at, unsubscribed_at, source, consent_basis, consented_at';
 
 const escapeLike = (term: string) => term.replace(/[\\%_]/g, (ch) => `\\${ch}`);
 
@@ -45,6 +50,11 @@ function subscriberStatus(s: Subscriber): SubscriberStatus {
   if (!s.active && !s.confirmed_at) return 'pending';
   return 'inactive';
 }
+
+const CONSENT_LABEL: Record<string, string> = {
+  double_opt_in: 'Clicked the link',
+  legacy_single_opt_in: 'Signup form only',
+};
 
 const STATUS_BADGE: Record<
   SubscriberStatus,
@@ -153,13 +163,24 @@ const NewsletterManager = () => {
       }
 
       const csvContent = [
-        ['Email', 'Subscribed At', 'Confirmed At', 'Welcome Email Sent'].join(','),
+        [
+          'Email',
+          'Subscribed At',
+          'Confirmed At',
+          'Welcome Email Sent',
+          'Source',
+          'Consent Basis',
+          'Consented At',
+        ].join(','),
         ...rows.map((sub) =>
           [
             sub.email,
             new Date(sub.subscribed_at).toLocaleDateString(),
             sub.confirmed_at ? new Date(sub.confirmed_at).toLocaleDateString() : '',
             sub.welcome_email_sent ? 'Yes' : 'No',
+            sub.source ?? 'not recorded',
+            sub.consent_basis ?? 'not recorded',
+            sub.consented_at ? new Date(sub.consented_at).toLocaleDateString() : '',
           ].join(',')
         ),
       ].join('\n');
@@ -197,7 +218,7 @@ const NewsletterManager = () => {
       <div>
         <h2 className="text-2xl font-bold tracking-tight">Newsletter Management</h2>
         <p className="text-muted-foreground">
-          Manage your newsletter subscribers and track engagement metrics.
+          Write and send issues, and see who is on the list and how they agreed to be.
         </p>
       </div>
 
@@ -255,6 +276,8 @@ const NewsletterManager = () => {
           </CardContent>
         </Card>
       </div>
+
+      <NewsletterIssues />
 
       {/* Subscribers Table */}
       <Card>
@@ -316,13 +339,15 @@ const NewsletterManager = () => {
                       <TableHead>Email</TableHead>
                       <TableHead>Subscribed</TableHead>
                       <TableHead>Status</TableHead>
+                      <TableHead>Consent</TableHead>
+                      <TableHead>Source</TableHead>
                       <TableHead>Welcome Email</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {subscribers.length === 0 ? (
                       <TableRow>
-                        <TableCell colSpan={4} className="text-center py-8 text-muted-foreground">
+                        <TableCell colSpan={6} className="text-center py-8 text-muted-foreground">
                           {search
                             ? 'No subscribers found matching your search.'
                             : 'No subscribers yet.'}
@@ -339,6 +364,12 @@ const NewsletterManager = () => {
                             </TableCell>
                             <TableCell>
                               <Badge variant={badge.variant}>{badge.label}</Badge>
+                            </TableCell>
+                            <TableCell className="text-muted-foreground">
+                              {CONSENT_LABEL[subscriber.consent_basis ?? ''] ?? 'Not recorded'}
+                            </TableCell>
+                            <TableCell className="text-muted-foreground">
+                              {subscriber.source ?? 'Not recorded'}
                             </TableCell>
                             <TableCell>
                               <Badge

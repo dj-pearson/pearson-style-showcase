@@ -685,8 +685,12 @@ paths:
               type: object
               properties:
                 email: { type: string, format: email }
+                source:
+                  type: string
+                  description: Which form the signup came from. An unlisted value is a 400.
+                  enum: [homepage, news, article, scorecard, calculator, book-audit]
               required: [email]
-            example: { email: subscriber@example.com }
+            example: { email: subscriber@example.com, source: article }
       responses:
         '200':
           description: Subscribed (or already subscribed).
@@ -696,6 +700,42 @@ paths:
                 $ref: '#/components/schemas/SuccessFlag'
         '400':
           $ref: '#/components/responses/BadRequest'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+
+  /newsletter-send:
+    post:
+      tags: [Notifications]
+      operationId: newsletterSend
+      summary: Test, send and stop newsletter issues; run the nurture sequence
+      description: >-
+        Admin JWT at aal2 for every action except tick, which takes the service
+        role key. Nothing is mailed unless NEWSLETTER_SEND_ENABLED is exactly
+        "true". start is refused unless this version was tested and
+        confirmed_count still matches the audience.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                action:
+                  type: string
+                  enum: [overview, audience, test, start, stop, continue, tick]
+                issue_id: { type: string, format: uuid }
+                content_hash: { type: string }
+                confirmed_count: { type: integer }
+                include_legacy: { type: boolean }
+              required: [action]
+            example: { action: overview }
+      responses:
+        '200':
+          description: Result of the action.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          description: Sending is off or not configured, or the issue can't start as asked.
         '429':
           $ref: '#/components/responses/RateLimited'
 

@@ -33,6 +33,13 @@ const h = vi.hoisted(() => {
 });
 
 vi.mock('@/integrations/supabase/client', () => ({ supabase: { from: h.from } }));
+// The issues panel asks newsletter-send whether sending is on.
+vi.mock('@/lib/edge-functions', () => ({
+  invokeEdgeFunction: vi.fn(async () => ({
+    data: { enabled: false, missing: [], counts: [] },
+    error: null,
+  })),
+}));
 
 import NewsletterManager from '../NewsletterManager';
 

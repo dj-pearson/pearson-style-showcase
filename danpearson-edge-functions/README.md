@@ -146,6 +146,7 @@ The runtime and the function source sit side by side under the repository root:
     ├── health-dashboard/        # System health JSON for /status
     ├── maintenance-runner/      # Maintenance tasks
     ├── newsletter-signup/       # Newsletter subscriptions
+    ├── newsletter-send/         # Newsletter issues and nurture sequence
     ├── oauth-proxy/             # OAuth authorize/callback flow
     ├── optimize-image/          # Image optimization
     ├── process-accounting-document/ # Document processing

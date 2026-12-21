@@ -181,7 +181,8 @@ const FEATURE_ENV: Record<string, string[]> = {
     'AMAZON_SMTP_PASSWORD',
   ],
   'receive-email webhook': ['MAKE_WEBHOOK_SECRET'],
-  newsletter: ['NEWSLETTER_TOKEN_SECRET'],
+  // NEWSLETTER_SEND_ENABLED is left out on purpose: off is a valid setting.
+  newsletter: ['NEWSLETTER_TOKEN_SECRET', 'NEWSLETTER_POSTAL_ADDRESS'],
   'secure vault': ['VAULT_ENCRYPTION_KEY'],
   'oauth-proxy state': ['OAUTH_STATE_SECRET'],
   'AI (seeded Claude config)': ['CLAUDE_API_KEY'],
@@ -230,6 +231,8 @@ const BUILTIN_TIMEOUTS_MS: Record<string, number> = {
   'amazon-article-pipeline': 300_000,
   // run_due waits for the content pipelines above.
   'maintenance-runner': 600_000,
+  // One bounded batch: 40 seconds of sending plus a last 15 second request.
+  'newsletter-send': 120_000,
   // Single AI or vision calls with retries.
   'ai-content-generator': 150_000,
   'create-invoice-from-document': 150_000,
