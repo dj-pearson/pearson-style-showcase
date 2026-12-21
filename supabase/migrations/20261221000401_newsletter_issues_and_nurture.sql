@@ -26,7 +26,17 @@
 -- No mail can be sent by applying this file. newsletter-send refuses unless
 -- its NEWSLETTER_SEND_ENABLED secret is exactly 'true'.
 --
--- Safe to re-run: guards on every object, and the backfills only fill NULLs.
+-- Deploy order: this file first, then the edge functions straight after (the
+-- new newsletter-signup, -confirm and -unsubscribe use what it creates). No
+-- step to repeat by hand: someone who confirms through the old function in
+-- between has no consent_basis, and newsletter-send and newsletter-confirm
+-- fill it in through record_newsletter_click_consent().
+--
+-- Addresses become lower case, one row each (section 1a). Rows merged away are
+-- kept whole in newsletter_subscriber_merges.
+--
+-- Safe to re-run: guards on every object, the backfills only fill NULLs, and
+-- once addresses are lower case there is nothing left to merge.
 
 BEGIN;
 
@@ -46,16 +56,141 @@ ALTER TABLE public.newsletter_subscribers
   ADD CONSTRAINT newsletter_subscribers_consent_basis_check
   CHECK (consent_basis IN ('double_opt_in', 'legacy_single_opt_in'));
 
+-- 1a. One row per address.
+--
+-- email was unique by exact case, and signup stored it as typed until October
+-- 2025, so Jane@x.com and jane@x.com could both be active: two copies of every
+-- issue, and unsubscribing one left the other on the list.
+--
+-- This table keeps every row as it was before being merged or lowercased. The
+-- rollback restores from it, and newsletter-unsubscribe uses it to follow a
+-- link signed for a row that is gone. It holds addresses, so nobody but the
+-- service role can read it, and deleting the subscriber deletes these too.
+
+CREATE TABLE IF NOT EXISTS public.newsletter_subscriber_merges (
+  id UUID PRIMARY KEY,
+  -- The row that now stands for this address; equal to id when that row was
+  -- kept and only its email or status changed.
+  merged_into UUID NOT NULL REFERENCES public.newsletter_subscribers(id) ON DELETE CASCADE,
+  prior JSONB NOT NULL,
+  merged_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_newsletter_subscriber_merges_into
+  ON public.newsletter_subscriber_merges (merged_into);
+
+ALTER TABLE public.newsletter_subscriber_merges ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.newsletter_subscriber_merges FROM PUBLIC, anon, authenticated, service_role;
+GRANT SELECT ON public.newsletter_subscriber_merges TO service_role;
+
+DO $$
+DECLARE
+  v_changed INTEGER;
+  v_removed INTEGER;
+  v_opted_out INTEGER;
+BEGIN
+  -- One whole row is kept per address, never a mix of columns from several, so
+  -- its consent dates stay the ones it was recorded with. First choice:
+  --   1. an unsubscribed row, the latest one. An opt-out on any spelling
+  --      covers them all, even if another spelling signed up later.
+  --   2. an active row whose confirmation link was clicked
+  --   3. an active row from before confirmation links (0107 backfill)
+  --   4. a pending row, the one mailed last
+  -- A pending link on a row that is not kept stops working.
+  WITH ranked AS (
+    SELECT s.id,
+           lower(btrim(s.email)) AS address,
+           row_number() OVER w AS place,
+           first_value(s.id) OVER w AS keep,
+           count(*) OVER (PARTITION BY lower(btrim(s.email))) AS copies
+    FROM public.newsletter_subscribers s
+    WINDOW w AS (
+      PARTITION BY lower(btrim(s.email))
+      ORDER BY
+        CASE
+          WHEN s.unsubscribed_at IS NOT NULL THEN 1
+          WHEN s.active AND s.confirmation_sent_at IS NOT NULL
+               AND s.confirmed_at >= s.confirmation_sent_at THEN 2
+          WHEN s.active AND s.confirmed_at IS NOT NULL THEN 3
+          ELSE 4
+        END,
+        s.unsubscribed_at DESC NULLS LAST,
+        s.confirmed_at ASC NULLS LAST,
+        s.confirmation_sent_at DESC NULLS LAST,
+        s.id
+    )
+  )
+  INSERT INTO public.newsletter_subscriber_merges (id, merged_into, prior)
+  SELECT s.id, r.keep, to_jsonb(s)
+  FROM ranked r
+  JOIN public.newsletter_subscribers s ON s.id = r.id
+  WHERE r.copies > 1 OR s.email <> r.address
+  ON CONFLICT (id) DO NOTHING;
+  GET DIAGNOSTICS v_changed = ROW_COUNT;
+
+  DELETE FROM public.newsletter_subscribers s
+  USING public.newsletter_subscriber_merges m
+  WHERE m.id = s.id AND m.merged_into <> s.id;
+  GET DIAGNOSTICS v_removed = ROW_COUNT;
+
+  -- An address someone opted out of gets no mail and has no live confirm link.
+  UPDATE public.newsletter_subscribers s
+  SET active = false,
+      confirmation_token_hash = NULL,
+      confirmation_sent_at = NULL
+  WHERE s.unsubscribed_at IS NOT NULL
+    AND v_removed > 0
+    AND EXISTS (
+      SELECT 1 FROM public.newsletter_subscriber_merges m
+      WHERE m.merged_into = s.id AND m.id <> s.id);
+  GET DIAGNOSTICS v_opted_out = ROW_COUNT;
+
+  UPDATE public.newsletter_subscribers
+  SET email = lower(btrim(email))
+  WHERE email <> lower(btrim(email));
+
+  RAISE NOTICE 'newsletter: % duplicate rows merged away (% addresses kept as unsubscribed); % kept rows recorded before a change. Originals are in newsletter_subscriber_merges.',
+    v_removed, v_opted_out, v_changed - v_removed;
+END;
+$$;
+
+-- The check is what makes an exact lookup by the lowercased address enough.
+ALTER TABLE public.newsletter_subscribers
+  DROP CONSTRAINT IF EXISTS newsletter_subscribers_email_lowercase;
+ALTER TABLE public.newsletter_subscribers
+  ADD CONSTRAINT newsletter_subscribers_email_lowercase CHECK (email = lower(btrim(email)));
+CREATE UNIQUE INDEX IF NOT EXISTS newsletter_subscribers_email_lower_key
+  ON public.newsletter_subscribers (lower(email));
+
+-- 1b. What is known about consent.
+--
 -- Confirmed through the US-107 link: newsletter-confirm only acts on a row
 -- whose confirmation was mailed, and leaves confirmation_sent_at in place.
-UPDATE public.newsletter_subscribers
-SET consent_basis = 'double_opt_in',
-    consented_at = confirmed_at
-WHERE consent_basis IS NULL
-  AND active = true
-  AND unsubscribed_at IS NULL
-  AND confirmation_sent_at IS NOT NULL
-  AND confirmed_at >= confirmation_sent_at;
+-- A function because the edge functions call it too, for rows confirmed by the
+-- old newsletter-confirm after this file ran. It never sets nurture_enrolled_at.
+CREATE OR REPLACE FUNCTION public.record_newsletter_click_consent()
+RETURNS INTEGER
+LANGUAGE plpgsql
+SET search_path = ''
+AS $$
+DECLARE
+  v_count INTEGER;
+BEGIN
+  UPDATE public.newsletter_subscribers
+  SET consent_basis = 'double_opt_in',
+      consented_at = confirmed_at
+  WHERE consent_basis IS NULL
+    AND active = true
+    AND unsubscribed_at IS NULL
+    AND confirmation_sent_at IS NOT NULL
+    AND confirmed_at >= confirmation_sent_at;
+  GET DIAGNOSTICS v_count = ROW_COUNT;
+  RETURN v_count;
+END;
+$$;
+REVOKE ALL ON FUNCTION public.record_newsletter_click_consent() FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.record_newsletter_click_consent() TO service_role;
+
+SELECT public.record_newsletter_click_consent();
 
 -- Active with a confirmed_at but never mailed a confirmation: the US-107
 -- backfill. consented_at is when the form was submitted.
@@ -390,8 +525,20 @@ TO service_role;
 -- 6. Schedule ----------------------------------------------------------------
 --
 -- Same shape as trigger_maintenance_scheduler() in 20260716000000, with the
--- same app.settings.* configuration. While sending is off each tick is a call
--- that does nothing.
+-- same app.settings.* configuration. While sending is off each tick only
+-- records that it arrived.
+--
+-- Without pg_cron, pg_net or those settings no tick ever arrives and nothing
+-- here raises an error, so newsletter-send writes the time of each one and the
+-- admin shows it. No row means none has arrived.
+
+CREATE TABLE IF NOT EXISTS public.newsletter_scheduler (
+  id BOOLEAN PRIMARY KEY DEFAULT true CHECK (id),
+  last_tick_at TIMESTAMPTZ NOT NULL
+);
+ALTER TABLE public.newsletter_scheduler ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.newsletter_scheduler FROM PUBLIC, anon, authenticated;
+GRANT SELECT, INSERT, UPDATE ON public.newsletter_scheduler TO service_role;
 
 CREATE OR REPLACE FUNCTION public.trigger_newsletter_tick()
 RETURNS void
