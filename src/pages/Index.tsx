@@ -541,7 +541,10 @@ const Index = () => {
                     className="mobile-button btn-futuristic text-base sm:text-lg font-bold"
                     asChild
                   >
-                    <Link to="/connect" onClick={() => trackCTA('Book an audit', 'Homepage CTA')}>
+                    <Link
+                      to="/book-audit"
+                      onClick={() => trackCTA('Book an audit', 'Homepage CTA')}
+                    >
                       Book a CRM automation audit
                       <ArrowRight className="ml-2 w-5 h-5" aria-hidden="true" />
                     </Link>

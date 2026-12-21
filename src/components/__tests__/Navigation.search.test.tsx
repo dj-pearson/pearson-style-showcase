@@ -66,14 +66,14 @@ describe('Navigation mobile panel', () => {
     expect(document.activeElement).toBe(toggle);
   });
 
-  it('offers "Book an audit" as the link to /connect', async () => {
+  it('offers "Book an audit" as the link to /book-audit', async () => {
     const user = userEvent.setup();
     render(<Navigation />);
     await user.click(screen.getByRole('button', { name: 'Open navigation menu' }));
 
     const ctas = screen.getAllByRole('link', { name: 'Book an audit' });
     expect(ctas.length).toBe(2);
-    ctas.forEach((cta) => expect(cta).toHaveAttribute('href', '/connect'));
+    ctas.forEach((cta) => expect(cta).toHaveAttribute('href', '/book-audit'));
     expect(screen.queryByRole('link', { name: 'Connect' })).toBeNull();
   });
 });

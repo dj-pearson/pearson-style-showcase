@@ -853,7 +853,8 @@ function staticRouteExtras(route, { articlePages, topicHubs }) {
       <ul>
         <li><a href="/ai-crm-automation">AI CRM automation consulting and the 12-point audit</a></li>
         <li><a href="/projects">The SaaS platforms behind the CRM automation work</a></li>
-        <li><a href="/connect">Book an audit or get in touch</a></li>
+        <li><a href="/book-audit">Book an audit</a></li>
+        <li><a href="/connect">Get in touch</a></li>
       </ul>`;
     case '/faq':
       return `<p><a href="/ai-crm-automation">Questions on AI CRM automation, answered on the services page</a></p>`;

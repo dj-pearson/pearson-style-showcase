@@ -580,7 +580,7 @@ const About = () => {
                 <div className="flex flex-col sm:flex-row gap-4 justify-center">
                   <Button size="lg" className="btn-futuristic" asChild>
                     <Link
-                      to="/connect"
+                      to="/book-audit"
                       onClick={() => trackCTA('Book a CRM automation audit', 'About')}
                     >
                       Book a CRM automation audit

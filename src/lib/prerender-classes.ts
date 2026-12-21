@@ -104,7 +104,7 @@ export const HERO_COPY = {
   subtitle: 'I make your CRM run itself',
   desc: 'AI CRM automation for revenue teams under 50 seats. Fifteen years carrying a quota, seven SaaS platforms shipped.',
   descEmphasis: 'Sellers stop doing data entry. The pipeline stops lying.',
-  ctaPrimary: { href: '/connect', label: 'Book a CRM automation audit' },
+  ctaPrimary: { href: '/book-audit', label: 'Book a CRM automation audit' },
   ctaSecondary: { href: '/ai-crm-automation', label: 'See how it works' },
 } as const;
 

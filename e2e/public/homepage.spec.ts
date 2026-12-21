@@ -38,7 +38,7 @@ test.describe('Homepage', () => {
     await expect(nav).toBeVisible();
     // Mirrors navItems in src/components/Navigation.tsx. /ai-tools lives in the
     // footer rather than the primary nav and is covered by the footer test.
-    for (const path of ['/ai-crm-automation', '/projects', '/news', '/about', '/connect']) {
+    for (const path of ['/ai-crm-automation', '/projects', '/news', '/about', '/book-audit']) {
       await expect(nav.locator(`a[href="${path}"]`).first()).toHaveCount(1);
     }
   });
