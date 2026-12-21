@@ -336,6 +336,9 @@ npm run build
 
 # Preview production build
 npm run preview
+
+# Check danpearson.net itself (read-only; also runs nightly in GitHub Actions)
+npm run verify:production
 ```
 
 ### Branch Strategy

@@ -1,0 +1,94 @@
+name: Verify production
+
+# Checks danpearson.net from outside every night: broken articles, dead
+# affiliate tags, missing CRM articles, tables readable without signing in,
+# routes and feeds, crawler access. See scripts/verify-production.mjs.
+#
+# Scheduled runs use the default branch only. The repository is public, so its
+# logs, summaries and issues are too: --public leaves exposed table names out.
+on:
+  schedule:
+    # 09:17 UTC, early morning in US Central.
+    - cron: '17 9 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+# Two runs at once could each open an issue.
+concurrency:
+  group: verify-production
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: Check the live site
+    if: github.repository == 'dj-pearson/pearson-style-showcase'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      REPORT: ${{ github.workspace }}/verify-production-report.md
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      # No npm ci: the script uses no packages. The anon key it needs is the
+      # public one in wrangler.toml, so there is no secret to pass.
+      - name: Check production
+        id: check
+        run: npm run --silent verify:production -- --public --report "$REPORT"
+
+      - name: Write the job summary
+        if: always()
+        run: |
+          if [ ! -s "$REPORT" ]; then
+            echo "Unavailable - the check stopped before it wrote a report. The job log has the error." > "$REPORT"
+          fi
+          cat "$REPORT" >> "$GITHUB_STEP_SUMMARY"
+
+      # One issue, found by the marker in its body and its author, so a person's
+      # issue with the same words is never edited. Fixed: it closes. Broken
+      # again later: a new one opens.
+      - name: Update the open issue
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OUTCOME: ${{ steps.check.outcome }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          title='Production check is failing'
+          marker='<!-- verify-production -->'
+          issues="$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues?state=open&per_page=100" \
+            --jq '.[] | select(.pull_request == null and .user.login == "github-actions[bot]" and ((.body // "") | startswith("<!-- verify-production -->"))) | .number')"
+          number="$(head -n 1 <<< "$issues")"
+
+          if [ "$OUTCOME" = success ]; then
+            if [ -n "$number" ]; then
+              gh api --silent "repos/$GITHUB_REPOSITORY/issues/$number/comments" -f body="Everything passed in $RUN_URL"
+              gh api --silent -X PATCH "repos/$GITHUB_REPOSITORY/issues/$number" -f state=closed
+            fi
+            exit 0
+          fi
+
+          body="$RUNNER_TEMP/issue.md"
+          {
+            echo "$marker"
+            echo "Rewritten by every run of the Verify production workflow, and closed when it passes. Latest: $RUN_URL"
+            echo
+            cat "$REPORT"
+          } > "$body"
+          if [ -n "$number" ]; then
+            gh api --silent -X PATCH "repos/$GITHUB_REPOSITORY/issues/$number" -F body=@"$body"
+          else
+            gh api --silent "repos/$GITHUB_REPOSITORY/issues" -f title="$title" -F body=@"$body"
+          fi
