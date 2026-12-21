@@ -24,7 +24,7 @@ const EnvSchema = z.object({
   SUPABASE_URL: required.url(),
   SUPABASE_SERVICE_ROLE_KEY: required,
   ANTHROPIC_API_KEY: required,
-  VOICE_MODEL: z.string().trim().min(1).default('claude-opus-5-5'),
+  VOICE_MODEL: z.string().trim().min(1).default('claude-opus-5-6'),
   VOICE_WEBHOOK_SECRET: required.min(16),
   VOICE_RUN_SECRET: required.min(16),
   // Default true: a service started without this set must not post.

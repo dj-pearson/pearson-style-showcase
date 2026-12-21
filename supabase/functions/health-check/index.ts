@@ -166,7 +166,10 @@ async function checkExternalAPIs(): Promise<ServiceHealth[]> {
           },
           body: JSON.stringify({
             model: getDefaultClaudeModel(),
-            max_tokens: 10,
+            // Thinking is always on for current Claude models and spends from
+            // max_tokens, so leave it room; effort low keeps the ping cheap.
+            max_tokens: 1024,
+            output_config: { effort: 'low' },
             messages: [{ role: 'user', content: 'ping' }],
           }),
         },
