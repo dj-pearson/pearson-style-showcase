@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Link } from 'react-router-dom';
 
 /** Single source of truth for the cookie policy revision date. */
-export const COOKIES_LAST_UPDATED = 'July 23, 2026';
+export const COOKIES_LAST_UPDATED = 'December 21, 2026';
 
 const CookiePolicy = () => {
   return (
@@ -60,7 +60,9 @@ const CookiePolicy = () => {
                   Understand which pages are visited so we can improve the site. IP anonymized.
                 </td>
                 <td className="p-3">
-                  Google Analytics (<code>_ga</code>, <code>_ga_*</code>).
+                  Google Analytics (<code>_ga</code>, <code>_ga_*</code>). In session storage, a
+                  random visit number for our own counts (<code>funnel-session</code>) and where
+                  your visit began (<code>lead-attribution</code>).
                 </td>
                 <td className="p-3">Opt-in</td>
               </tr>

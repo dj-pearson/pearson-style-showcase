@@ -87,6 +87,7 @@ const AmazonPipelineManager = lazy(() =>
 const AnalyticsSettings = lazy(() => import('@/components/admin/AnalyticsSettings'));
 const SEOManager = lazy(() => import('@/components/admin/SEOManager'));
 const LeadsManager = lazy(() => import('@/components/admin/LeadsManager'));
+const FunnelReport = lazy(() => import('@/components/admin/FunnelReport'));
 const NewsletterManager = lazy(() => import('@/components/admin/NewsletterManager'));
 const WebhookSettings = lazy(() =>
   import('@/components/admin/WebhookSettings').then((m) => ({ default: m.WebhookSettings }))
@@ -672,9 +673,14 @@ const AdminDashboard = () => {
           );
         case 'leads':
           return (
-            <SectionErrorBoundary sectionName="Leads">
-              <LeadsManager />
-            </SectionErrorBoundary>
+            <div className="space-y-6">
+              <SectionErrorBoundary sectionName="Leads">
+                <LeadsManager />
+              </SectionErrorBoundary>
+              <SectionErrorBoundary sectionName="Funnel">
+                <FunnelReport />
+              </SectionErrorBoundary>
+            </div>
           );
         case 'newsletter':
           return (

@@ -160,7 +160,8 @@ The runtime and the function source sit side by side under the repository root:
     ├── submit-audit-request/    # /book-audit intake
     ├── test-ai-model/           # AI model testing
     ├── test-api-setup/          # API setup testing
-    └── track-affiliate-click/   # Affiliate tracking
+    ├── track-affiliate-click/   # Affiliate tracking
+    └── track-event/             # First-party funnel events
 ```
 
 Inside the container the functions land at `/app/functions/<name>/index.ts`, so container paths in these docs are unaffected by where the source lives in Git.

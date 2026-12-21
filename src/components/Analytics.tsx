@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { hasConsent } from '@/lib/consent';
+import { recordFunnelEvent } from '@/lib/funnel-events';
 import { shouldSuppressForOddTraffic } from '@/lib/traffic-detection';
 
 /*
@@ -96,7 +97,10 @@ export function trackConversion(conversionType: string, label?: string, value?: 
  */
 export function trackNewsletterSignup(status: 'attempt' | 'success' | 'failure') {
   trackEvent(`newsletter_${status}`, 'Newsletter', `Newsletter signup ${status}`);
-  if (status === 'success') sendEvent('sign_up', { method: 'newsletter' });
+  if (status === 'success') {
+    sendEvent('sign_up', { method: 'newsletter' });
+    recordFunnelEvent('newsletter_requested');
+  }
 }
 
 /** The subscriber clicked the opt-in link and the address is now confirmed. */
@@ -112,6 +116,7 @@ export function trackContactForm(status: 'start' | 'submit' | 'success' | 'failu
   trackEvent(`contact_form_${status}`, 'Contact', `Contact form ${status}`);
   if (status === 'success') {
     sendEvent('generate_lead', { lead_source: 'contact_form', currency: 'USD', value: LEAD_VALUE });
+    recordFunnelEvent('contact_sent');
   }
 }
 
@@ -123,6 +128,7 @@ export function trackAuditRequest(status: 'submit' | 'success' | 'failure') {
       currency: 'USD',
       value: LEAD_VALUE,
     });
+    recordFunnelEvent('audit_requested');
   }
 }
 
@@ -130,9 +136,28 @@ export function trackOutboundLink(url: string, label?: string) {
   trackEvent('outbound_click', 'Outbound Link', label || url);
 }
 
-/** A call-to-action click. `location` names where on the site it sits. */
+/**
+ * A call-to-action click. `location` names where on the site it sits. Both are
+ * our own copy, never something a visitor typed. An audit CTA is one whose
+ * label says so: several of them still link to /connect.
+ */
 export function trackCTA(name: string, location: string, linkUrl?: string) {
   sendEvent('cta_click', { cta_name: name, cta_location: location, link_url: linkUrl });
+  const isAudit = /\baudit\b/i.test(name) || linkUrl?.startsWith('/book-audit');
+  recordFunnelEvent(isAudit ? 'audit_cta_clicked' : 'cta_clicked', {
+    cta: name,
+    location,
+    page: window.location.pathname,
+  });
+}
+
+/**
+ * The visitor opened the calendar. What they do there happens on another
+ * site, so this is the last booking step the page can see.
+ */
+export function trackBookingIntent(name: string, location: string, linkUrl: string) {
+  sendEvent('cta_click', { cta_name: name, cta_location: location, link_url: linkUrl });
+  recordFunnelEvent('booking_opened');
 }
 
 /** A search the visitor settled on. Empty terms are ignored; long ones are capped. */
@@ -196,6 +221,7 @@ const helpers = {
   trackAuditRequest,
   trackOutboundLink,
   trackCTA,
+  trackBookingIntent,
   trackSearch,
   trackShare,
 };

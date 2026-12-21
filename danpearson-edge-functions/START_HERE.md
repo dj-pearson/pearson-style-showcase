@@ -376,6 +376,7 @@ that set is rejected with 401 before it loads.
 - `send-contact-email` - Contact form handler
 - `submit-audit-request` - Audit intake from /book-audit
 - `track-affiliate-click` - Affiliate tracking
+- `track-event` - First-party funnel events
 
 **Authenticated Functions** (require JWT):
 

@@ -3,6 +3,8 @@ import { act, cleanup, render } from '@testing-library/react';
 import { MemoryRouter, useNavigate } from 'react-router-dom';
 import Analytics, {
   sanitizePageLocation,
+  trackAuditRequest,
+  trackBookingIntent,
   trackCTA,
   trackContactForm,
   trackEvent,
@@ -41,6 +43,16 @@ function renderAt(path: string) {
 }
 
 let gtag: GtagMock;
+let fetchMock: ReturnType<typeof vi.fn<typeof fetch>>;
+
+/** What went to track-event, without the session id. */
+const funnelEvents = () =>
+  fetchMock.mock.calls
+    .filter(([url]) => String(url).endsWith('/track-event'))
+    .map(([, init]) => {
+      const { event, properties } = JSON.parse(init!.body as string);
+      return [event, properties];
+    });
 
 beforeEach(() => {
   localStorage.clear();
@@ -48,6 +60,8 @@ beforeEach(() => {
   acceptAll();
   gtag = vi.fn<(...args: unknown[]) => void>();
   window.gtag = gtag;
+  fetchMock = vi.fn<typeof fetch>(async () => new Response(null, { status: 204 }));
+  vi.stubGlobal('fetch', fetchMock);
   // Run idle callbacks synchronously so the deferred page_view is observable.
   vi.stubGlobal('requestIdleCallback', (cb: IdleRequestCallback) => {
     cb({ didTimeout: false, timeRemaining: () => 50 });
@@ -120,6 +134,7 @@ describe('page_view tracking', () => {
     trackEvent('click', 'Test');
     trackCTA('Book an audit', 'Homepage CTA', '/connect');
     expect(gtag).not.toHaveBeenCalled();
+    expect(funnelEvents()).toEqual([]);
   });
 });
 
@@ -198,6 +213,43 @@ describe('event helpers', () => {
     expect(eventCalls(gtag, 'cta_click')[0][2]).toMatchObject({
       page_location: `${window.location.origin}/news`,
     });
+  });
+});
+
+describe('first-party funnel events', () => {
+  it('sends a CTA click to both GA and the funnel, with audit CTAs under their own name', () => {
+    window.history.replaceState(null, '', '/news/a?utm_source=x');
+    trackCTA('Book an audit', 'Homepage CTA');
+    trackCTA('Get started', 'Article end', '/book-audit?cta=a');
+    trackCTA('See how it works', 'Hero');
+    expect(eventCalls(gtag, 'cta_click')).toHaveLength(3);
+    expect(funnelEvents()).toEqual([
+      ['audit_cta_clicked', { cta: 'Book an audit', location: 'Homepage CTA', page: '/news/a' }],
+      ['audit_cta_clicked', { cta: 'Get started', location: 'Article end', page: '/news/a' }],
+      ['cta_clicked', { cta: 'See how it works', location: 'Hero', page: '/news/a' }],
+    ]);
+  });
+
+  it('sends the booking step without the calendar address', () => {
+    trackBookingIntent('Pick a time', 'Book audit', 'https://calendar.example/dan');
+    expect(eventCalls(gtag, 'cta_click')).toHaveLength(1);
+    expect(funnelEvents()).toEqual([['booking_opened', {}]]);
+  });
+
+  it('sends a form step only when the form succeeded', () => {
+    trackAuditRequest('submit');
+    trackAuditRequest('failure');
+    trackContactForm('failure');
+    trackNewsletterSignup('attempt');
+    expect(funnelEvents()).toEqual([]);
+    trackAuditRequest('success');
+    trackContactForm('success');
+    trackNewsletterSignup('success');
+    expect(funnelEvents()).toEqual([
+      ['audit_requested', {}],
+      ['contact_sent', {}],
+      ['newsletter_requested', {}],
+    ]);
   });
 });
 

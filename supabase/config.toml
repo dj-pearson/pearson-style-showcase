@@ -280,6 +280,9 @@ verify_jwt = false
 [functions.track-affiliate-click]
 verify_jwt = false
 
+[functions.track-event]
+verify_jwt = false
+
 # --- Diagnostic/admin functions kept authenticated (reviewed, US-059) ---
 # These trigger outbound side effects or probe server configuration and must
 # NOT be publicly callable. verify_jwt = true is the default, set explicitly

@@ -227,8 +227,8 @@ const CookieConsentBanner = () => {
                 <div>
                   <p className="font-semibold text-foreground">Analytics</p>
                   <p className="text-sm text-muted-foreground">
-                    Google Analytics helps us understand which pages are visited so we can improve
-                    the site. IP addresses are anonymized.
+                    Google Analytics and our own visit counts help us understand how the site is
+                    used so we can improve it. IP addresses are anonymized.
                   </p>
                 </div>
               </div>
