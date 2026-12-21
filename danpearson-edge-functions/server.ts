@@ -97,6 +97,8 @@ const PUBLIC_FUNCTIONS = new Set([
   'send-contact-email',
   // The /book-audit intake form.
   'submit-audit-request',
+  // The free scorecard: saves a result, reads one by its id, emails a report.
+  'crm-scorecard',
   'receive-email',
   'email-webhook-receiver',
 ]);

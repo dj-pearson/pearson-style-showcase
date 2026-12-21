@@ -84,6 +84,19 @@ export const STATIC_ROUTES = [
     sitemap: { priority: '0.8', changefreq: 'monthly' },
   },
   {
+    path: '/tools/crm-automation-scorecard',
+    source: 'src/pages/CrmScorecard.tsx',
+    title: 'Free CRM Automation Scorecard: Find Your Rung | Dan Pearson',
+    description:
+      "Answer twelve questions about your CRM and see which rung of the Pipeline Automation Ladder you're on, with the three fixes to make first. No email needed.",
+    h1: 'Score your own CRM',
+    intro:
+      'Twelve questions, the same twelve checks as my paid audit. You get your rung on the Pipeline Automation Ladder and the three fixes to make first, on this page, without giving an email address.',
+    schemaType: 'WebPage',
+    crumb: 'CRM Automation Scorecard',
+    sitemap: { priority: '0.8', changefreq: 'monthly' },
+  },
+  {
     path: '/ai-tools',
     source: 'src/pages/AITools.tsx',
     title: 'AI Tools Directory: Pricing and Skill Level | Dan Pearson',
@@ -215,8 +228,9 @@ export const NAV_LINKS = [
   { href: '/connect', label: 'Connect' },
 ];
 
-/** Footer links: the legal pages and the feed. */
+/** Footer links: the scorecard, the legal pages and the feed. */
 export const FOOTER_LINKS = [
+  { href: '/tools/crm-automation-scorecard', label: 'CRM Scorecard' },
   { href: '/privacy', label: 'Privacy' },
   { href: '/terms', label: 'Terms' },
   { href: '/cookies', label: 'Cookies' },

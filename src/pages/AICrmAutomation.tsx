@@ -16,6 +16,7 @@ import {
   FAILURE_MODES,
   METHOD_ARTICLES,
   PIPELINE_AUTOMATION_LADDER,
+  SCORECARD_PATH,
   SERVICE_TIERS,
   THESIS,
   type AuditCheck,
@@ -304,6 +305,18 @@ const AICrmAutomation = () => {
                 </div>
               ))}
             </div>
+
+            <p className="mt-10 text-base sm:text-lg text-muted-foreground leading-relaxed max-w-[68ch]">
+              The free scorecard turns these twelve into questions and tells you which rung
+              you&apos;re on and what to fix first. No email needed.{' '}
+              <Link
+                to={SCORECARD_PATH}
+                onClick={() => trackCTA('Score your CRM', 'CRM money page audit', SCORECARD_PATH)}
+                className="text-primary underline underline-offset-2"
+              >
+                Score your CRM
+              </Link>
+            </p>
           </section>
 
           {/* Offer ladder ------------------------------------------------------ */}

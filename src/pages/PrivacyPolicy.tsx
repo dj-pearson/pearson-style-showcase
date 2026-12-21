@@ -49,8 +49,19 @@ const PrivacyPolicy = () => {
             answers about your sales pipeline when you submit the audit form.
           </li>
           <li>
-            <strong>Where a request came from:</strong> when you submit either of those forms, the
-            page and link you used to reach it, the first page of your visit, the website that
+            <strong>CRM scorecard answers:</strong> your twelve answers, the result and the date. We
+            store no name, email address, IP address, or browser details with them. Anyone who has
+            the link to a result can see it. If you request an audit from a result, we store which
+            result it was with your request.
+          </li>
+          <li>
+            <strong>CRM scorecard report requests:</strong> if you ask for the report by email, the
+            address you give, which result it was for, when you asked, and whether it was sent. This
+            is stored separately and never appears on the result page.
+          </li>
+          <li>
+            <strong>Where a request came from:</strong> when you submit the contact or audit form,
+            the page and link you used to reach it, the first page of your visit, the website that
             referred you, any campaign tags in the link you followed, and your browser type.
           </li>
           <li>
@@ -91,6 +102,11 @@ const PrivacyPolicy = () => {
           <li>
             <strong>To respond to enquiries</strong> you send via the contact form — legal basis:
             your consent and our legitimate interest in replying to you.
+          </li>
+          <li>
+            <strong>To email the scorecard report</strong> you ask for, once — legal basis: your
+            request. We keep the record to limit misuse of the form, which is our legitimate
+            interest. Asking for a report does not subscribe you to anything.
           </li>
           <li>
             <strong>To send newsletters</strong> you subscribe to — legal basis: your consent. You
@@ -146,7 +162,8 @@ const PrivacyPolicy = () => {
             <strong>Cloudflare</strong> — website hosting, content delivery, and security.
           </li>
           <li>
-            <strong>Email delivery providers</strong> — to send contact replies and newsletters.
+            <strong>Email delivery providers</strong> — to send contact replies, scorecard reports,
+            and newsletters.
           </li>
         </ul>
         <p>
@@ -167,9 +184,10 @@ const PrivacyPolicy = () => {
         <p>
           We keep personal information only as long as necessary for the purposes above: contact
           messages are retained while we correspond and for a reasonable period afterward;
-          newsletter data until you unsubscribe; and analytics/diagnostic data for a limited period
-          per the provider's default retention. We delete or anonymize data when it is no longer
-          needed.
+          newsletter data until you unsubscribe; scorecard results until you send us the link and
+          ask us to delete it; scorecard report requests until you ask us to delete them; and
+          analytics/diagnostic data for a limited period per the provider's default retention. We
+          delete or anonymize data when it is no longer needed.
         </p>
       </LegalSection>
 

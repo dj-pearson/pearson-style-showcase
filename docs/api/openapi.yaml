@@ -749,6 +749,60 @@ paths:
         '500':
           description: The request could not be stored. Nothing was emailed.
 
+  /crm-scorecard:
+    post:
+      tags: [Notifications]
+      operationId: crmScorecard
+      summary: Save, read or email a CRM Automation Scorecard result
+      description: >-
+        Public; rate limited per client (save 20/hour, read 60/minute, report
+        5/hour). Reports are also limited to 3 a day per address and 100 a day in
+        total. `save` scores the answers on the server and returns a random id.
+        `read` returns a result to anyone who has its id. `report` emails the
+        scored report for a saved result and is not newsletter consent.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                action: { type: string, enum: [save, read, report] }
+                answers:
+                  type: object
+                  description: For save. Check id to answer position, one per check.
+                  additionalProperties: { type: integer, minimum: 0 }
+                id: { type: string, format: uuid, description: For read. }
+                result_id: { type: string, format: uuid, description: For report. }
+                email: { type: string, format: email, description: For report. }
+              required: [action]
+            example: { action: read, id: 4fa85f64-5717-4562-b3fc-2c963f66afa6 }
+      responses:
+        '200':
+          description: save returns the id, read the answers and date, report `success`.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id: { type: string, format: uuid }
+                  answers:
+                    type: object
+                    additionalProperties: { type: integer }
+                  created_at: { type: string, format: date-time }
+                  success: { type: boolean }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          description: No result has that id.
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '502':
+          description: The report email was not accepted by the mail provider.
+
   /newsletter-signup:
     post:
       tags: [Notifications]

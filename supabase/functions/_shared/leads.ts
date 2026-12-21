@@ -20,6 +20,7 @@ export interface OutgoingEmail {
   to: string;
   subject: string;
   html: string;
+  text?: string;
   replyTo?: string;
 }
 
@@ -46,7 +47,7 @@ const UNIQUE_VIOLATION = '23505';
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** A mail provider that never answers must not turn a stored lead into a 504. */
-const SEND_TIMEOUT_MS = 10_000;
+export const SEND_TIMEOUT_MS = 10_000;
 
 /**
  * Trimmed and capped, or '' for anything that is not a string. NUL goes too:
@@ -123,7 +124,7 @@ export async function storeLead(
   return { notifyId: claimed?.[0]?.id ?? null };
 }
 
-async function withTimeout<T>(work: Promise<T>, ms: number): Promise<T> {
+export async function withTimeout<T>(work: Promise<T>, ms: number): Promise<T> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<never>((_, reject) => {
     timer = setTimeout(() => reject(new Error(`no answer from the mail provider in ${ms}ms`)), ms);

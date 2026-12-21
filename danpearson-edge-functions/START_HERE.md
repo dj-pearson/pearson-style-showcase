@@ -375,6 +375,7 @@ that set is rejected with 401 before it loads.
 - `receive-email` - Email webhook receiver
 - `send-contact-email` - Contact form handler
 - `submit-audit-request` - Audit intake from /book-audit
+- `crm-scorecard` - Free CRM scorecard: save, read and email a result
 - `track-affiliate-click` - Affiliate tracking
 
 **Authenticated Functions** (require JWT):
