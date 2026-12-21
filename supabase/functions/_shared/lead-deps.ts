@@ -17,7 +17,7 @@ export function liveLeadDeps(): LeadDeps {
     // Overridable per environment; the fallback matches the owner address
     // send-notification-email defaults to.
     ownerEmail: Deno.env.get('CONTACT_EMAIL') || 'pearsonperformance@gmail.com',
-    async sendEmail({ to, subject, html, replyTo }) {
+    async sendEmail({ to, subject, html, text, replyTo }) {
       // A missing key fails the email, not the request: the lead is stored
       // first and flagged as not notified.
       const resendKey = Deno.env.get('RESEND_API');
@@ -33,6 +33,7 @@ export function liveLeadDeps(): LeadDeps {
         ...(replyTo ? { reply_to: replyTo } : {}),
         subject,
         html,
+        ...(text ? { text } : {}),
       });
       if (error) throw new Error(`Resend rejected the email: ${error.message}`);
     },

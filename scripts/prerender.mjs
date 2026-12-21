@@ -93,6 +93,7 @@ async function loadPrerenderHelpers() {
         "export { findStaticArticle } from '@/content/crm-articles.generated';",
         "export { articleCta } from '@/lib/article-cta';",
         "export { NEWSLETTER_PITCH } from '@/lib/newsletter-pitch';",
+        "export { CHECK_GROUPS, SCORECARD_QUESTIONS, SCORING_RULES } from '@/lib/scorecard';",
       ].join('\n'),
       resolveDir: process.cwd(),
       loader: 'ts',
@@ -574,6 +575,7 @@ function moneyPage(crm, articles) {
             `<li><strong>${escapeHtml(check.group)} &mdash; ${escapeHtml(check.name)}:</strong> ${escapeHtml(check.question)}</li>`
         ).join('\n        ')}
       </ol>
+      <p><a href="${crm.SCORECARD_PATH}">Score your CRM on these twelve checks, free</a></p>
 
       <h2>Frequently asked questions</h2>
       <dl>
@@ -862,6 +864,23 @@ function staticRouteExtras(route, { articlePages, topicHubs }) {
     case '/book-audit':
       return `<p>The audit is ${escapeHtml(crm.SERVICE_TIERS[0].priceLabel)} and takes ${escapeHtml(crm.SERVICE_TIERS[0].duration)}. <a href="/ai-crm-automation">What it covers</a></p>
       <p>The audit is for teams of ${crm.AUDIT_SEAT_BAND.min} to ${crm.AUDIT_SEAT_BAND.max} CRM seats.</p>`;
+    case crm.SCORECARD_PATH:
+      return `${helpers.CHECK_GROUPS.map(
+        (group) => `<h2>${group}</h2>
+      <dl>
+        ${helpers.SCORECARD_QUESTIONS.filter((question) => question.group === group)
+          .map(
+            ({ name, question, choices }) =>
+              `<dt>${escapeHtml(name)}: ${escapeHtml(question)}</dt><dd>${choices.map(escapeHtml).join(' / ')}</dd>`
+          )
+          .join('\n        ')}
+      </dl>`
+      ).join('\n      ')}
+      <h2>How the scoring works</h2>
+      <dl>
+        ${helpers.SCORING_RULES.map(({ rung, needs }) => `<dt>Rung ${rung}: ${escapeHtml(crm.PIPELINE_AUTOMATION_LADDER[rung].name)}</dt><dd>${escapeHtml(needs)}</dd>`).join('\n        ')}
+      </dl>
+      <p><a href="/ai-crm-automation">The Pipeline Automation Ladder and the full audit</a></p>`;
     default:
       return '';
   }

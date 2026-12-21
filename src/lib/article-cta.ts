@@ -1,5 +1,5 @@
 import { CRM_ARTICLE_INDEX, type CtaKind } from '@/content/crm-article-index.generated';
-import { SERVICE_TIERS } from '@/lib/crm-automation';
+import { SCORECARD_PATH, SERVICE_TIERS } from '@/lib/crm-automation';
 
 /**
  * What an article offers when it ends. The React page (ArticleCta) and the
@@ -26,14 +26,21 @@ const BOOK_AUDIT: LinkCta = {
   href: '/book-audit',
 };
 
+const SCORECARD: LinkCta = {
+  kind: 'link',
+  text: 'Which rung is your CRM on? Answer twelve questions and see it straight away, with the three fixes to make first. Free, no email needed.',
+  label: 'Score your CRM',
+  href: SCORECARD_PATH,
+};
+
 /**
- * scorecard and calculator have no page yet (LEAP-003, LEAP-005), so they show
- * the audit card. Give each its own card here when its page ships.
+ * calculator has no page yet (LEAP-005), so it shows the audit card. Give it
+ * its own card here when its page ships.
  */
 const CTA_BY_KIND: Record<CtaKind, ArticleCtaContent> = {
   'book-audit': BOOK_AUDIT,
   newsletter: { kind: 'newsletter' },
-  scorecard: BOOK_AUDIT,
+  scorecard: SCORECARD,
   calculator: BOOK_AUDIT,
 };
 

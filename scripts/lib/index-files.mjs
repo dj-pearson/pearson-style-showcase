@@ -202,6 +202,11 @@ export function buildLlmsTxt({
           '/ai-crm-automation',
           'the Pipeline Automation Ladder, the 12-point audit and published pricing.',
         ],
+        [
+          'CRM Automation Scorecard',
+          '/tools/crm-automation-scorecard',
+          'twelve questions that place a team on the Ladder and name its first three fixes. Free, no email.',
+        ],
         ['Contact', '/connect'],
       ])
     ),

@@ -80,3 +80,4 @@
 /news/tag/*                                  /spa        200
 /author/*                                    /spa        200
 /admin/*                                     /spa        200
+/tools/crm-automation-scorecard/r/*          /spa        200

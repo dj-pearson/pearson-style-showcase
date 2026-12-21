@@ -16,14 +16,14 @@ vi.mock('@/components/Analytics', () => ({
   useAnalytics: () => ({ trackCTA, trackNewsletterSignup: vi.fn() }),
 }));
 
-import { SERVICE_TIERS } from '@/lib/crm-automation';
+import { SCORECARD_PATH, SERVICE_TIERS } from '@/lib/crm-automation';
 import ArticleCta from '../ArticleCta';
 
 const auditLink = () => screen.queryByRole('link', { name: 'Book an audit' });
 
 describe('ArticleCta', () => {
-  // scorecard and calculator have no page yet; a link to one would be a 404.
-  it.each(['book-audit', 'scorecard', 'calculator'])(
+  // calculator has no page yet; a link to it would be a 404.
+  it.each(['book-audit', 'calculator'])(
     'shows the audit card for %s and passes the slug as the CTA id',
     async (kind) => {
       render(<ArticleCta slug={`about-${kind}`} category="CRM" />);
@@ -33,6 +33,15 @@ describe('ArticleCta', () => {
       expect(trackCTA).toHaveBeenCalledWith('Book an audit', 'Article end', '/book-audit');
     }
   );
+
+  it('sends scorecard articles to the scorecard', async () => {
+    render(<ArticleCta slug="about-scorecard" category="CRM" />);
+    const link = screen.getByRole('link', { name: 'Score your CRM' });
+    expect(link).toHaveAttribute('href', `${SCORECARD_PATH}?cta=about-scorecard`);
+    expect(auditLink()).toBeNull();
+    await userEvent.setup().click(link);
+    expect(trackCTA).toHaveBeenCalledWith('Score your CRM', 'Article end', SCORECARD_PATH);
+  });
 
   it('shows the newsletter for newsletter, even on a CRM article', () => {
     render(<ArticleCta slug="about-newsletter" category="CRM" />);
