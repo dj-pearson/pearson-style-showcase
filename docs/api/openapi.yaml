@@ -852,6 +852,66 @@ paths:
         '502':
           description: The report email was not accepted by the mail provider.
 
+  /crm-roi-report:
+    post:
+      tags: [Notifications]
+      operationId: crmRoiReport
+      summary: Email the cost-of-manual-capture figures
+      description: >-
+        Public; rate limited to 5/hour per client, 3 a day per address and 100
+        a day in total. The figures are worked out on the server from the
+        inputs. Stores the inputs, address and consent text for 90 days. It is
+        not newsletter consent.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email: { type: string, format: email }
+                inputs:
+                  type: object
+                  additionalProperties: false
+                  properties:
+                    seats: { type: integer, minimum: 1, maximum: 1000 }
+                    hours: { type: number, minimum: 0.5, maximum: 60, multipleOf: 0.5 }
+                    hourlyCost: { type: integer, minimum: 1, maximum: 1000 }
+                    crm:
+                      type: string
+                      enum: [hubspot, salesforce, pipedrive, gohighlevel, zoho, other]
+                  required: [seats, hours, hourlyCost, crm]
+              required: [email, inputs]
+            example:
+              email: person@example.com
+              inputs: { seats: 20, hours: 4, hourlyCost: 60, crm: hubspot }
+      responses:
+        '200':
+          description: The report was sent.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string, enum: [sent] }
+        '202':
+          description: The mail provider did not answer, so the report may or may not arrive.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string, enum: [unknown] }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '502':
+          description: The report email was not accepted by the mail provider.
+
   /newsletter-signup:
     post:
       tags: [Notifications]

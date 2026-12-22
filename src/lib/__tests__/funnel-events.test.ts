@@ -83,7 +83,7 @@ describe('vocabulary', () => {
     const constants: Record<string, string[]> = {
       'HERO_COPY.ctaPrimary.label': [HERO_COPY.ctaPrimary.label],
       'HERO_COPY.ctaSecondary.label': [HERO_COPY.ctaSecondary.label],
-      'cta.label': ['book-audit', 'scorecard'].map((kind) => labelFor(kind)),
+      'cta.label': ['book-audit', 'scorecard', 'calculator'].map((kind) => labelFor(kind)),
       'ctaItem.name': ['Book an audit'],
     };
     const ctas = calls.flatMap(([, cta]) =>

@@ -327,7 +327,7 @@ export const CRM_ARTICLE_INDEX: StaticArticleSummary[] = [
       "sales automation cost"
     ],
     "published_at": "2026-08-14",
-    "updated_at": "2026-08-14"
+    "updated_at": "2026-12-22"
   },
   {
     "slug": "why-ai-crm-projects-fail",

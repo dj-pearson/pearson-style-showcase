@@ -27,6 +27,7 @@ export const FUNNEL_CTAS = [
   'Discuss Your Project',
   'Email Dan',
   'Read the full argument',
+  'Run your numbers',
   'Score your CRM',
   'See how it works',
   'See pricing',
@@ -40,6 +41,7 @@ export const FUNNEL_LOCATIONS = [
   'AI Tools',
   'Article end',
   'Author byline',
+  'Calculator result',
   'Case Studies',
   'Connect page',
   'CRM money page audit',
@@ -73,8 +75,8 @@ export const FUNNEL_EVENTS = {
   audit_cta_clicked: { live: true, properties: CTA },
   scorecard_started: { live: true, properties: {} },
   scorecard_completed: { live: true, properties: { rung: /^[0-9]$/ } },
-  // LEAP-005.
-  roi_calculated: { live: false, properties: {} },
+  /** The calculator showed a result. */
+  roi_calculated: { live: true, properties: {} },
   /** The /book-audit answers were stored. */
   audit_requested: { live: true, properties: {} },
   /** The calendar was opened. The booking itself happens on another site. */

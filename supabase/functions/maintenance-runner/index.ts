@@ -65,7 +65,15 @@ async function runTask(
     case 'Funnel Event Retention':
       return { status: 'success', result: await deleteOldFunnelEvents(supabase) };
     case 'Scorecard Report Request Retention':
-      return { status: 'success', result: await deleteOldReportRequests(supabase) };
+      return {
+        status: 'success',
+        result: await deleteOldReportRequests(supabase, 'crm_audit_report_requests'),
+      };
+    case 'Calculator Report Request Retention':
+      return {
+        status: 'success',
+        result: await deleteOldReportRequests(supabase, 'calculator_report_requests'),
+      };
     default:
       throw new Error(`Unknown task: ${taskName}`);
   }

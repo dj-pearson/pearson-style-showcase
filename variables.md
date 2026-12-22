@@ -99,9 +99,9 @@ These are automatically available to all Edge Functions when deployed to Supabas
 
 ### Email (Resend)
 
-| Variable     | Type   | Required     | Used By                                                                    | Description                             |
-| ------------ | ------ | ------------ | -------------------------------------------------------------------------- | --------------------------------------- |
-| `RESEND_API` | Secret | **Required** | `send-contact-email`, `newsletter-signup`, `crm-scorecard`, `health-check` | Resend API key for transactional emails |
+| Variable     | Type   | Required     | Used By                                                                                      | Description                             |
+| ------------ | ------ | ------------ | -------------------------------------------------------------------------------------------- | --------------------------------------- |
+| `RESEND_API` | Secret | **Required** | `send-contact-email`, `newsletter-signup`, `crm-scorecard`, `crm-roi-report`, `health-check` | Resend API key for transactional emails |
 
 ### Newsletter
 
@@ -251,6 +251,7 @@ supabase secrets set ALLOWED_ORIGIN=https://danpearson.net
 | `admin-auth`                  | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`                                                                                                           | `AMAZON_SMTP_*`                                                      |
 | `amazon-article-pipeline`     | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `LOVABLE_API_KEY`                                                                                        | `SERPAPI_KEY`, `GOOGLE_SEARCH_*`, `CLOUDFLARE_PAGES_DEPLOY_HOOK_URL` |
 | `ai-content-generator`        | `OPENAI_API`                                                                                                                                          |                                                                      |
+| `crm-roi-report`              | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `RESEND_API`                                                                                             | `CONTACT_FROM`, `NEWSLETTER_POSTAL_ADDRESS`                          |
 | `crm-scorecard`               | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `RESEND_API`                                                                                             | `CONTACT_FROM`, `NEWSLETTER_POSTAL_ADDRESS`                          |
 | `email-webhook-receiver`      | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`                                                                                                           |                                                                      |
 | `extract-from-url`            | `LOVABLE_API_KEY`                                                                                                                                     |                                                                      |

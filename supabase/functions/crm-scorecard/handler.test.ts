@@ -1,7 +1,8 @@
 import { assert, assertEquals } from '../_shared/test-asserts.ts';
 import { EmailRefused, type LeadDeps, type OutgoingEmail } from '../_shared/leads.ts';
 import { SCORECARD_CHECKS } from '../_shared/scorecard.ts';
-import { createScorecardHandler, REPORTS_PER_ADDRESS, REPORTS_TOTAL } from './handler.ts';
+import { REPORTS_PER_ADDRESS, REPORTS_TOTAL } from '../_shared/report-requests.ts';
+import { createScorecardHandler } from './handler.ts';
 
 type Row = Record<string, unknown> & { id: string };
 

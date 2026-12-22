@@ -220,7 +220,14 @@ const CrmScorecard = () => {
               </header>
               <ScorecardSummary answers={completed} />
               <ShareResult save={save} onRetry={() => void saveResult(completed)} />
-              {resultId && <ReportForm key={resultId} resultId={resultId} />}
+              {resultId && (
+                <ReportForm
+                  key={resultId}
+                  endpoint="crm-scorecard"
+                  request={{ action: 'report', result_id: resultId }}
+                  source="scorecard"
+                />
+              )}
               <AuditPrompt resultId={resultId} />
               <ScoringRules />
             </div>

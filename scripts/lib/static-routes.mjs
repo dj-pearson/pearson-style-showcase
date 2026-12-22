@@ -97,6 +97,19 @@ export const STATIC_ROUTES = [
     sitemap: { priority: '0.8', changefreq: 'monthly' },
   },
   {
+    path: '/tools/crm-automation-roi-calculator',
+    source: 'src/pages/CrmCostCalculator.tsx',
+    title: 'CRM Automation ROI Calculator: Cost of Manual Entry | Dan Pearson',
+    description:
+      'Work out what typing into the CRM costs your team a year, next to what HubSpot, Salesforce, Zoho and GoHighLevel charge for their AI tiers. No email needed.',
+    h1: 'What does manual CRM entry cost you?',
+    intro:
+      'Four inputs. You get the yearly cost of CRM admin in seller time, next to what the vendor AI tiers would cost for the same seats.',
+    schemaType: 'WebPage',
+    crumb: 'CRM Automation ROI Calculator',
+    sitemap: { priority: '0.8', changefreq: 'monthly' },
+  },
+  {
     path: '/ai-tools',
     source: 'src/pages/AITools.tsx',
     title: 'AI Tools Directory: Pricing and Skill Level | Dan Pearson',
@@ -228,9 +241,10 @@ export const NAV_LINKS = [
   { href: '/connect', label: 'Connect' },
 ];
 
-/** Footer links: the scorecard, the legal pages and the feed. */
+/** Footer links: the two CRM tools, the legal pages and the feed. */
 export const FOOTER_LINKS = [
   { href: '/tools/crm-automation-scorecard', label: 'CRM Scorecard' },
+  { href: '/tools/crm-automation-roi-calculator', label: 'CRM Cost Calculator' },
   { href: '/privacy', label: 'Privacy' },
   { href: '/terms', label: 'Terms' },
   { href: '/cookies', label: 'Cookies' },

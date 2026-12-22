@@ -11,6 +11,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
 export const CONTENT_DIR = 'content/crm';
+export const AS_OF_DIR = 'scripts/data/crm-articles-as-of';
 
 /**
  * What an article offers when it ends. src/lib/article-cta.ts maps each kind
@@ -152,12 +153,22 @@ export function parseFrontmatter(raw, file) {
   return { meta, body: body.trim() };
 }
 
-/** Every article in content/crm, parsed and sorted by slug for stable output. */
-export function readArticles() {
+/**
+ * Every article in content/crm, parsed and sorted by slug for stable output.
+ *
+ * A shipped migration must not change, so when an article is edited after one,
+ * the text that migration carries is kept in AS_OF_DIR/<migration number>/.
+ * Pass that number to read the articles as they were then.
+ */
+export function readArticles(asOf) {
+  const older = asOf ? readdirSync(join(AS_OF_DIR, asOf)) : [];
   return readdirSync(CONTENT_DIR)
     .filter((name) => name.endsWith('.md'))
     .sort()
-    .map((file) => parseFrontmatter(readFileSync(join(CONTENT_DIR, file), 'utf8'), file));
+    .map((file) => {
+      const dir = older.includes(file) ? join(AS_OF_DIR, asOf) : CONTENT_DIR;
+      return parseFrontmatter(readFileSync(join(dir, file), 'utf8'), file);
+    });
 }
 
 /**

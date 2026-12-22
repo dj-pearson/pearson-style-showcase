@@ -207,6 +207,11 @@ export function buildLlmsTxt({
           '/tools/crm-automation-scorecard',
           'twelve questions that place a team on the Ladder and name its first three fixes. Free, no email.',
         ],
+        [
+          'Cost of manual CRM entry calculator',
+          '/tools/crm-automation-roi-calculator',
+          'seats x hours x 46 weeks x hourly cost, next to dated, sourced vendor AI-tier prices. Free, no email.',
+        ],
         ['Contact', '/connect'],
       ])
     ),
