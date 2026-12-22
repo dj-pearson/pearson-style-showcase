@@ -262,7 +262,7 @@ const FAQ = () => {
                       AI Tools
                     </h3>
                     <p className="text-sm text-muted-foreground">
-                      Discover the best AI tools for your business needs.
+                      The tool list, by CRM or category.
                     </p>
                   </Card>
                 </Link>

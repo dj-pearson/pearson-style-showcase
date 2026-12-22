@@ -123,19 +123,6 @@ export const STATIC_ROUTES = [
     sitemap: { priority: '0.7', changefreq: 'monthly' },
   },
   {
-    path: '/ai-tools',
-    source: 'src/pages/AITools.tsx',
-    title: 'AI Tools Directory: Pricing and Skill Level | Dan Pearson',
-    description:
-      'A directory of AI tools for writing, development, image work and business automation. Filter by category and compare pricing and skill level for each tool.',
-    h1: 'AI Tools & Services',
-    intro:
-      'AI tools for writing, development, image work and automation, with pricing and skill level for each.',
-    schemaType: 'CollectionPage',
-    crumb: 'AI Tools',
-    sitemap: { priority: '0.6', changefreq: 'weekly' },
-  },
-  {
     path: '/topics',
     source: 'src/pages/Topics.tsx',
     title: 'Topics - AI & Business Insights Hub | Dan Pearson',

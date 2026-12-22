@@ -225,6 +225,21 @@ export function buildLlmsTxt({
       )
     ),
     section(
+      'Tools',
+      links([
+        ...pages
+          .filter((page) => page.llms)
+          .map((page) => [page.llms.label, page.path, page.llms.note]),
+        ...pages
+          .filter((page) => page.toolReview)
+          .map((page) => [
+            page.toolReview.title,
+            page.path,
+            plainText(page.toolReview.description),
+          ]),
+      ])
+    ),
+    section(
       'Case studies',
       links(
         pages

@@ -370,7 +370,7 @@ const Index = () => {
             {
               name: 'AI Tools',
               url: 'https://danpearson.net/ai-tools',
-              description: 'Recommended AI tools for business',
+              description: 'A list of software tools, with what has been reviewed',
             },
             {
               name: 'FAQ',

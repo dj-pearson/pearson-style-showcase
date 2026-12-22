@@ -51,6 +51,7 @@ const {
   News,
   Article,
   AITools,
+  AITool,
   AICrmAutomation,
   Connect,
   BookAudit,
@@ -167,6 +168,7 @@ const App = () => (
                   <Route path="/news/:slug" element={<Article />} />
                   <Route path="/ai-crm-automation" element={<AICrmAutomation />} />
                   <Route path="/ai-tools" element={<AITools />} />
+                  <Route path="/ai-tools/:slug" element={<AITool />} />
                   <Route path="/connect" element={<Connect />} />
                   <Route path="/book-audit" element={<BookAudit />} />
                   <Route path="/tools/crm-automation-scorecard" element={<CrmScorecard />} />

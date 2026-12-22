@@ -102,6 +102,22 @@ export function prerenderedSchemaTypes(): Set<string> {
 }
 
 /**
+ * Takes one @type out of the build's graph, for a page whose own copy changes
+ * as the visitor uses it (a filtered list). The rest of the graph stays.
+ */
+export function dropPrerenderedSchema(type: string): void {
+  const script = document.querySelector<HTMLScriptElement>(PRERENDERED_SCHEMA);
+  try {
+    const parsed = JSON.parse(script?.textContent || '{}') as { '@graph'?: unknown };
+    if (!script || !Array.isArray(parsed['@graph'])) return;
+    const graph = parsed['@graph'].filter((node) => node?.['@type'] !== type);
+    script.textContent = JSON.stringify({ ...parsed, '@graph': graph });
+  } catch {
+    // Unparseable graph: nothing in it can be read as this type either.
+  }
+}
+
+/**
  * Generates page title with site name suffix
  */
 export function getPageTitle(title: string, includeSiteName = true): string {

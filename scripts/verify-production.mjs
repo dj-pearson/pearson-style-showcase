@@ -175,7 +175,7 @@ export function readRepository() {
       .filter(({ meta }) => meta.published)
       .map(({ meta }) => meta.slug),
     agents: allowedAgents(readFileSync('public/robots.txt', 'utf8')),
-    routes: ['/', '/ai-crm-automation', ...STATIC_ROUTES.map((route) => route.path)],
+    routes: ['/', '/ai-crm-automation', '/ai-tools', ...STATIC_ROUTES.map((route) => route.path)],
   };
 }
 
