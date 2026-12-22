@@ -3,6 +3,7 @@ import { getCorsHeaders, handleCors } from '../_shared/cors.ts';
 import { requireAdmin } from '../_shared/require-admin.ts';
 import { structuredErrorResponse } from '../_shared/fetch-with-timeout.ts';
 import { callAIWithConfig, type AIConfig } from '../_shared/ai-helper.ts';
+import { configsForUseCase } from '../_shared/ai-use-case.ts';
 import {
   checkRateLimit,
   getClientIdentifier,
@@ -88,22 +89,7 @@ export default async (req: Request): Promise<Response> => {
     const activeConfigs = configs || [];
 
     // Prefer task_generation-specific configs, then 'all', then general configs
-    const taskConfigs = activeConfigs.filter(
-      (c: any) => c.use_case && c.use_case.includes('task_generation')
-    );
-    const allUseConfigs = activeConfigs.filter(
-      (c: any) => c.use_case && c.use_case.includes('all')
-    );
-    const generalConfigs = activeConfigs.filter(
-      (c: any) => !c.use_case || c.use_case.includes('general')
-    );
-
-    const orderedConfigs =
-      taskConfigs.length > 0
-        ? taskConfigs
-        : allUseConfigs.length > 0
-          ? allUseConfigs
-          : generalConfigs;
+    const orderedConfigs = configsForUseCase(activeConfigs, 'task_generation');
 
     if (orderedConfigs.length === 0) {
       throw new Error('No active AI configuration found for task generation');

@@ -267,6 +267,26 @@ Deno.test('the schedule runs once a month, counting a manual run', async () => {
   assertEquals(t.calls.length, 4 * N);
 });
 
+Deno.test('a run whose questions are not stored yet is not finished', async () => {
+  const t = setup();
+  t.env.CITATION_CHECK_ENABLED = 'true';
+  const started_at = new Date(t.live.clock).toISOString();
+  t.tables.ai_citation_runs.rows.push({
+    id: 'new',
+    trigger: 'manual',
+    started_at,
+    finished_at: null,
+  });
+  assertEquals((await t.tick()).body.finished, false);
+  assertEquals(t.tables.ai_citation_runs.rows[0].finished_at, null);
+  // Its worker died: the empty run goes, and the next tick starts a real one.
+  t.live.clock += 6 * 60_000;
+  await t.tick();
+  assertEquals(t.tables.ai_citation_runs.rows.length, 0);
+  assertEquals((await t.tick()).body.finished, true);
+  assertEquals(t.calls.length, 2 * N);
+});
+
 Deno.test('a database error is an error, not an empty run', async () => {
   const t = setup();
   t.state.failOn = 'select ai_model_configs';

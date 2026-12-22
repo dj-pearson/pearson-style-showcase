@@ -2,6 +2,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.51.0';
 import { getCorsHeaders, handleCors } from '../_shared/cors.ts';
 import { requireAdmin } from '../_shared/require-admin.ts';
 import { callAIWithConfig, type AIConfig } from '../_shared/ai-helper.ts';
+import { configsForUseCase } from '../_shared/ai-use-case.ts';
 
 export default async (req: Request): Promise<Response> => {
   const origin = req.headers.get('origin');
@@ -59,22 +60,7 @@ export default async (req: Request): Promise<Response> => {
     const activeConfigs = configs || [];
 
     // Prefer ticket_response-specific configs, then 'all', then general configs
-    const ticketConfigs = activeConfigs.filter(
-      (c: any) => c.use_case && c.use_case.includes('ticket_response')
-    );
-    const allUseConfigs = activeConfigs.filter(
-      (c: any) => c.use_case && c.use_case.includes('all')
-    );
-    const generalConfigs = activeConfigs.filter(
-      (c: any) => !c.use_case || c.use_case.includes('general')
-    );
-
-    const orderedConfigs =
-      ticketConfigs.length > 0
-        ? ticketConfigs
-        : allUseConfigs.length > 0
-          ? allUseConfigs
-          : generalConfigs;
+    const orderedConfigs = configsForUseCase(activeConfigs, 'ticket_response');
 
     if (orderedConfigs.length === 0) {
       throw new Error('No active AI configuration found for ticket responses');

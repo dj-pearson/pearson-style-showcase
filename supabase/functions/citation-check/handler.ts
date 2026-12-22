@@ -357,19 +357,29 @@ async function runBatch(deps: CitationDeps, runId: string, log: Log) {
   return await finishIfDone(deps, runId);
 }
 
+/** How long a run may have no questions before it counts as abandoned. */
+const EMPTY_RUN_MS = 5 * 60_000;
+
 async function finishIfDone(deps: CitationDeps, runId: string) {
   const state = await progress(deps, runId);
-  if (state.waiting === 0) {
-    must(
-      await deps.db
-        .from(RUNS)
-        .update({ finished_at: new Date(deps.now()).toISOString() })
-        .eq('id', runId)
-        .is('finished_at', null)
-        .select('id')
-    );
+  if (state.waiting > 0) return { ...state, finished: false };
+  const stored = must(await deps.db.from(RESULTS).select('id').eq('run_id', runId).limit(1));
+  if ((stored as unknown[]).length === 0) {
+    // createRun stores the run, then its questions. Between the two it is new,
+    // not done. One that stays empty lost its worker and would block the next.
+    const stale = new Date(deps.now() - EMPTY_RUN_MS).toISOString();
+    must(await deps.db.from(RUNS).delete().eq('id', runId).lt('started_at', stale).select('id'));
+    return { ...state, finished: false };
   }
-  return { ...state, finished: state.waiting === 0 };
+  must(
+    await deps.db
+      .from(RUNS)
+      .update({ finished_at: new Date(deps.now()).toISOString() })
+      .eq('id', runId)
+      .is('finished_at', null)
+      .select('id')
+  );
+  return { ...state, finished: true };
 }
 
 async function start(deps: CitationDeps, confirmed: unknown, userId: string | null) {

@@ -1,4 +1,5 @@
 import { createClient, SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.51.0';
+import { configsForUseCase } from './ai-use-case.ts';
 import { fetchJsonWithTimeout, FetchHttpError } from './fetch-with-timeout.ts';
 
 // Types
@@ -84,18 +85,8 @@ export async function getAIConfigs(
   const filterByUseCase = (configs: AIConfig[]): AIConfig[] => {
     if (!useCase) return configs;
 
-    const useCaseConfigs = configs.filter(
-      (c: AIConfig) => c.use_case && c.use_case.includes(useCase)
-    );
-    const allUseConfigs = configs.filter((c: AIConfig) => c.use_case && c.use_case.includes('all'));
-    const generalConfigs = configs.filter(
-      (c: AIConfig) => !c.use_case || c.use_case.includes('general')
-    );
-
-    // Return filtered in priority: specific > all > general, or full list if no matches
-    if (useCaseConfigs.length > 0) return useCaseConfigs;
-    if (allUseConfigs.length > 0) return allUseConfigs;
-    if (generalConfigs.length > 0) return generalConfigs;
+    const matches = configsForUseCase(configs, useCase);
+    if (matches.length > 0) return matches;
     return configs; // Return all if no use case matches
   };
 

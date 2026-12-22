@@ -181,6 +181,26 @@ BEGIN
 END
 $$;
 
+-- NOT VALID, and skipped once the value is in, so running this again can't undo
+-- a later addition.
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint
+    WHERE conrelid = 'public.ai_model_configs'::regclass
+      AND conname = 'ai_model_configs_provider_check'
+      AND pg_get_constraintdef(oid) LIKE '%perplexity%'
+  ) THEN
+    ALTER TABLE public.ai_model_configs
+      DROP CONSTRAINT IF EXISTS ai_model_configs_provider_check;
+    ALTER TABLE public.ai_model_configs
+      ADD CONSTRAINT ai_model_configs_provider_check CHECK (
+        provider IN ('gemini-free', 'gemini-paid', 'claude', 'openai', 'lovable', 'perplexity')
+      ) NOT VALID;
+  END IF;
+END
+$$;
+
 -- Same shape and app.settings.* configuration as trigger_newsletter_tick().
 CREATE OR REPLACE FUNCTION public.trigger_citation_check_tick()
 RETURNS void

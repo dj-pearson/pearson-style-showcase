@@ -1510,7 +1510,7 @@
 ["constraint","ai_citation_scheduler.ai_citation_scheduler_pkey","ai_citation_scheduler",{"definition":["PRIMARY KEY (id)",101]}],
 ["constraint","ai_model_configs.ai_model_configs_model_tier_check","ai_model_configs",{"definition":["CHECK ((model_tier = ANY (ARRAY['lightweight'::text, 'normal'::text])))",49]}],
 ["constraint","ai_model_configs.ai_model_configs_pkey","ai_model_configs",{"definition":["PRIMARY KEY (id)",32]}],
-["constraint","ai_model_configs.ai_model_configs_provider_check","ai_model_configs",{"definition":["CHECK ((provider = ANY (ARRAY['gemini-free'::text, 'gemini-paid'::text, 'claude'::text, 'openai'::text, 'lovable'::text])))",32]}],
+["constraint","ai_model_configs.ai_model_configs_provider_check","ai_model_configs",{"definition":["CHECK ((provider = ANY (ARRAY['gemini-free'::text, 'gemini-paid'::text, 'claude'::text, 'openai'::text, 'lovable'::text, 'perplexity'::text]))) NOT VALID",101]}],
 ["constraint","ai_model_configs.ai_model_configs_use_case_check","ai_model_configs",{"definition":["CHECK (((use_case IS NULL) OR (string_to_array(replace(use_case, ' '::text, ''::text), ','::text) <@ ARRAY['all'::text, 'article_generation'::text, 'audit_triage'::text, 'call_extraction'::text, 'citation_check'::text, 'content_generation'::text, 'document_processing'::text, 'general'::text, 'site_answers'::text, 'social_content'::text, 'ticket_response'::text, 'url_extraction'::text]))) NOT VALID",101]}],
 ["constraint","ai_tool_submissions.ai_tool_submissions_pkey","ai_tool_submissions",{"definition":["PRIMARY KEY (id)",30]}],
 ["constraint","alert_rules.alert_rules_pkey","alert_rules",{"definition":["PRIMARY KEY (id)",21]}],
