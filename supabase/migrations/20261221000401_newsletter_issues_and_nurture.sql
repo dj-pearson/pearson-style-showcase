@@ -61,7 +61,26 @@ ALTER TABLE public.newsletter_subscribers
 -- email was unique by exact case, and signup stored it as typed until October
 -- 2025, so Jane@x.com and jane@x.com could both be active: two copies of every
 -- issue, and unsubscribing one left the other on the list.
---
+
+-- The one spelling an address is stored in: lower case, no whitespace of any
+-- kind at either end. The characters are the ones trim() removes in the signup
+-- function (btrim alone leaves tabs and newlines). Whitespace inside an address
+-- stays: taking it out would make an address nobody typed. Changing this means
+-- rebuilding the index and the check below, which both use it.
+CREATE OR REPLACE FUNCTION public.newsletter_address(p_email TEXT)
+RETURNS TEXT
+LANGUAGE sql
+IMMUTABLE
+PARALLEL SAFE
+SET search_path = ''
+AS $$
+  SELECT lower(regexp_replace(
+    p_email,
+    '^[ \t\n\v\f\r\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]+'
+      || '|[ \t\n\v\f\r\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]+$',
+    '', 'g'));
+$$;
+
 -- This table keeps every row as it was before being merged or lowercased. The
 -- rollback restores from it, and newsletter-unsubscribe uses it to follow a
 -- link signed for a row that is gone. It holds addresses, so nobody but the
@@ -90,24 +109,25 @@ DECLARE
 BEGIN
   -- One whole row is kept per address, never a mix of columns from several, so
   -- its consent dates stay the ones it was recorded with. First choice:
-  --   1. an unsubscribed row, the latest one. An opt-out on any spelling
-  --      covers them all, even if another spelling signed up later.
+  --   1. an opt-out: an unsubscribed row, the latest one, or else a confirmed
+  --      row someone switched off by hand (no unsubscribed_at). An opt-out on
+  --      any spelling covers them all, even if another signed up later.
   --   2. an active row whose confirmation link was clicked
   --   3. an active row from before confirmation links (0107 backfill)
   --   4. a pending row, the one mailed last
   -- A pending link on a row that is not kept stops working.
   WITH ranked AS (
     SELECT s.id,
-           lower(btrim(s.email)) AS address,
-           row_number() OVER w AS place,
+           public.newsletter_address(s.email) AS address,
            first_value(s.id) OVER w AS keep,
-           count(*) OVER (PARTITION BY lower(btrim(s.email))) AS copies
+           count(*) OVER (PARTITION BY public.newsletter_address(s.email)) AS copies
     FROM public.newsletter_subscribers s
     WINDOW w AS (
-      PARTITION BY lower(btrim(s.email))
+      PARTITION BY public.newsletter_address(s.email)
       ORDER BY
         CASE
-          WHEN s.unsubscribed_at IS NOT NULL THEN 1
+          WHEN s.unsubscribed_at IS NOT NULL
+               OR (NOT s.active AND s.confirmed_at IS NOT NULL) THEN 1
           WHEN s.active AND s.confirmation_sent_at IS NOT NULL
                AND s.confirmed_at >= s.confirmation_sent_at THEN 2
           WHEN s.active AND s.confirmed_at IS NOT NULL THEN 3
@@ -137,7 +157,7 @@ BEGIN
   SET active = false,
       confirmation_token_hash = NULL,
       confirmation_sent_at = NULL
-  WHERE s.unsubscribed_at IS NOT NULL
+  WHERE (s.unsubscribed_at IS NOT NULL OR (NOT s.active AND s.confirmed_at IS NOT NULL))
     AND v_removed > 0
     AND EXISTS (
       SELECT 1 FROM public.newsletter_subscriber_merges m
@@ -145,21 +165,21 @@ BEGIN
   GET DIAGNOSTICS v_opted_out = ROW_COUNT;
 
   UPDATE public.newsletter_subscribers
-  SET email = lower(btrim(email))
-  WHERE email <> lower(btrim(email));
+  SET email = public.newsletter_address(email)
+  WHERE email <> public.newsletter_address(email);
 
-  RAISE NOTICE 'newsletter: % duplicate rows merged away (% addresses kept as unsubscribed); % kept rows recorded before a change. Originals are in newsletter_subscriber_merges.',
+  RAISE NOTICE 'newsletter: % duplicate rows merged away (% addresses kept as opted out); % kept rows recorded before a change. Originals are in newsletter_subscriber_merges.',
     v_removed, v_opted_out, v_changed - v_removed;
 END;
 $$;
 
 -- The check is what makes an exact lookup by the lowercased address enough.
 ALTER TABLE public.newsletter_subscribers
-  DROP CONSTRAINT IF EXISTS newsletter_subscribers_email_lowercase;
+  DROP CONSTRAINT IF EXISTS newsletter_subscribers_email_normal;
 ALTER TABLE public.newsletter_subscribers
-  ADD CONSTRAINT newsletter_subscribers_email_lowercase CHECK (email = lower(btrim(email)));
-CREATE UNIQUE INDEX IF NOT EXISTS newsletter_subscribers_email_lower_key
-  ON public.newsletter_subscribers (lower(email));
+  ADD CONSTRAINT newsletter_subscribers_email_normal CHECK (email = public.newsletter_address(email));
+CREATE UNIQUE INDEX IF NOT EXISTS newsletter_subscribers_address_key
+  ON public.newsletter_subscribers (public.newsletter_address(email));
 
 -- 1b. What is known about consent.
 --

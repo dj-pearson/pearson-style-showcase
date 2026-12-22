@@ -70,14 +70,25 @@ describe.skipIf(!server)('newsletter migration and claims, on a scratch Postgres
           ('${id(7)}', 'cy@x.com',   true,  '2025-08-04', '2025-08-04', NULL, NULL, NULL),
           -- One row, only the case is wrong; and one nothing is wrong with.
           ('${id(8)}', ' Dee@X.com', true,  '2025-08-06', '2025-08-06', NULL, NULL, NULL),
-          ('${id(9)}', 'eve@x.com',  true,  '2025-08-07', '2025-08-07', NULL, NULL, NULL);`);
+          ('${id(9)}', 'eve@x.com',  true,  '2025-08-07', '2025-08-07', NULL, NULL, NULL),
+          -- Switched off by hand as one spelling (no unsubscribed_at), while the
+          -- other has a clicked link.
+          ('${id(10)}', 'Flo@x.com', false, '2025-08-08', '2025-08-08', NULL, NULL, NULL),
+          ('${id(11)}', 'flo@x.com', true,  '2026-12-04', '2026-12-04', '2026-12-03', NULL, 'h11'),
+          -- The same three times, apart from whitespace btrim would leave, and
+          -- the one with the no-break space opted out.
+          ('${id(12)}', 'gus@x.com', true,  '2025-08-09', '2025-08-09', NULL, NULL, NULL),
+          ('${id(13)}', E'gus@x.com\\t', true, '2025-08-10', '2025-08-10', NULL, NULL, NULL),
+          ('${id(14)}', E'\\u00a0gus@x.com\\r\\n', false, '2025-08-11', NULL, NULL, '2026-01-02', NULL),
+          -- On its own, with a newline.
+          ('${id(15)}', E'hal@x.com\\n', true, '2025-08-12', '2025-08-12', NULL, NULL, NULL);`);
       before = table();
       log = migrate().err;
     });
 
     it('keeps one lowercase row each: an opt-out wins, then a real click', () => {
       expect(
-        rows(`SELECT right(id::text, 1), email, active, consent_basis, consented_at::date,
+        rows(`SELECT right(id::text, 2)::int, email, active, consent_basis, consented_at::date,
                      unsubscribed_at IS NOT NULL
               FROM newsletter_subscribers ORDER BY email`)
       ).toEqual([
@@ -85,20 +96,23 @@ describe.skipIf(!server)('newsletter migration and claims, on a scratch Postgres
         '7|cy@x.com|t|legacy_single_opt_in|2025-08-04|f',
         '8|dee@x.com|t|legacy_single_opt_in|2025-08-06|f',
         '9|eve@x.com|t|legacy_single_opt_in|2025-08-07|f',
+        '10|flo@x.com|f|||f',
+        '14|gus@x.com|f|||t',
+        '15|hal@x.com|t|legacy_single_opt_in|2025-08-12|f',
         '2|jane@x.com|f|||t',
       ]);
     });
 
     it('logs counts and no addresses', () => {
-      expect(log).toContain('4 duplicate rows merged away (1 addresses kept as unsubscribed)');
+      expect(log).toContain('7 duplicate rows merged away (3 addresses kept as opted out)');
       expect(log).not.toContain('@');
     });
 
     it('maps every merged-away id to the row that stayed', () => {
       expect(
-        rows(`SELECT right(id::text, 1) || '>' || right(merged_into::text, 1)
+        rows(`SELECT right(id::text, 2)::int || '>' || right(merged_into::text, 2)::int
               FROM newsletter_subscriber_merges WHERE id <> merged_into ORDER BY id`)
-      ).toEqual(['1>2', '3>4', '5>4', '6>7']);
+      ).toEqual(['1>2', '3>4', '5>4', '6>7', '11>10', '12>14', '13>14']);
     });
 
     it('keeps the originals away from everyone but the service role', () => {
@@ -112,11 +126,74 @@ describe.skipIf(!server)('newsletter migration and claims, on a scratch Postgres
     });
 
     it('refuses a new variant of an address already there', () => {
-      for (const email of ['Bob@x.com', 'bob@x.com', 'New@x.com']) {
-        expect(() => run(`INSERT INTO newsletter_subscribers (email) VALUES ('${email}')`)).toThrow(
-          /newsletter_subscribers_email/
-        );
+      const add = (email: string) =>
+        run(`BEGIN; INSERT INTO newsletter_subscribers (email) VALUES (E'${email}'); ROLLBACK;`);
+      for (const email of [
+        'Bob@x.com',
+        'bob@x.com',
+        'New@x.com',
+        'new@x.com ',
+        'new@x.com\\t',
+        '\\nnew@x.com',
+        'new@x.com\\u00a0',
+      ]) {
+        expect(() => add(email)).toThrow(/newsletter_subscribers_(email|address)/);
       }
+      expect(() => add('new@x.com')).not.toThrow();
+    });
+
+    it('strips exactly the whitespace the signup function strips', () => {
+      const spaces = Array.from({ length: 0x10000 }, (_, code) => code).filter(
+        (code) =>
+          code > 0 && !(code >= 0xd800 && code < 0xe000) && !String.fromCharCode(code).trim()
+      );
+      expect(spaces.length).toBeGreaterThan(20);
+      expect(
+        rows(`SELECT code FROM generate_series(1, 65535) code
+              WHERE code NOT BETWEEN 55296 AND 57343
+                AND newsletter_address(chr(code) || 'A@x.com' || chr(code)) = 'a@x.com'`).map(
+          Number
+        )
+      ).toEqual(spaces);
+      // Inside an address it is not ours to remove.
+      expect(rows(`SELECT newsletter_address(' J D@x.com ')`)).toEqual(['j d@x.com']);
+    });
+
+    // Everyone here joined before the cutoff, and old signups are included, so
+    // only active and unsubscribed_at can keep someone out.
+    const newIssue = () => {
+      const [issue] = rows(`INSERT INTO newsletter_issues
+          (subject, body_markdown, status, tested_hash, approved_by, approved_at, recipient_count, include_legacy)
+        VALUES ('S', 'B', 'sending', md5(md5('S') || md5('B')), gen_random_uuid(), '2026-12-22', 0, true)
+        RETURNING id`);
+      return () =>
+        rows(
+          `SELECT right(subscriber_id::text, 2)::int FROM claim_newsletter_issue_recipient('${issue}')`
+        )[0];
+    };
+    const claimAll = () => {
+      const next = newIssue();
+      const seen: string[] = [];
+      for (let who = next(); who && seen.length < 20; who = next()) seen.push(who);
+      return seen.sort((a, b) => Number(a) - Number(b));
+    };
+
+    it('lets a claim pick only the rows still active after the merge', () => {
+      expect(claimAll()).toEqual(['4', '7', '8', '9', '15']);
+    });
+
+    it('checks merged rows again at every claim', () => {
+      const next = newIssue();
+      // In order of confirmed_at: 7, 8, 9, 15, 4.
+      expect(next()).toBe('7');
+      run(`UPDATE newsletter_subscribers SET active = false WHERE id = '${id(8)}';
+           UPDATE newsletter_subscribers SET unsubscribed_at = now() WHERE id = '${id(9)}';`);
+      expect(next()).toBe('15');
+      run(`UPDATE newsletter_subscribers SET active = false WHERE id = '${id(4)}'`);
+      expect(next()).toBeUndefined();
+      run(`UPDATE newsletter_subscribers SET active = true, unsubscribed_at = NULL
+           WHERE id IN ('${id(4)}', '${id(8)}', '${id(9)}')`);
+      expect(next()).toBe('8');
     });
 
     it('changes nothing the second time', () => {
@@ -130,15 +207,24 @@ describe.skipIf(!server)('newsletter migration and claims, on a scratch Postgres
       run(`UPDATE newsletter_subscribers SET active = false, unsubscribed_at = '2026-12-22'
            WHERE id = '${id(7)}'`);
       rollback();
-      const optedOut = [1, 6, 7].map(id);
+      const optedOut = [1, 6, 7, 11, 12, 13].map(id);
       const others = (list: string[]) => list.filter((r) => !optedOut.includes(r.split('|')[0]));
       expect(others(table())).toEqual(others(before));
       expect(
-        rows(`SELECT email, active, unsubscribed_at IS NOT NULL FROM newsletter_subscribers
+        rows(`SELECT replace(email, E'\\t', '\\x09'), active, unsubscribed_at IS NOT NULL FROM newsletter_subscribers
               WHERE id IN (${optedOut.map((i) => `'${i}'`).join(',')}) ORDER BY id`)
-      ).toEqual(['Jane@x.com|f|t', 'Cy@x.com|f|t', 'cy@x.com|f|t']);
+      ).toEqual([
+        'Jane@x.com|f|t',
+        'Cy@x.com|f|t',
+        'cy@x.com|f|t',
+        'flo@x.com|f|f',
+        'gus@x.com|f|t',
+        'gus@x.com\\x09|f|t',
+      ]);
       rollback();
       migrate();
+      // Restored, merged again, and still nobody who opted out.
+      expect(claimAll()).toEqual(['4', '8', '9', '15']);
     });
   });
 
@@ -190,12 +276,13 @@ describe.skipIf(!server)('newsletter migration and claims, on a scratch Postgres
     });
 
     it.each([
-      ['an issue', claimIssue],
-      ['a nurture step', claimStep],
-    ])('skips someone who unsubscribes between two claims of %s', (_, sql) => {
+      ['unsubscribed', 'an issue', `unsubscribed_at = now()`, claimIssue],
+      ['unsubscribed', 'a nurture step', `unsubscribed_at = now()`, claimStep],
+      ['switched off by hand', 'an issue', `active = false`, claimIssue],
+      ['switched off by hand', 'a nurture step', `active = false`, claimStep],
+    ])('skips someone %s between two claims of %s', (_, __, change, sql) => {
       expect(rows(sql)).toEqual(['1']);
-      run(`UPDATE newsletter_subscribers SET active = false, unsubscribed_at = now()
-           WHERE id = '${id(2)}'`);
+      run(`UPDATE newsletter_subscribers SET ${change} WHERE id = '${id(2)}'`);
       expect(rows(sql)).toEqual([]);
     });
 
