@@ -10,8 +10,9 @@
 --
 -- Addresses get their original spelling back and rows that were merged away
 -- return as they were, with one deliberate difference: if the row that stood
--- for them is unsubscribed now, they come back unsubscribed. Undoing the merge
--- must not put someone who opted out back on the list.
+-- for them can't be mailed now (unsubscribed, switched off by hand, or waiting
+-- for a confirmation), they come back inactive too, and unsubscribed if it is.
+-- Undoing the merge must not put someone who opted out back on the list.
 
 BEGIN;
 
@@ -24,8 +25,8 @@ END;
 $$;
 
 ALTER TABLE public.newsletter_subscribers
-  DROP CONSTRAINT IF EXISTS newsletter_subscribers_email_lowercase;
-DROP INDEX IF EXISTS public.newsletter_subscribers_email_lower_key;
+  DROP CONSTRAINT IF EXISTS newsletter_subscribers_email_normal;
+DROP INDEX IF EXISTS public.newsletter_subscribers_address_key;
 
 DO $$
 DECLARE
@@ -39,7 +40,7 @@ BEGIN
   SET email = m.prior ->> 'email'
   FROM public.newsletter_subscriber_merges m
   WHERE m.id = s.id AND m.merged_into = s.id
-    AND s.email = lower(btrim(m.prior ->> 'email'))
+    AND s.email = public.newsletter_address(m.prior ->> 'email')
     AND s.email <> m.prior ->> 'email';
 
   SELECT count(*) INTO v_expected
@@ -48,8 +49,9 @@ BEGIN
   INSERT INTO public.newsletter_subscribers
   SELECT (jsonb_populate_record(
     NULL::public.newsletter_subscribers,
-    m.prior || CASE WHEN s.unsubscribed_at IS NULL THEN '{}'::jsonb ELSE
-      jsonb_build_object('active', false, 'unsubscribed_at', s.unsubscribed_at,
+    m.prior || CASE WHEN s.active AND s.unsubscribed_at IS NULL THEN '{}'::jsonb ELSE
+      jsonb_build_object('active', false,
+                         'unsubscribed_at', COALESCE(to_jsonb(s.unsubscribed_at), m.prior -> 'unsubscribed_at'),
                          'confirmation_token_hash', NULL, 'confirmation_sent_at', NULL) END
   )).*
   FROM public.newsletter_subscriber_merges m
@@ -69,6 +71,7 @@ $$;
 
 DROP TABLE IF EXISTS public.newsletter_subscriber_merges;
 DROP TABLE IF EXISTS public.newsletter_scheduler;
+DROP FUNCTION IF EXISTS public.newsletter_address(TEXT);
 DROP FUNCTION IF EXISTS public.record_newsletter_click_consent();
 DROP FUNCTION IF EXISTS public.trigger_newsletter_tick();
 DROP FUNCTION IF EXISTS public.newsletter_delivery_counts();

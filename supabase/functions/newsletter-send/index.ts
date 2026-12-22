@@ -10,4 +10,5 @@ export default createSendHandler(() => ({
   ),
   authorize: (req, cors) => requireAdmin(req, cors, { allowServiceRole: true }),
   fetch: (input, init) => fetch(input, init),
+  now: () => Date.now(),
 }));
