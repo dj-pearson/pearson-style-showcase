@@ -244,6 +244,12 @@ verify_jwt = true
 [functions.citation-check]
 verify_jwt = true
 
+[functions.demo-extract]
+verify_jwt = false
+
+[functions.ask-dan]
+verify_jwt = false
+
 [functions.generate-ai-article]
 verify_jwt = true
 

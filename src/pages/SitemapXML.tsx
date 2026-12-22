@@ -93,6 +93,11 @@ const SitemapXML = () => {
             priority: '0.8',
             changefreq: 'monthly' as const,
           },
+          {
+            path: '/tools/call-to-crm-demo',
+            priority: '0.7',
+            changefreq: 'monthly' as const,
+          },
           { path: '/faq', priority: '0.8', changefreq: 'weekly' as const },
           { path: '/topics', priority: '0.8', changefreq: 'weekly' as const },
           { path: '/accessibility', priority: '0.3', changefreq: 'yearly' as const },

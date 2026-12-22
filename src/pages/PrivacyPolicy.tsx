@@ -2,7 +2,10 @@ import LegalPageLayout, { LegalSection } from '@/components/legal/LegalPageLayou
 import { openCookiePreferences } from '@/lib/cookie-preferences';
 import { FUNNEL_RETENTION_MONTHS } from '@/lib/funnel-events';
 import { Button } from '@/components/ui/button';
-import { REPORT_REQUEST_RETENTION_DAYS } from '../../supabase/functions/_shared/retention.ts';
+import {
+  ASK_DAN_RETENTION_DAYS,
+  REPORT_REQUEST_RETENTION_DAYS,
+} from '../../supabase/functions/_shared/retention.ts';
 import { Link } from 'react-router-dom';
 
 /** Single source of truth for the policy revision date. */
@@ -73,6 +76,18 @@ const PrivacyPolicy = () => {
             {REPORT_REQUEST_RETENTION_DAYS} days.
           </li>
           <li>
+            <strong>Calls you paste into the call-to-CRM demo:</strong> the text is sent to an AI
+            model provider to be read, and we don&apos;t store or log it. We keep only how many
+            calls were read each day. The sample calls are made up and stay in your browser.
+          </li>
+          <li>
+            <strong>Questions you put to Ask Dan&apos;s articles:</strong> your question, the
+            published paragraphs we showed for it, and the day. We take out email addresses and
+            phone numbers first, then send the question to an AI model provider to find the
+            paragraphs. We store no name, email address, IP address, or browser details with it, and
+            delete it after {ASK_DAN_RETENTION_DAYS} days.
+          </li>
+          <li>
             <strong>Where a request came from:</strong> when you submit the contact or audit form,
             the page and link you used to reach it, the first page of your visit, the website that
             referred you, any campaign tags in the link you followed, and your browser type.
@@ -90,11 +105,12 @@ const PrivacyPolicy = () => {
             <strong>Our own visit counts:</strong> with the same consent, we also record in our own
             database which article you read, which of our main buttons and links you use and the
             page each was on, that you started or finished the CRM scorecard and the rung you got,
-            that you used the CRM cost calculator (never what you typed into it), that you opened
-            the booking calendar, and that you sent the contact, audit, or newsletter form. Each
-            record has the day and a random number that your browser forgets when you close the tab.
-            It has no name, email, or IP address, and we don&apos;t connect it to anything you send
-            us. If the page was a scorecard result, we leave out which result it was.
+            that you used the CRM cost calculator (never what you typed into it), that you ran the
+            call-to-CRM demo and whether on a sample or your own text, that you opened the booking
+            calendar, and that you sent the contact, audit, or newsletter form. Each record has the
+            day and a random number that your browser forgets when you close the tab. It has no
+            name, email, or IP address, and we don&apos;t connect it to anything you send us. If the
+            page was a scorecard result, we leave out which result it was.
           </li>
           <li>
             <strong>Diagnostic data:</strong> with your consent, error reports and limited
@@ -191,12 +207,14 @@ const PrivacyPolicy = () => {
             <strong>Cloudflare</strong> — website hosting, content delivery, and security.
           </li>
           <li>
-            <strong>Email delivery providers</strong> — to send contact replies, scorecard reports,
-            calculator figures, and newsletters.
+            <strong>AI model providers</strong> — to read a call you paste into the call-to-CRM
+            demo, to find which published paragraphs answer a question you ask, and to draft the
+            written read of a scorecard result if you ask for one. For that they get your answers,
+            not your email address.
           </li>
           <li>
-            <strong>AI model providers</strong> — to draft the written read of a scorecard result if
-            you ask for one. They get your answers, not your email address.
+            <strong>Email delivery providers</strong> — to send contact replies, scorecard reports,
+            calculator figures, and newsletters.
           </li>
         </ul>
         <p>
@@ -219,9 +237,10 @@ const PrivacyPolicy = () => {
           messages are retained while we correspond and for a reasonable period afterward;
           newsletter data until you unsubscribe; scorecard results until you send us the link and
           ask us to delete it; scorecard report and calculator requests for{' '}
-          {REPORT_REQUEST_RETENTION_DAYS} days; our own visit counts for {FUNNEL_RETENTION_MONTHS}{' '}
-          months; and other analytics/diagnostic data for a limited period per the provider's
-          default retention. We delete or anonymize data when it is no longer needed.
+          {REPORT_REQUEST_RETENTION_DAYS} days; questions put to Ask Dan&apos;s articles for{' '}
+          {ASK_DAN_RETENTION_DAYS} days; our own visit counts for {FUNNEL_RETENTION_MONTHS} months;
+          and other analytics/diagnostic data for a limited period per the provider's default
+          retention. We delete or anonymize data when it is no longer needed.
         </p>
       </LegalSection>
 

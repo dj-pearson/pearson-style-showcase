@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { ArrowRight, Check, Minus, Plus } from 'lucide-react';
 import Navigation from '@/components/Navigation';
 import Footer from '@/components/Footer';
+import AskDan from '@/components/AskDan';
 import SEO from '@/components/SEO';
 import StructuredData from '@/components/SEO/StructuredData';
 import Breadcrumbs from '@/components/Breadcrumbs';
@@ -23,7 +24,7 @@ import {
   THESIS,
   type AuditCheck,
 } from '@/lib/crm-automation';
-import { SCORECARD_PATH } from '@/lib/crm-paths';
+import { CALL_DEMO_PATH, SCORECARD_PATH } from '@/lib/crm-paths';
 
 const PAGE_URL = getCanonicalUrl('/ai-crm-automation');
 
@@ -247,6 +248,19 @@ const AICrmAutomation = ({
                   </li>
                 ))}
               </ul>
+              <p className="mt-6 text-base text-muted-foreground">
+                Rung 2 is easier to see than to describe:{' '}
+                <Link
+                  to={CALL_DEMO_PATH}
+                  onClick={() =>
+                    trackCTA('See a call become a record', 'CRM money page ladder', CALL_DEMO_PATH)
+                  }
+                  className="text-primary underline underline-offset-2"
+                >
+                  watch a sample call become a CRM record
+                </Link>
+                .
+              </p>
             </div>
           </section>
 
@@ -548,6 +562,10 @@ const AICrmAutomation = ({
               })}
             </div>
           </section>
+
+          <div className="mb-16 sm:mb-20">
+            <AskDan />
+          </div>
 
           {/* Close ------------------------------------------------------------- */}
           <section

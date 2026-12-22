@@ -85,35 +85,41 @@ CREATE POLICY "audit_triage_drafts requires aal2" ON public.audit_triage_drafts
   USING ((auth.jwt() ->> 'aal') = 'aal2')
   WITH CHECK ((auth.jwt() ->> 'aal') = 'aal2');
 
--- The vocabulary of 20261221000101 plus audit_triage. NOT VALID for the reason
--- given there: an old row outside the list must not stop this file. Skipped
--- once the token is in, so running this again can't undo a later addition.
+-- Adds to whatever the constraint allows now rather than restating the list,
+-- so that migrations landing in any order don't remove each other's token.
+-- NOT VALID for the reason given in 20261221000101: an old row outside the
+-- list must not stop this file.
 DO $$
+DECLARE
+  definition TEXT;
+  allowed TEXT[];
+  wanted CONSTANT TEXT[] := ARRAY['audit_triage'];
 BEGIN
-  IF NOT EXISTS (
-    SELECT 1 FROM pg_constraint
-    WHERE conrelid = 'public.ai_model_configs'::regclass
-      AND conname = 'ai_model_configs_use_case_check'
-      AND pg_get_constraintdef(oid) LIKE '%audit_triage%'
-  ) THEN
-    ALTER TABLE public.ai_model_configs
-      DROP CONSTRAINT IF EXISTS ai_model_configs_use_case_check;
-    ALTER TABLE public.ai_model_configs
-      ADD CONSTRAINT ai_model_configs_use_case_check CHECK (
-        use_case IS NULL
-        OR string_to_array(replace(use_case, ' ', ''), ',') <@ ARRAY[
-          'general',
-          'all',
-          'article_generation',
-          'audit_triage',
-          'content_generation',
-          'document_processing',
-          'social_content',
-          'ticket_response',
-          'url_extraction'
-        ]
-      ) NOT VALID;
+  SELECT pg_get_constraintdef(oid) INTO definition
+    FROM pg_constraint
+   WHERE conrelid = 'public.ai_model_configs'::regclass
+     AND conname = 'ai_model_configs_use_case_check';
+  IF definition IS NULL THEN
+    RAISE NOTICE 'ai_model_configs_use_case_check is not there, so every use case is allowed';
+    RETURN;
   END IF;
+
+  SELECT array_agg(m[1]) INTO allowed
+    FROM regexp_matches(definition, '''([a-z_]+)''', 'g') AS m;
+  IF wanted <@ allowed THEN
+    RETURN;
+  END IF;
+
+  ALTER TABLE public.ai_model_configs DROP CONSTRAINT ai_model_configs_use_case_check;
+  EXECUTE format(
+    'ALTER TABLE public.ai_model_configs
+       ADD CONSTRAINT ai_model_configs_use_case_check CHECK (
+         use_case IS NULL
+         OR string_to_array(replace(use_case, '' '', ''''), '','') <@ ARRAY[%s]
+       ) NOT VALID',
+    (SELECT string_agg(quote_literal(token), ', ' ORDER BY token)
+       FROM (SELECT unnest(allowed) AS token UNION SELECT unnest(wanted)) AS t)
+  );
 END
 $$;
 

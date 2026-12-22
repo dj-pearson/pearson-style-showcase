@@ -138,6 +138,8 @@ The runtime and the function source sit side by side under the repository root:
     ├── create-invoice-from-document/ # Invoice from parsed document
     ├── crm-roi-report/          # Emails the cost calculator's figures
     ├── crm-scorecard/           # Free CRM scorecard results and report
+    ├── ask-dan/                 # Answers questions with published paragraphs
+    ├── demo-extract/            # Call-to-CRM demo, model call per paste
     ├── email-webhook-receiver/  # Email webhook handler
     ├── extract-from-url/        # URL content extraction
     ├── generate-ai-article/     # AI article generation

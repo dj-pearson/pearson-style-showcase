@@ -49,9 +49,15 @@ const CTA_BY_KIND: Record<CtaKind, ArticleCtaContent> = {
   calculator: CALCULATOR,
 };
 
+const isCrmCategory = (category?: string | null) => /\bcrm\b/i.test(category ?? '');
+
 /** Database articles have no ctaKind: CRM ones get the audit, the rest the newsletter. */
 const defaultKind = (category?: string | null): CtaKind =>
-  /\bcrm\b/i.test(category ?? '') ? 'book-audit' : 'newsletter';
+  isCrmCategory(category) ? 'book-audit' : 'newsletter';
+
+/** Ask Dan answers from the CRM articles, so only they offer it. */
+export const isCrmArticle = (slug: string, category?: string | null): boolean =>
+  isCrmCategory(category) || CRM_ARTICLE_INDEX.some((article) => article.slug === slug);
 
 export function articleCta(slug: string, category?: string | null): ArticleCtaContent {
   const declared = CRM_ARTICLE_INDEX.find((article) => article.slug === slug)?.ctaKind;

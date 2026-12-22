@@ -20,21 +20,39 @@ SET use_case = COALESCE(
   'general')
 WHERE 'audit_triage' = ANY (string_to_array(replace(use_case, ' ', ''), ','));
 
-ALTER TABLE public.ai_model_configs
-  DROP CONSTRAINT IF EXISTS ai_model_configs_use_case_check;
-ALTER TABLE public.ai_model_configs
-  ADD CONSTRAINT ai_model_configs_use_case_check CHECK (
-    use_case IS NULL
-    OR string_to_array(replace(use_case, ' ', ''), ',') <@ ARRAY[
-      'general',
-      'all',
-      'article_generation',
-      'content_generation',
-      'document_processing',
-      'social_content',
-      'ticket_response',
-      'url_extraction'
-    ]
-  ) NOT VALID;
+-- Takes this file's tokens out of whatever the constraint allows now.
+DO $$
+DECLARE
+  definition TEXT;
+  allowed TEXT[];
+  wanted CONSTANT TEXT[] := ARRAY['audit_triage'];
+BEGIN
+  SELECT pg_get_constraintdef(oid) INTO definition
+    FROM pg_constraint
+   WHERE conrelid = 'public.ai_model_configs'::regclass
+     AND conname = 'ai_model_configs_use_case_check';
+  IF definition IS NULL THEN
+    RAISE NOTICE 'ai_model_configs_use_case_check is not there, so every use case is allowed';
+    RETURN;
+  END IF;
+
+  SELECT array_agg(m[1]) INTO allowed
+    FROM regexp_matches(definition, '''([a-z_]+)''', 'g') AS m;
+  IF NOT wanted && allowed THEN
+    RETURN;
+  END IF;
+
+  ALTER TABLE public.ai_model_configs DROP CONSTRAINT ai_model_configs_use_case_check;
+  EXECUTE format(
+    'ALTER TABLE public.ai_model_configs
+       ADD CONSTRAINT ai_model_configs_use_case_check CHECK (
+         use_case IS NULL
+         OR string_to_array(replace(use_case, '' '', ''''), '','') <@ ARRAY[%s]
+       ) NOT VALID',
+    (SELECT string_agg(quote_literal(token), ', ' ORDER BY token)
+       FROM (SELECT unnest(allowed) AS token EXCEPT SELECT unnest(wanted)) AS t)
+  );
+END
+$$;
 
 COMMIT;

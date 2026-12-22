@@ -29,6 +29,7 @@ export const FUNNEL_CTAS = [
   'Read the full argument',
   'Run your numbers',
   'Score your CRM',
+  'See a call become a record',
   'See how it works',
   'See pricing',
   'View Case Studies',
@@ -40,13 +41,16 @@ export const FUNNEL_LOCATIONS = [
   'Accessibility',
   'AI Tools',
   'Article end',
+  'Ask Dan',
   'Author byline',
   'Calculator result',
+  'Call demo',
   'Case Studies',
   'Connect page',
   'CRM money page audit',
   'CRM money page footer',
   'CRM money page hero',
+  'CRM money page ladder',
   'Hero',
   'Homepage CTA',
   'Homepage thesis',
@@ -77,6 +81,8 @@ export const FUNNEL_EVENTS = {
   scorecard_completed: { live: true, properties: { rung: /^[0-9]$/ } },
   /** The calculator showed a result. */
   roi_calculated: { live: true, properties: {} },
+  /** A record was shown on /tools/call-to-crm-demo. */
+  call_demo_run: { live: true, properties: { call: ['sample', 'pasted'] } },
   /** The /book-audit answers were stored. */
   audit_requested: { live: true, properties: {} },
   /** The calendar was opened. The booking itself happens on another site. */

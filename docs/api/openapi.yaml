@@ -955,6 +955,101 @@ paths:
         '502':
           description: The AI model gave no usable draft.
 
+  /ask-dan:
+    post:
+      tags: [Utility]
+      operationId: askDan
+      summary: Answer a question with published paragraphs
+      description: >-
+        Public; limited to 10 an hour per client and ASK_DAN_DAILY_CAP a day in
+        total (50 unless set). Returns paragraphs of published CRM articles and
+        the CRM FAQ word for word, never generated text. An empty `sources`
+        means the question is not covered. The question is kept for 180 days
+        without email addresses, phone numbers or who asked.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                question: { type: string, minLength: 8, maxLength: 300 }
+              required: [question]
+      responses:
+        '200':
+          description: The paragraphs, by source.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  sources:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        slug: { type: string }
+                        title: { type: string }
+                        path: { type: string }
+                        passages:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              heading: { type: string }
+                              text: { type: string }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '413':
+          description: The request body is too large.
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '502':
+          description: The model gave no usable answer.
+        '503':
+          description: The daily count could not be read, so no model was called.
+
+  /demo-extract:
+    post:
+      tags: [Utility]
+      operationId: demoExtract
+      summary: Turn a pasted sales call into a CRM record
+      description: >-
+        Public; limited to 5 an hour per client and DEMO_EXTRACT_DAILY_CAP a day
+        in total (40 unless set). A field is filled only from a quote found word
+        for word in the transcript; any other is `null` with the note "not in
+        the call". The transcript is not stored.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                transcript: { type: string, minLength: 200, maxLength: 12000 }
+              required: [transcript]
+      responses:
+        '200':
+          description: The record. Spans are offsets into the normalized transcript.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  record: { type: object }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '413':
+          description: The request body is too large.
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '502':
+          description: The model gave no usable answer.
+        '503':
+          description: The daily count could not be read, so no model was called.
+
   /newsletter-signup:
     post:
       tags: [Notifications]
