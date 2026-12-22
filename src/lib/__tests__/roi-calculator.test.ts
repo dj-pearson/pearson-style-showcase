@@ -193,7 +193,8 @@ describe('what-crm-automation-costs', () => {
   });
 
   it('left the old figures nowhere in the articles', () => {
-    for (const file of readdirSync('content/crm')) {
+    for (const file of readdirSync('content/crm', { recursive: true }) as string[]) {
+      if (!file.endsWith('.md')) continue;
       expect(readFileSync(`content/crm/${file}`, 'utf8'), file).not.toMatch(/\$(276|138),000/);
     }
   });

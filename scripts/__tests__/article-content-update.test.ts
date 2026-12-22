@@ -5,7 +5,15 @@ import { join } from 'node:path';
 
 const GENERATOR = 'scripts/generate-article-content-update.mjs';
 const NAME = '20261116000300_update_crm_article_content.sql';
-const CORRECTION = '20261221000702_correct_crm_cost_figures.sql';
+/** The updates after the first, oldest first, with the number each one follows. */
+const CORRECTIONS = [
+  { name: '20261221000702_correct_crm_cost_figures.sql', after: '20261221000102', previous: NAME },
+  {
+    name: '20261221001701_refresh_crm_vendor_prices.sql',
+    after: '20261221000702',
+    previous: '20261221000702_correct_crm_cost_figures.sql',
+  },
+];
 const MIGRATION = join('supabase', 'migrations', NAME);
 const ROLLBACK = join('supabase', 'migrations', 'rollbacks', NAME);
 const SNAPSHOT = join('scripts', 'data', 'crm-seeded-articles.json');
@@ -82,11 +90,11 @@ describe('CRM article content update migration', () => {
  * If the markdown changes again without a new migration, this fails: follow
  * "To correct an article again" in the generator, or revert the markdown.
  */
-describe('newest CRM article correction', () => {
+describe.each(CORRECTIONS)('CRM article correction $name', ({ name, after, previous }) => {
   const read = (...path: string[]) =>
     lf(readFileSync(join('supabase', 'migrations', ...path), 'utf8'));
-  const migration = read(CORRECTION);
-  const rollback = read('rollbacks', CORRECTION);
+  const migration = read(name);
+  const rollback = read('rollbacks', name);
   /** slug and the fingerprint written, then those accepted. */
   const rows = (sql: string) =>
     [
@@ -95,22 +103,31 @@ describe('newest CRM article correction', () => {
       ),
     ].map(([, slug, to, from]) => ({ slug, to, from: from.match(/[0-9a-f:]{40,}/g)! }));
 
-  it('matches content/crm, and so does its rollback', () => {
-    expect(lf(generate('migration'))).toBe(migration);
-    expect(lf(generate('rollback'))).toBe(rollback);
+  it('matches the generator, and so does its rollback', () => {
+    const number = name.split('_')[0];
+    expect(lf(generate('migration', number))).toBe(migration);
+    expect(lf(generate('rollback', number))).toBe(rollback);
   });
 
   it('changes only articles that differ from what the last migration wrote', () => {
-    const previous = readdirSync('scripts/data/crm-articles-as-of/20261221000102');
-    expect(rows(migration).map(({ slug }) => `${slug}.md`)).toEqual(previous);
+    const edited = readdirSync(`scripts/data/crm-articles-as-of/${after}`);
+    expect(rows(migration).map(({ slug }) => `${slug}.md`)).toEqual(edited);
   });
 
-  it('starts from what the first update wrote, and the rollback returns to it', () => {
-    const before = new Map(rows(read(NAME)).map(({ slug, to }) => [slug, to]));
+  it('starts from what the last update of each article wrote, and the rollback returns to it', () => {
+    const before = new Map(
+      [NAME, previous].flatMap((file) => rows(read(file))).map(({ slug, to }) => [slug, to])
+    );
     for (const { slug, to, from } of rows(migration)) {
       expect(from).toContain(before.get(slug));
       expect(from).not.toContain(to);
       expect(rows(rollback)).toContainEqual({ slug, to: before.get(slug), from: [to] });
     }
   });
+});
+
+it('the newest correction writes content/crm as it is now', () => {
+  expect(lf(generate('migration'))).toBe(
+    lf(readFileSync(join('supabase', 'migrations', CORRECTIONS.at(-1)!.name), 'utf8'))
+  );
 });

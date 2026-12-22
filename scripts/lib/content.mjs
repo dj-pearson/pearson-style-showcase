@@ -21,6 +21,13 @@ import {
   fieldNoteFacts,
   teardownFacts,
 } from './series-checks.mjs';
+import {
+  checkDraftLinks,
+  checkNearDuplicate,
+  checkSources,
+  checkSubstance,
+  checkVoice,
+} from './grid-checks.mjs';
 
 export const CONTENT_DIR = 'content/crm';
 export const AS_OF_DIR = 'scripts/data/crm-articles-as-of';
@@ -70,7 +77,25 @@ export const COLLECTIONS = {
     dir: CONTENT_DIR,
     required: REQUIRED_FIELDS,
     values: { ctaKind: CTA_KINDS },
-    checks: [],
+    checks: [checkDraftLinks],
+  },
+  // One kind of company, or one failure mode, on one CRM. content/crm/grid.json
+  // declares each page. They are articles like the ones above, at /news/<slug>,
+  // except that no database row carries them: the static copy is what is served.
+  grid: {
+    dir: `${CONTENT_DIR}/grid`,
+    required: REQUIRED_FIELDS,
+    values: { ctaKind: CTA_KINDS },
+    checks: [
+      checkSlug,
+      checkPublished,
+      checkSubstance,
+      checkNearDuplicate,
+      checkSources,
+      checkVoice,
+      checkDraftLinks,
+      checkDenyTerms,
+    ],
   },
   teardowns: {
     dir: 'content/teardowns',
@@ -112,7 +137,9 @@ export const COLLECTIONS = {
 };
 
 /** The collections with pages of their own, by name. The rest is under /news. */
-export const SERIES_COLLECTIONS = Object.keys(COLLECTIONS).filter((name) => name !== 'crm');
+export const SERIES_COLLECTIONS = Object.keys(COLLECTIONS).filter(
+  (name) => !['crm', 'grid'].includes(name)
+);
 
 /** The file is named after its slug, and the slug is a plain URL segment. */
 function checkSlug({ meta, file }) {
@@ -267,19 +294,39 @@ export function readCollection(name, { dir = COLLECTIONS[name].dir } = {}) {
 }
 
 /**
- * Every article in content/crm.
+ * The articles directly in content/crm, which migrations also carry into the
+ * database.
  *
  * A shipped migration must not change, so when an article is edited after one,
  * the text that migration carries is kept in AS_OF_DIR/<migration number>/.
- * Pass that number to read the articles as they were then.
+ * Pass that number to read the articles as they were then: an article not in
+ * that folder had the text of the next folder that holds it, or today's.
  */
-export function readArticles(asOf) {
-  const older = asOf ? readdirSync(join(AS_OF_DIR, asOf)) : [];
-  return readCollection('crm').map(({ meta, body, file }) =>
-    older.includes(file)
-      ? parseFrontmatter(readFileSync(join(AS_OF_DIR, asOf, file), 'utf8'), file, COLLECTIONS.crm)
-      : { meta, body }
-  );
+export function readPillars(asOf) {
+  const later = asOf ? readdirSync(AS_OF_DIR).filter((number) => number >= asOf) : [];
+  return readCollection('crm').map(({ meta, body, file }) => {
+    const copy = later
+      .sort()
+      .map((number) => join(AS_OF_DIR, number, file))
+      .find((path) => existsSync(path));
+    return copy
+      ? parseFrontmatter(readFileSync(copy, 'utf8'), file, COLLECTIONS.crm)
+      : { meta, body };
+  });
+}
+
+/**
+ * Every article at /news/<slug> that starts as markdown: content/crm and
+ * content/crm/grid. Drafts are included; callers filter on meta.published.
+ */
+export function readArticles() {
+  const pillars = readPillars();
+  const taken = new Set(pillars.map(({ meta }) => meta.slug));
+  const grid = readCollection('grid').map(({ meta, body }) => ({ meta, body }));
+  for (const { meta } of grid) {
+    if (taken.has(meta.slug)) throw new Error(`grid: slug "${meta.slug}" is already used`);
+  }
+  return [...pillars, ...grid];
 }
 
 /**

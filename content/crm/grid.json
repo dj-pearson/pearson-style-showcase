@@ -1,0 +1,113 @@
+[
+  {
+    "slug": "hubspot-duplicate-bids-construction",
+    "kind": "vertical",
+    "vertical": "construction",
+    "crm": "hubspot",
+    "checks": ["duplicates"],
+    "failureMode": "The dashboard that nobody trusts",
+    "rung": 2
+  },
+  {
+    "slug": "pipedrive-rotting-deals-contractors",
+    "kind": "vertical",
+    "vertical": "construction",
+    "crm": "pipedrive",
+    "checks": ["stalled-deals"],
+    "failureMode": "The workflow thicket",
+    "rung": 1
+  },
+  {
+    "slug": "gohighlevel-ai-agent-handoff-real-estate",
+    "kind": "vertical",
+    "vertical": "real estate",
+    "crm": "gohighlevel",
+    "checks": ["handoff"],
+    "failureMode": "The agent with no supervision surface",
+    "rung": 3
+  },
+  {
+    "slug": "hubspot-listings-object-real-estate",
+    "kind": "vertical",
+    "vertical": "real estate",
+    "crm": "hubspot",
+    "checks": ["enrichment"],
+    "failureMode": "The compliance spiral",
+    "rung": 2
+  },
+  {
+    "slug": "zoho-assignment-rules-real-estate",
+    "kind": "vertical",
+    "vertical": "real estate",
+    "crm": "zoho",
+    "checks": ["routing"],
+    "failureMode": "The workflow thicket",
+    "rung": 1
+  },
+  {
+    "slug": "gohighlevel-call-logging-home-services",
+    "kind": "vertical",
+    "vertical": "home services",
+    "crm": "gohighlevel",
+    "checks": ["call-logging"],
+    "failureMode": "The AI add-on that got switched off",
+    "rung": 2
+  },
+  {
+    "slug": "salesforce-email-history-commercial-real-estate",
+    "kind": "vertical",
+    "vertical": "commercial real estate",
+    "crm": "salesforce",
+    "checks": ["email-sync"],
+    "failureMode": "The dashboard that nobody trusts",
+    "rung": 2
+  },
+  {
+    "slug": "salesforce-workflow-rules-cleanup",
+    "kind": "failure-mode",
+    "crm": "salesforce",
+    "checks": ["stage-provenance"],
+    "failureMode": "The workflow thicket",
+    "rung": 1
+  },
+  {
+    "slug": "hubspot-ai-switched-off-call-notes",
+    "kind": "failure-mode",
+    "crm": "hubspot",
+    "checks": ["call-logging"],
+    "failureMode": "The AI add-on that got switched off",
+    "rung": 2
+  },
+  {
+    "slug": "pipedrive-required-fields-bad-data",
+    "kind": "failure-mode",
+    "crm": "pipedrive",
+    "checks": ["field-decay"],
+    "failureMode": "The compliance spiral",
+    "rung": 2
+  },
+  {
+    "slug": "zoho-zia-scores-stale-data",
+    "kind": "failure-mode",
+    "crm": "zoho",
+    "checks": ["staleness"],
+    "failureMode": "The AI add-on that got switched off",
+    "rung": 2
+  },
+  {
+    "slug": "agentforce-pipeline-agent-audit-trail",
+    "kind": "failure-mode",
+    "crm": "salesforce",
+    "checks": ["stage-provenance"],
+    "failureMode": "The agent with no supervision surface",
+    "rung": 3
+  },
+  {
+    "slug": "pipedrive-forecast-probability-100",
+    "kind": "failure-mode",
+    "crm": "pipedrive",
+    "checks": ["forecast-variance"],
+    "failureMode": "The dashboard that nobody trusts",
+    "rung": 0
+  }
+]

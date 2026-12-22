@@ -21,7 +21,7 @@
  */
 
 import { readFileSync, existsSync } from 'node:fs';
-import { readArticles } from './lib/content.mjs';
+import { readPillars } from './lib/content.mjs';
 
 /**
  * Compares the slugs the site publishes against the rows the database holds.
@@ -62,7 +62,7 @@ async function fetchArticles(url, key, slugs) {
 
 // Running as a script rather than being imported by a test.
 if (process.argv[1] && process.argv[1].endsWith('verify-content.mjs')) {
-  const articles = readArticles().filter(({ meta }) => meta.published);
+  const articles = readPillars().filter(({ meta }) => meta.published);
   const slugs = articles.map(({ meta }) => meta.slug);
   const { url, key } = readCredentials();
 
