@@ -15,7 +15,8 @@ type SchemaKind =
   | 'localbusiness'
   | 'sitenavigation'
   | 'service'
-  | 'itemlist';
+  | 'itemlist'
+  | 'dataset';
 
 interface StructuredDataProps {
   type: SchemaKind;
@@ -39,6 +40,7 @@ const PRERENDERED_EQUIVALENTS: Partial<Record<SchemaKind, string[]>> = {
   howto: ['HowTo'],
   itemlist: ['ItemList'],
   service: ['Service', 'ProfessionalService'],
+  dataset: ['Dataset'],
 };
 
 const StructuredData = ({ type, data }: StructuredDataProps) => {
@@ -418,6 +420,10 @@ const StructuredData = ({ type, data }: StructuredDataProps) => {
               })
             ) || [],
         };
+        break;
+
+      case 'dataset':
+        schema = { '@context': 'https://schema.org', '@type': 'Dataset', ...data };
         break;
 
       case 'breadcrumb':

@@ -50,6 +50,13 @@ import {
   CaseStudiesError,
   fetchCaseStudies,
 } from './lib/proof-pages.mjs';
+import {
+  BenchmarkError,
+  benchmarkLink,
+  benchmarkPage,
+  loadBenchmark,
+  writeDownloads,
+} from './lib/benchmark-page.mjs';
 import { buildSitemap, buildNewsSitemap, buildLlmsTxt } from './lib/index-files.mjs';
 
 const DIST = 'dist';
@@ -846,7 +853,7 @@ function topicHubPage(topic, config, list) {
  * Extra body copy for the static routes whose page is mostly a list: real
  * links a crawler can follow, built from data the build already has.
  */
-function staticRouteExtras(route, { articlePages, topicHubs }) {
+function staticRouteExtras(route, { articlePages, topicHubs, benchmark }) {
   switch (route.path) {
     case '/news': {
       const latest = articlePages
@@ -913,7 +920,7 @@ function staticRouteExtras(route, { articlePages, topicHubs }) {
           )
           .join('\n        ')}
       </ul>
-      <p><a href="/news/what-crm-automation-costs">What a CRM automation project costs</a></p>`;
+      <p><a href="/news/what-crm-automation-costs">What a CRM automation project costs</a></p>${benchmarkLink(benchmark)}`;
     default:
       return '';
   }
@@ -1138,6 +1145,14 @@ const proofContext = {
   dataUpdatedAt,
 };
 
+// A file in content/benchmarks/ is a published edition, so one that is not
+// ready stops the build instead of going live or going missing.
+const benchmark = await loadBenchmark().catch((error) => {
+  if (!(error instanceof BenchmarkError)) throw error;
+  console.error(`prerender: ${error.message}`);
+  process.exit(1);
+});
+
 const articlePages = [...articles, ...dbArticles].map((article) => {
   const prerenderData = articleData(article.meta.slug);
   return { ...articlePage(article, prerenderData?.data, caseStudies), prerenderData };
@@ -1156,13 +1171,16 @@ const pages = [
   { ...hubPage(articles), prerenderData: topicData('ai-crm-automation') },
   ...otherHubs,
   ...STATIC_ROUTES.map((route) =>
-    staticPage(route, { articlePages, topicHubs: helpers.TOPIC_HUBS })
+    staticPage(route, { articlePages, topicHubs: helpers.TOPIC_HUBS, benchmark })
   ),
   ...articlePages,
   ...caseStudies.map((study) => caseStudyPage(study, proofContext)),
   automationStackPage(proofContext),
   ...agentSupervisionPages(proofContext, crm),
+  ...benchmarkPage(benchmark, { ...proofContext, ctaHtml: articleCtaHtml }),
 ];
+
+writeDownloads(benchmark, DIST);
 
 // Written from the untouched template before index.html is overwritten below.
 writeNotFound(template);

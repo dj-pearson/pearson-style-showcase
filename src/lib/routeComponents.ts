@@ -44,6 +44,7 @@ export const routeComponents = {
   CaseStudy: lazyWithPreload(() => import('@/pages/CaseStudy')),
   AgentSupervision: lazyWithPreload(() => import('@/pages/AgentSupervision')),
   AutomationStack: lazyWithPreload(() => import('@/pages/AutomationStack')),
+  CrmCaptureBenchmark: lazyWithPreload(() => import('@/pages/CrmCaptureBenchmark')),
 };
 
 export type RouteComponentName = keyof typeof routeComponents;
@@ -83,6 +84,7 @@ const PRERENDERED_ROUTES: Array<[RegExp, RouteComponentName]> = [
   [/^\/case-studies\/[^/]+\/?$/, 'CaseStudy'],
   [/^\/automation-stack\/?$/, 'AutomationStack'],
   [/^\/agent-supervision\/?$/, 'AgentSupervision'],
+  [/^\/benchmarks\/crm-capture\/?$/, 'CrmCaptureBenchmark'],
 ];
 
 export function prerenderedRouteFor(pathname: string): RouteComponentName | undefined {

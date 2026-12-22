@@ -9,6 +9,7 @@ import ReportForm from '@/components/scorecard/ReportForm';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { CRM_OPTIONS } from '@/lib/crm-automation';
+import { CRM_CAPTURE_PATH } from '@/lib/crm-paths';
 import { recordFunnelEvent } from '@/lib/funnel-events';
 import {
   annualManualCost,
@@ -22,6 +23,10 @@ import {
   type CalculatorInputs,
   type NumericInput,
 } from '@/lib/roi-calculator';
+
+// Only the file names: the results stay out of this page's bundle.
+const HAS_BENCHMARK =
+  Object.keys(import.meta.glob('/content/benchmarks/crm-capture-*.json')).length > 0;
 
 const LINK = 'text-primary underline underline-offset-2';
 
@@ -249,6 +254,13 @@ const CrmCostCalculator = () => {
                 What a whole CRM automation project costs
               </Link>
             </p>
+            {HAS_BENCHMARK && (
+              <p>
+                <Link to={CRM_CAPTURE_PATH} className={LINK}>
+                  What the AI tiers logged correctly in a test
+                </Link>
+              </p>
+            )}
           </section>
         </div>
       </main>

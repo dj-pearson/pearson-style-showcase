@@ -13,3 +13,6 @@ export const CALCULATOR_PATH = '/tools/crm-automation-roi-calculator';
 /** /book-audit, naming the link that led there. Articles pass their slug. */
 export const bookAuditPath = (ctaId: string): string =>
   `/book-audit?cta=${encodeURIComponent(ctaId)}`;
+
+/** The capture benchmark. A 404 until an edition is in content/benchmarks/. */
+export const CRM_CAPTURE_PATH = '/benchmarks/crm-capture';
