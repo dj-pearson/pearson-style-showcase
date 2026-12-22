@@ -16,6 +16,7 @@ const ROUTE_PATTERNS: Record<string, { priority: number; changefreq: string }> =
   '/connect': { priority: 0.7, changefreq: 'monthly' },
   '/book-audit': { priority: 0.8, changefreq: 'monthly' },
   '/tools/crm-automation-scorecard': { priority: 0.8, changefreq: 'monthly' },
+  '/tools/crm-automation-roi-calculator': { priority: 0.8, changefreq: 'monthly' },
 };
 
 interface CanonicalUrlResult {

@@ -55,7 +55,7 @@ describe('FunnelReport', () => {
       'Unmeasured',
     ]);
     expect(await cells('Payment')).toEqual(['Unmeasured: not built yet', 'Unmeasured']);
-    expect(await cells('ROI calculated')).toEqual(['Unmeasured: not built yet']);
+    expect(await cells('ROI calculated')).toEqual(['Unmeasured: no events recorded in this range']);
   });
 
   it('shows no zero in any step when nothing was recorded', async () => {

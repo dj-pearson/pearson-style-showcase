@@ -236,6 +236,8 @@ export function AIModelConfigManager() {
         return 'bg-orange-500';
       case 'lovable':
         return 'bg-pink-500';
+      case 'perplexity':
+        return 'bg-teal-600';
       default:
         return 'bg-gray-500';
     }
@@ -279,6 +281,7 @@ export function AIModelConfigManager() {
                       <SelectItem value="claude">Claude</SelectItem>
                       <SelectItem value="openai">OpenAI</SelectItem>
                       <SelectItem value="lovable">Lovable AI</SelectItem>
+                      <SelectItem value="perplexity">Perplexity (citation check only)</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -342,6 +345,10 @@ export function AIModelConfigManager() {
                       'social_content',
                       'url_extraction',
                       'document_processing',
+                      'audit_triage',
+                      'citation_check',
+                      'call_extraction',
+                      'site_answers',
                     ].map((useCase) => (
                       <div key={useCase} className="flex items-center space-x-2">
                         <input
@@ -417,6 +424,7 @@ export function AIModelConfigManager() {
                         <SelectItem value="claude">Claude</SelectItem>
                         <SelectItem value="openai">OpenAI</SelectItem>
                         <SelectItem value="lovable">Lovable AI</SelectItem>
+                        <SelectItem value="perplexity">Perplexity (citation check only)</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
@@ -480,6 +488,10 @@ export function AIModelConfigManager() {
                         'social_content',
                         'url_extraction',
                         'document_processing',
+                        'audit_triage',
+                        'citation_check',
+                        'call_extraction',
+                        'site_answers',
                       ].map((useCase) => {
                         const currentUseCases =
                           typeof editingConfig.use_case === 'string'

@@ -154,6 +154,7 @@ export function buildLlmsTxt({
   dbArticles,
   newsCategory,
   pages,
+  series = [],
 }) {
   const hidden = new Set(pages.filter((page) => page.noIndex).map((page) => page.path));
   const visible = (articles) => articles.filter(({ meta }) => !hidden.has(`/news/${meta.slug}`));
@@ -207,10 +208,59 @@ export function buildLlmsTxt({
           '/tools/crm-automation-scorecard',
           'twelve questions that place a team on the Ladder and name its first three fixes. Free, no email.',
         ],
+        [
+          'Cost of manual CRM entry calculator',
+          '/tools/crm-automation-roi-calculator',
+          'seats x hours x 46 weeks x hourly cost, next to dated, sourced vendor AI-tier prices. Free, no email.',
+        ],
         ['Contact', '/connect'],
       ])
     ),
+    section(
+      'Benchmarks',
+      links(
+        pages
+          .filter((page) => page.benchmark)
+          .map((page) => [page.benchmark.title, page.path, plainText(page.benchmark.description)])
+      )
+    ),
+    section(
+      'Tools',
+      links([
+        ...pages
+          .filter((page) => page.llms)
+          .map((page) => [page.llms.label, page.path, page.llms.note]),
+        ...pages
+          .filter((page) => page.toolReview)
+          .map((page) => [
+            page.toolReview.title,
+            page.path,
+            plainText(page.toolReview.description),
+          ]),
+      ])
+    ),
+    section(
+      'Case studies',
+      links(
+        pages
+          .filter((page) => page.caseStudy)
+          .map((page) => [page.caseStudy.title, page.path, plainText(page.caseStudy.description)])
+      )
+    ),
     section('AI CRM automation', articleLinks(crmArticles)),
+    ...series.map(({ config, entries }) =>
+      section(
+        config.name,
+        links([
+          [config.h1, config.path, plainText(config.description)],
+          ...entries.map(({ meta }) => [
+            meta.title,
+            `${config.path}/${meta.slug}`,
+            plainText(meta.excerpt),
+          ]),
+        ])
+      )
+    ),
     section('Daily AI news briefs (most recent)', articleLinks(news)),
     section('Optional', articleLinks(guides)),
   ];

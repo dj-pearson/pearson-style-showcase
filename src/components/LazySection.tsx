@@ -1,5 +1,6 @@
-import { Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
+import { Component, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useLocation } from 'react-router-dom';
+import { logger } from '@/lib/logger';
 
 interface LazySectionProps {
   /** Usually a React.lazy component. It is not rendered, so its chunk and its
@@ -21,6 +22,27 @@ interface LazySectionProps {
   className?: string;
   /** How far outside the viewport to start loading. */
   rootMargin?: string;
+}
+
+/**
+ * A section that fails, usually because its chunk could not be fetched (a
+ * dropped connection, or a deploy since the page opened), is left out. Without
+ * this the route's boundary would replace the page the visitor is reading.
+ */
+class SectionBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  componentDidCatch(error: Error) {
+    logger.error('A page section failed to load:', error);
+  }
+
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
 }
 
 /**
@@ -68,7 +90,13 @@ const LazySection = ({
 
   return (
     <div ref={ref} id={id} className={className}>
-      {visible ? <Suspense fallback={placeholder}>{children}</Suspense> : placeholder}
+      {visible ? (
+        <SectionBoundary>
+          <Suspense fallback={placeholder}>{children}</Suspense>
+        </SectionBoundary>
+      ) : (
+        placeholder
+      )}
     </div>
   );
 };

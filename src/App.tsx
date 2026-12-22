@@ -20,7 +20,7 @@ import ErrorBoundary from './components/ErrorBoundary';
 import { Sentry } from './lib/sentry';
 import SuspenseFallback from './components/SuspenseFallback';
 import { AccessibilityProvider } from './contexts/AccessibilityContext';
-import AccessibilityWidget from './components/AccessibilityWidget';
+import DeferredAccessibilityWidget from './components/DeferredAccessibilityWidget';
 import RouteAnnouncer from './components/RouteAnnouncer';
 import CookieConsentBanner from './components/CookieConsentBanner';
 
@@ -51,11 +51,14 @@ const {
   News,
   Article,
   AITools,
+  AITool,
   AICrmAutomation,
   Connect,
   BookAudit,
   CrmScorecard,
   CrmScorecardResult,
+  CrmCostCalculator,
+  CallToCrmDemo,
   AdminLogin,
   AdminDashboard,
   NotFound,
@@ -63,9 +66,13 @@ const {
   RobotsTxt,
   AuthCallback,
   FAQ,
+  FieldNote,
+  FieldNotes,
   CategoryArchive,
   TagArchive,
   AuthorArchive,
+  Teardown,
+  Teardowns,
   TopicHub,
   Topics,
   RSSFeed,
@@ -78,6 +85,10 @@ const {
   CookiePolicy,
   NewsletterConfirm,
   NewsletterUnsubscribe,
+  CaseStudy,
+  AutomationStack,
+  AgentSupervision,
+  CrmCaptureBenchmark,
 } = routeComponents;
 
 // Configure QueryClient with optimized defaults for better caching
@@ -148,11 +159,16 @@ const App = () => (
                   <Route path="/news/category/:category" element={<CategoryArchive />} />
                   <Route path="/news/tag/:tag" element={<TagArchive />} />
                   <Route path="/author/:author" element={<AuthorArchive />} />
+                  <Route path="/teardowns" element={<Teardowns />} />
+                  <Route path="/teardowns/:slug" element={<Teardown />} />
+                  <Route path="/field-notes" element={<FieldNotes />} />
+                  <Route path="/field-notes/:slug" element={<FieldNote />} />
                   <Route path="/topics" element={<Topics />} />
                   <Route path="/topics/:topic" element={<TopicHub />} />
                   <Route path="/news/:slug" element={<Article />} />
                   <Route path="/ai-crm-automation" element={<AICrmAutomation />} />
                   <Route path="/ai-tools" element={<AITools />} />
+                  <Route path="/ai-tools/:slug" element={<AITool />} />
                   <Route path="/connect" element={<Connect />} />
                   <Route path="/book-audit" element={<BookAudit />} />
                   <Route path="/tools/crm-automation-scorecard" element={<CrmScorecard />} />
@@ -160,6 +176,15 @@ const App = () => (
                     path="/tools/crm-automation-scorecard/r/:id"
                     element={<CrmScorecardResult />}
                   />
+                  <Route path="/case-studies/:slug" element={<CaseStudy />} />
+                  <Route path="/automation-stack" element={<AutomationStack />} />
+                  <Route path="/agent-supervision" element={<AgentSupervision />} />
+                  <Route path="/benchmarks/crm-capture" element={<CrmCaptureBenchmark />} />
+                  <Route
+                    path="/tools/crm-automation-roi-calculator"
+                    element={<CrmCostCalculator />}
+                  />
+                  <Route path="/tools/call-to-crm-demo" element={<CallToCrmDemo />} />
                   <Route path="/search" element={<Search />} />
                   {/* Public system status page (no auth required) */}
                   <Route path="/status" element={<Status />} />
@@ -190,7 +215,7 @@ const App = () => (
               </Sentry.ErrorBoundary>
             </Suspense>
           </URLHandler>
-          <AccessibilityWidget />
+          <DeferredAccessibilityWidget />
           <CookieConsentBanner />
         </AccessibilityProvider>
       </BrowserRouter>

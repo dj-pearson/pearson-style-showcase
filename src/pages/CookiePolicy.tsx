@@ -57,12 +57,14 @@ const CookiePolicy = () => {
               <tr className="border-t border-border">
                 <td className="p-3 font-medium text-foreground">Analytics</td>
                 <td className="p-3">
-                  Understand which pages are visited so we can improve the site. IP anonymized.
+                  Understand which pages are visited so we can improve the site, and spot bots. IP
+                  shortened or scrambled.
                 </td>
                 <td className="p-3">
                   Google Analytics (<code>_ga</code>, <code>_ga_*</code>). In session storage, a
-                  random visit number for our own counts (<code>funnel-session</code>) and where
-                  your visit began (<code>lead-attribution</code>).
+                  random visit number for our own counts (<code>funnel-session</code>), where your
+                  visit began (<code>lead-attribution</code>), and for the visit log your country,
+                  IP address and a random number (<code>odd_traffic_*</code>).
                 </td>
                 <td className="p-3">Opt-in</td>
               </tr>

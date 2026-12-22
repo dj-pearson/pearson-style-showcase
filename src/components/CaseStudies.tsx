@@ -1,54 +1,15 @@
-import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ExternalLink, ArrowRight, Code, Zap, TrendingUp, LucideIcon } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { useAnalytics } from './Analytics';
 import { Link } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
-import { publicDb } from '@/integrations/supabase/public-client';
-
-interface CaseStudyDB {
-  id: string;
-  title: string;
-  category: string;
-  description: string;
-  challenge: string | null;
-  solution: string | null;
-  results: string[];
-  technologies: string[];
-  icon_name: string;
-  gradient: string;
-  link: string | null;
-  display_order: number;
-}
-
-// Map icon names to Lucide components
-const iconMap: Record<string, LucideIcon> = {
-  Code,
-  Zap,
-  TrendingUp,
-};
+import MetricList from '@/components/case-studies/MetricList';
+import { useCaseStudies } from '@/hooks/useCaseStudies';
+import { caseStudyPath } from '@/lib/case-studies';
 
 const CaseStudies = () => {
   const { trackCTA } = useAnalytics();
 
-  // Fetch case studies from database
-  const {
-    data: caseStudies = [],
-    isError,
-    refetch,
-  } = useQuery({
-    queryKey: ['case-studies'],
-    queryFn: async () => {
-      const { data, error } = await publicDb
-        .from('case_studies')
-        .select('*')
-        .eq('status', 'published')
-        .order('display_order', { ascending: true });
-      if (error) throw error;
-      return data as CaseStudyDB[];
-    },
-    staleTime: 10 * 60 * 1000, // Cache for 10 minutes
-  });
+  const { data: caseStudies = [], isError, refetch } = useCaseStudies();
 
   const header = (
     <div className="text-center mb-12 sm:mb-16">
@@ -90,107 +51,43 @@ const CaseStudies = () => {
       <div className="max-w-6xl mx-auto">
         {header}
 
-        {/* Case Studies Grid */}
-        <div className="space-y-8 sm:space-y-12">
-          {caseStudies.map((study, index) => {
-            const IconComponent = iconMap[study.icon_name] || Code;
-            return (
-              <Card
-                key={study.id}
-                className="group hover:shadow-2xl transition-all duration-500 bg-card/50 border-border overflow-hidden"
-              >
-                <CardContent className="p-0">
-                  {/* Alternate the visual panel left/right on wide screens. */}
-                  <div
-                    className={`flex flex-col ${
-                      index % 2 === 0 ? 'lg:flex-row' : 'lg:flex-row-reverse'
-                    }`}
-                  >
-                    {/* Visual/Icon Section */}
-                    <div
-                      className={`lg:w-1/3 p-8 sm:p-12 bg-gradient-to-br ${study.gradient} flex items-center justify-center relative overflow-hidden`}
-                    >
-                      <div className="absolute inset-0 bg-black/10"></div>
-                      <div className="relative text-center text-white">
-                        <div className="w-20 h-20 mx-auto mb-4 rounded-full bg-white/20 flex items-center justify-center backdrop-blur-sm">
-                          <IconComponent className="w-10 h-10" />
-                        </div>
-                        <p className="text-lg font-semibold">{study.category}</p>
-                      </div>
-                    </div>
-
-                    {/* Content Section */}
-                    <div className="lg:w-2/3 p-6 sm:p-8">
-                      <div className="mb-6">
-                        <h3 className="text-2xl sm:text-3xl font-bold mb-3 text-foreground">
-                          {study.title}
-                        </h3>
-                        <p className="text-muted-foreground leading-relaxed">{study.description}</p>
-                      </div>
-
-                      <div className="space-y-4 mb-6">
-                        {study.challenge && (
-                          <div>
-                            <h4 className="font-semibold text-foreground mb-2">Challenge</h4>
-                            <p className="text-sm text-muted-foreground">{study.challenge}</p>
-                          </div>
-                        )}
-                        {study.solution && (
-                          <div>
-                            <h4 className="font-semibold text-foreground mb-2">Solution</h4>
-                            <p className="text-sm text-muted-foreground">{study.solution}</p>
-                          </div>
-                        )}
-                      </div>
-
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-6">
-                        {study.results && study.results.length > 0 && (
-                          <div>
-                            <h4 className="font-semibold text-foreground mb-3">Key Results</h4>
-                            <ul className="space-y-2">
-                              {study.results.map((result, idx) => (
-                                <li
-                                  key={idx}
-                                  className="text-sm text-muted-foreground flex items-center"
-                                >
-                                  <div className="w-1.5 h-1.5 rounded-full bg-primary mr-2 flex-shrink-0"></div>
-                                  {result}
-                                </li>
-                              ))}
-                            </ul>
-                          </div>
-                        )}
-                        {study.technologies && study.technologies.length > 0 && (
-                          <div>
-                            <h4 className="font-semibold text-foreground mb-3">Technologies</h4>
-                            <div className="flex flex-wrap gap-2">
-                              {study.technologies.map((tech, idx) => (
-                                <span
-                                  key={idx}
-                                  className="px-3 py-1 text-xs rounded-full bg-primary/10 text-primary border border-primary/20"
-                                >
-                                  {tech}
-                                </span>
-                              ))}
-                            </div>
-                          </div>
-                        )}
-                      </div>
-
-                      {study.link && (
-                        <Button variant="outline" className="group" asChild>
-                          <a href={study.link} target="_blank" rel="noopener noreferrer">
-                            View Project
-                            <ExternalLink className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
-                          </a>
-                        </Button>
-                      )}
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            );
-          })}
+        <div className="max-w-4xl mx-auto divide-y divide-border">
+          {caseStudies.map((study) => (
+            <article key={study.id} className="space-y-6 py-10 first:pt-0">
+              <div className="max-w-[68ch] space-y-3">
+                <h3 className="text-2xl sm:text-3xl font-bold text-foreground">{study.title}</h3>
+                {study.client && <p className="text-sm text-muted-foreground">{study.client}</p>}
+                <p className="text-muted-foreground leading-relaxed">{study.description}</p>
+              </div>
+              {study.challenge && (
+                <div className="max-w-[68ch]">
+                  <h4 className="font-semibold text-foreground mb-2">Challenge</h4>
+                  <p className="text-muted-foreground">{study.challenge}</p>
+                </div>
+              )}
+              {study.solution && (
+                <div className="max-w-[68ch]">
+                  <h4 className="font-semibold text-foreground mb-2">Solution</h4>
+                  <p className="text-muted-foreground">{study.solution}</p>
+                </div>
+              )}
+              {study.metrics.length > 0 && <MetricList metrics={study.metrics} />}
+              {study.technologies.length > 0 && (
+                <p className="text-sm text-muted-foreground">
+                  Built with {study.technologies.join(', ')}
+                </p>
+              )}
+              {study.slug && (
+                <Link
+                  to={caseStudyPath(study.slug)}
+                  className="inline-block text-primary underline underline-offset-4"
+                  aria-label={`Read the case study: ${study.title}`}
+                >
+                  Read the case study
+                </Link>
+              )}
+            </article>
+          ))}
         </div>
 
         {/* Call to Action */}

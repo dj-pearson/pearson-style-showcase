@@ -196,7 +196,9 @@ describe('applyModulePreloads', () => {
       'assets/Article-1.js',
     ]);
     expect(html.match(/rel="modulepreload"/g)).toHaveLength(1);
-    expect(html).toContain('<link rel="modulepreload" crossorigin href="/assets/Article-1.js">');
+    expect(html).toContain(
+      '<link rel="modulepreload" fetchpriority="low" crossorigin href="/assets/Article-1.js">'
+    );
   });
 });
 

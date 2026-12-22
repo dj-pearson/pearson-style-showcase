@@ -669,3 +669,10 @@ Learned:
 - Apply 20261221000101..000601 (numbers not reserved through coord), then deploy the functions
   straight after. In the other order the contact and newsletter forms fail.
 - Run the drift audit before and after.
+
+## 2026-12-22 - Owner decisions applied
+- Every decision is in the notes of its PRD.json story.
+- The visit log (page_visits) waits for analytics consent and is deleted after 13 months with funnel_events. CONSENT_VERSION 3 asks everyone again.
+- Scorecard results are deleted after 12 months. Email addresses already went after 90 days.
+- A section that fails to load is left out by LazySection's own boundary. Use useDeferredComponent for controls outside the routes' boundary.
+- ai_tools: visitors can read Active rows only. Hidden is a status for tools taken off the page.

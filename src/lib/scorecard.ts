@@ -1,4 +1,5 @@
-import { AUDIT_CHECKS, SCORECARD_PATH, type AuditCheck } from '@/lib/crm-automation';
+import { AUDIT_CHECKS, type AuditCheck } from '@/lib/crm-automation';
+import { SCORECARD_PATH } from '@/lib/crm-paths';
 import {
   SCORECARD_CHECKS,
   type ScorecardCheck,

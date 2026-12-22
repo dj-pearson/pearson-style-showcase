@@ -2,7 +2,11 @@ import LegalPageLayout, { LegalSection } from '@/components/legal/LegalPageLayou
 import { openCookiePreferences } from '@/lib/cookie-preferences';
 import { FUNNEL_RETENTION_MONTHS } from '@/lib/funnel-events';
 import { Button } from '@/components/ui/button';
-import { REPORT_REQUEST_RETENTION_DAYS } from '../../supabase/functions/_shared/retention.ts';
+import {
+  ASK_DAN_RETENTION_DAYS,
+  REPORT_REQUEST_RETENTION_DAYS,
+  SCORECARD_RESULT_RETENTION_MONTHS,
+} from '../../supabase/functions/_shared/retention.ts';
 import { Link } from 'react-router-dom';
 
 /** Single source of truth for the policy revision date. */
@@ -47,8 +51,9 @@ const PrivacyPolicy = () => {
             you submit our contact form.
           </li>
           <li>
-            <strong>Audit request data:</strong> your name, email address, team size, CRM, and your
-            answers about your sales pipeline when you submit the audit form.
+            <strong>Audit request data:</strong> your name, email address, team size, CRM, your
+            answers about your sales pipeline, and which service you came to ask about, when you
+            submit the audit form.
           </li>
           <li>
             <strong>CRM scorecard answers:</strong> your twelve answers, the result and the date. We
@@ -60,7 +65,28 @@ const PrivacyPolicy = () => {
             <strong>CRM scorecard report requests:</strong> if you ask for the report by email, the
             address you give, which result it was for, when you asked, and whether it was sent. This
             is stored separately, never appears on the result page, and is deleted after{' '}
+            {REPORT_REQUEST_RETENTION_DAYS} days. If you also tick the box for a written read, we
+            store the words you agreed to and the text we write for you, and delete both at the same
+            time.
+          </li>
+          <li>
+            <strong>CRM cost calculator requests:</strong> the calculator runs in your browser and
+            sends us nothing. If you ask for the figures by email, we store the address you give,
+            the seats, hours, hourly cost, and CRM you entered, the consent text you were shown,
+            when you asked, and whether it was sent. This is deleted after{' '}
             {REPORT_REQUEST_RETENTION_DAYS} days.
+          </li>
+          <li>
+            <strong>Calls you paste into the call-to-CRM demo:</strong> the text is sent to an AI
+            model provider to be read, and we don&apos;t store or log it. We keep only how many
+            calls were read each day. The sample calls are made up and stay in your browser.
+          </li>
+          <li>
+            <strong>Questions you put to Ask Dan&apos;s articles:</strong> your question, the
+            published paragraphs we showed for it, and the day. We take out email addresses and
+            phone numbers first, then send the question to an AI model provider to find the
+            paragraphs. We store no name, email address, IP address, or browser details with it, and
+            delete it after {ASK_DAN_RETENTION_DAYS} days.
           </li>
           <li>
             <strong>Where a request came from:</strong> when you submit the contact or audit form,
@@ -80,11 +106,20 @@ const PrivacyPolicy = () => {
             <strong>Our own visit counts:</strong> with the same consent, we also record in our own
             database which article you read, which of our main buttons and links you use and the
             page each was on, that you started or finished the CRM scorecard and the rung you got,
-            that you opened the booking calendar, and that you sent the contact, audit, or
-            newsletter form. Each record has the day and a random number that your browser forgets
-            when you close the tab. It has no name, email, or IP address, and we don&apos;t connect
-            it to anything you send us. If the page was a scorecard result, we leave out which
-            result it was.
+            that you used the CRM cost calculator (never what you typed into it), that you ran the
+            call-to-CRM demo and whether on a sample or your own text, that you downloaded a
+            workflow file and which one, that you opened the booking calendar, and that you sent the
+            contact, audit, or newsletter form. Each record has the day and a random number that
+            your browser forgets when you close the tab. It has no name, email, or IP address, and
+            we don&apos;t connect it to anything you send us. If the page was a scorecard result, we
+            leave out which result it was.
+          </li>
+          <li>
+            <strong>Our visit log:</strong> with the same consent, one record per visit to help us
+            spot bots: the page you arrived on, the website that sent you, your country, your
+            browser details, a random visit number, and a scrambled form of your IP address. We
+            don&apos;t store the address itself. This is deleted after {FUNNEL_RETENTION_MONTHS}{' '}
+            months.
           </li>
           <li>
             <strong>Diagnostic data:</strong> with your consent, error reports and limited
@@ -117,9 +152,24 @@ const PrivacyPolicy = () => {
             your consent and our legitimate interest in replying to you.
           </li>
           <li>
-            <strong>To email the scorecard report</strong> you ask for, once — legal basis: your
-            request. We keep the record to limit misuse of the form, which is our legitimate
-            interest. Asking for a report does not subscribe you to anything.
+            <strong>To email the scorecard report or calculator figures</strong> you ask for, once —
+            legal basis: your request. We keep the record to limit misuse of the form, which is our
+            legitimate interest. Asking for a report does not subscribe you to anything.
+          </li>
+          <li>
+            <strong>To write and email a read of your scorecard result</strong>, only if you tick
+            the box for it, once — legal basis: your consent. An AI model drafts it from your twelve
+            answers, without your email address, and a person checks it before it is sent. Email us
+            to change your mind before then.
+          </li>
+          <li>
+            <strong>To read a call you paste, or answer a question you ask</strong> — legal basis:
+            your request.
+          </li>
+          <li>
+            <strong>To see what our articles miss</strong>, by keeping the questions put to Ask
+            Dan&apos;s articles for {ASK_DAN_RETENTION_DAYS} days — legal basis: our legitimate
+            interest in writing what people look for.
           </li>
           <li>
             <strong>To send newsletters</strong> you subscribe to — legal basis: your consent. You
@@ -175,8 +225,14 @@ const PrivacyPolicy = () => {
             <strong>Cloudflare</strong> — website hosting, content delivery, and security.
           </li>
           <li>
+            <strong>AI model providers</strong> — to read a call you paste into the call-to-CRM
+            demo, to find which published paragraphs answer a question you ask, and to draft the
+            written read of a scorecard result if you ask for one. For that they get your answers,
+            not your email address.
+          </li>
+          <li>
             <strong>Email delivery providers</strong> — to send contact replies, scorecard reports,
-            and newsletters.
+            calculator figures, and newsletters.
           </li>
         </ul>
         <p>
@@ -197,11 +253,14 @@ const PrivacyPolicy = () => {
         <p>
           We keep personal information only as long as necessary for the purposes above: contact
           messages are retained while we correspond and for a reasonable period afterward;
-          newsletter data until you unsubscribe; scorecard results until you send us the link and
-          ask us to delete it; scorecard report requests for {REPORT_REQUEST_RETENTION_DAYS} days;
-          our own visit counts for {FUNNEL_RETENTION_MONTHS} months; and other analytics/diagnostic
-          data for a limited period per the provider's default retention. We delete or anonymize
-          data when it is no longer needed.
+          newsletter data until you unsubscribe; scorecard results for{' '}
+          {SCORECARD_RESULT_RETENTION_MONTHS} months, or until you send us the link and ask us to
+          delete it sooner; scorecard report and calculator requests for{' '}
+          {REPORT_REQUEST_RETENTION_DAYS} days; questions put to Ask Dan&apos;s articles for{' '}
+          {ASK_DAN_RETENTION_DAYS} days; our own visit counts and visit log for{' '}
+          {FUNNEL_RETENTION_MONTHS} months; and other analytics/diagnostic data for a limited period
+          per the provider's default retention. We delete or anonymize data when it is no longer
+          needed.
         </p>
       </LegalSection>
 

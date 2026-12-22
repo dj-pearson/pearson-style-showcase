@@ -25,6 +25,8 @@ export const STATIC_ROUTES = [
     description:
       'Fifteen years in sales and business development — including managing 29 fitness locations at $600K+ monthly — before building seven SaaS platforms and moving into AI CRM automation. The rare consultant who has carried a quota and written the automation.',
     h1: 'Dan Pearson',
+    // DEFAULT_BIO_HEADLINE in src/hooks/useProfileSettings.ts.
+    headline: 'AI CRM Automation Consultant',
     intro:
       'Capture-layer automation for revenue teams under 50 seats. Fifteen years carrying a quota came first; seven SaaS platforms came after.',
     schemaType: 'ProfilePage',
@@ -97,17 +99,30 @@ export const STATIC_ROUTES = [
     sitemap: { priority: '0.8', changefreq: 'monthly' },
   },
   {
-    path: '/ai-tools',
-    source: 'src/pages/AITools.tsx',
-    title: 'AI Tools Directory: Pricing and Skill Level | Dan Pearson',
+    path: '/tools/crm-automation-roi-calculator',
+    source: 'src/pages/CrmCostCalculator.tsx',
+    title: 'CRM Automation ROI Calculator: Cost of Manual Entry | Dan Pearson',
     description:
-      'A directory of AI tools for writing, development, image work and business automation. Filter by category and compare pricing and skill level for each tool.',
-    h1: 'AI Tools & Services',
+      'Work out what typing into the CRM costs your team a year, next to what HubSpot, Salesforce, Zoho and GoHighLevel charge for their AI tiers. No email needed.',
+    h1: 'What does manual CRM entry cost you?',
     intro:
-      'AI tools for writing, development, image work and automation, with pricing and skill level for each.',
-    schemaType: 'CollectionPage',
-    crumb: 'AI Tools',
-    sitemap: { priority: '0.6', changefreq: 'weekly' },
+      'Four inputs. You get the yearly cost of CRM admin in seller time, next to what the vendor AI tiers would cost for the same seats.',
+    schemaType: 'WebPage',
+    crumb: 'CRM Automation ROI Calculator',
+    sitemap: { priority: '0.8', changefreq: 'monthly' },
+  },
+  {
+    path: '/tools/call-to-crm-demo',
+    source: 'src/pages/CallToCrmDemo.tsx',
+    title: 'Call to CRM Demo: Every Field Shows Its Source | Dan Pearson',
+    description:
+      'Watch a sales call turn into a CRM record. Every filled field points at the sentence it came from, and what nobody said stays blank. No sign-up.',
+    h1: 'Watch a call become a CRM record',
+    intro:
+      'Every filled field points at the sentence it came from. If nobody said it, the field stays blank.',
+    schemaType: 'WebPage',
+    crumb: 'Call to CRM Demo',
+    sitemap: { priority: '0.7', changefreq: 'monthly' },
   },
   {
     path: '/topics',
@@ -228,9 +243,10 @@ export const NAV_LINKS = [
   { href: '/connect', label: 'Connect' },
 ];
 
-/** Footer links: the scorecard, the legal pages and the feed. */
+/** Footer links: the two CRM tools, the legal pages and the feed. */
 export const FOOTER_LINKS = [
   { href: '/tools/crm-automation-scorecard', label: 'CRM Scorecard' },
+  { href: '/tools/crm-automation-roi-calculator', label: 'CRM Cost Calculator' },
   { href: '/privacy', label: 'Privacy' },
   { href: '/terms', label: 'Terms' },
   { href: '/cookies', label: 'Cookies' },

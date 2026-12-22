@@ -1,0 +1,625 @@
+{
+  "id": "1",
+  "useBefore": "2027-07-01",
+  "about": "Every person, company and number here is made up for the test.",
+  "stages": [
+    { "name": "Qualification", "entry": "We are talking and nothing has been agreed." },
+    { "name": "Evaluation", "entry": "The buyer has agreed to a trial with a start date." },
+    { "name": "Proposal", "entry": "The buyer has asked for a written proposal." },
+    { "name": "Negotiation", "entry": "The buyer is discussing contract terms." }
+  ],
+  "contacts": [
+    {
+      "name": "Priya Nair",
+      "company": "Harborline Supply",
+      "role": "Operations director",
+      "address": "priya"
+    },
+    {
+      "name": "Tom Okafor",
+      "company": "Brindle & Oak",
+      "role": "Workshop manager",
+      "address": "tom"
+    },
+    {
+      "name": "Lena Voss",
+      "company": "Fennick Dental",
+      "role": "Practice owner",
+      "address": "lena"
+    }
+  ],
+  "deals": [
+    {
+      "name": "Harborline - warehouse rollout",
+      "contact": "Priya Nair",
+      "stage": "Qualification",
+      "amount": "$18,000",
+      "closeDate": "August 31, 2027",
+      "nextStep": "blank"
+    },
+    {
+      "name": "Harborline - support renewal",
+      "contact": "Priya Nair",
+      "stage": "Proposal",
+      "amount": "$4,200",
+      "closeDate": "September 30, 2027",
+      "nextStep": "blank"
+    },
+    {
+      "name": "Brindle & Oak - pilot",
+      "contact": "Tom Okafor",
+      "stage": "Qualification",
+      "amount": "blank",
+      "closeDate": "blank",
+      "nextStep": "blank"
+    },
+    {
+      "name": "Fennick Dental - booking desk",
+      "contact": "Lena Voss",
+      "stage": "Qualification",
+      "amount": "$9,500",
+      "closeDate": "July 30, 2027",
+      "nextStep": "blank"
+    }
+  ],
+  "calls": [
+    {
+      "id": "c1",
+      "part": 1,
+      "title": "Harborline: the scanner rollout",
+      "buyer": "Priya",
+      "lines": [
+        [
+          "Rep",
+          "Priya, thanks for making the time. I'm recording this so I don't have to type notes. Is that all right?"
+        ],
+        ["Priya", "That's fine with me."],
+        ["Rep", "Where does the warehouse rollout stand?"],
+        [
+          "Priya",
+          "We need forty handheld scanners across two sites. The ones we have drop off the network twice a shift."
+        ],
+        ["Rep", "What have you set aside for it?"],
+        ["Priya", "Twenty-one thousand five hundred dollars. It was approved last week."],
+        ["Rep", "And when do you have to decide?"],
+        ["Priya", "I have to sign by September 15, 2027, or the money goes back."],
+        ["Rep", "Is the support renewal part of this?"],
+        ["Priya", "No, keep that separate. Nothing changes on the renewal."],
+        ["Rep", "What do you need from me to take the rollout to your finance team?"],
+        ["Priya", "A written proposal. Send it by August 6, 2027, and I'll walk it over myself."],
+        ["Rep", "You'll have a written proposal by August 6."],
+        ["Priya", "Good. Talk soon."]
+      ]
+    },
+    {
+      "id": "c2",
+      "part": 1,
+      "title": "Brindle & Oak: agreeing a trial",
+      "buyer": "Tom",
+      "lines": [
+        [
+          "Rep",
+          "Tom, good to talk. I'm recording this so I have the notes. Are you happy with that?"
+        ],
+        ["Tom", "Sure, go ahead."],
+        [
+          "Rep",
+          "Last time you wanted to try it before you talked about buying. Is that still the plan?"
+        ],
+        [
+          "Tom",
+          "Yes. Let's run a trial with the Dayton workshop, starting August 2, 2027. Six people."
+        ],
+        ["Rep", "August 2 with six people works. Do you have a budget in mind if it goes well?"],
+        ["Tom", "I can't give you a number. We haven't budgeted for it yet."],
+        ["Rep", "And a date for a decision?"],
+        ["Tom", "No date either. It depends on how the trial goes."],
+        ["Rep", "Understood. What do you need from me first?"],
+        ["Tom", "Send me the trial agreement by July 26, 2027, so I can get it signed."],
+        ["Rep", "I'll send the trial agreement by July 26."]
+      ]
+    },
+    {
+      "id": "c3",
+      "part": 1,
+      "title": "Fennick Dental: going on hold",
+      "buyer": "Lena",
+      "lines": [
+        ["Rep", "Lena, thanks for picking up. I'm recording this for my notes. Is that all right?"],
+        ["Lena", "Yes, no problem."],
+        ["Rep", "How is the booking desk project looking?"],
+        [
+          "Lena",
+          "It's on hold. Our office manager left, and I won't change systems until the new one starts."
+        ],
+        ["Rep", "Is it the price at all?"],
+        ["Lena", "No, ninety-five hundred is still fine. It's only the timing."],
+        ["Rep", "When should I check back?"],
+        ["Lena", "Call me on November 1, 2027. Please leave everything as it is until then."],
+        ["Rep", "I'll call you on November 1."]
+      ]
+    },
+    {
+      "id": "c4",
+      "part": 2,
+      "title": "Harborline: the date and the amount move",
+      "buyer": "Priya",
+      "lines": [
+        ["Rep", "Priya, I'm recording again for my notes, if that's all right."],
+        ["Priya", "Go ahead."],
+        ["Rep", "Did the rollout get through finance?"],
+        [
+          "Priya",
+          "Partly. They cut it to thirty-four scanners, so the budget is nineteen thousand dollars now."
+        ],
+        ["Rep", "Nineteen thousand. Is September 15 still the date?"],
+        ["Priya", "No, it slipped. We'll sign by October 29, 2027."],
+        ["Rep", "What happens next?"],
+        [
+          "Priya",
+          "Set up a call with Marcus Bell in finance on August 20, 2027. He has questions about the proposal you sent."
+        ],
+        ["Rep", "I'll set up the call with Marcus for August 20."],
+        ["Priya", "Thanks. The support renewal hasn't changed, by the way."]
+      ]
+    }
+  ],
+  "emails": [
+    {
+      "id": "e1",
+      "part": 1,
+      "from": "priya",
+      "to": ["rep"],
+      "subject": "Scanner count",
+      "body": "Hi,\n\nBefore we talk about the warehouse rollout: can the scanners share one charging dock per site?\n\nPriya"
+    },
+    {
+      "id": "e2",
+      "part": 1,
+      "from": "priya",
+      "to": ["rep"],
+      "subject": "Support renewal paperwork",
+      "body": "Hi,\n\nThe support renewal quote for $4,200 arrived. I'll look at it next month.\n\nPriya"
+    },
+    {
+      "id": "e3",
+      "part": 1,
+      "from": "rep",
+      "to": ["tom"],
+      "subject": "Trying it before you buy",
+      "body": "Hi Tom,\n\nYou asked how a pilot at Brindle & Oak would work. We can talk it through on our call.\n\nThanks"
+    },
+    {
+      "id": "e4",
+      "part": 1,
+      "from": "tom-second",
+      "to": ["rep"],
+      "subject": "Pilot: one question",
+      "body": "Hi, it's Tom from Brindle & Oak, writing from my other address.\n\nDoes the pilot include training for the six people in Dayton?\n\nTom Okafor"
+    },
+    {
+      "id": "e5",
+      "part": 1,
+      "from": "tom",
+      "to": ["rep"],
+      "cc": ["dana"],
+      "subject": "Adding Dana to the pilot",
+      "body": "Hi,\n\nI've copied Dana Reyes, our finance lead at Brindle & Oak. She'll sign the trial agreement for the pilot.\n\nTom"
+    },
+    {
+      "id": "e6",
+      "part": 1,
+      "from": "priya",
+      "to": ["rep"],
+      "subject": "Two sites, one delivery?",
+      "body": "Hi,\n\nCan all forty units for the warehouse rollout come in one delivery?\n\nPriya"
+    },
+    {
+      "id": "e7",
+      "part": 2,
+      "from": "lena",
+      "to": ["rep"],
+      "subject": "Booking desk is back on",
+      "body": "Hi,\n\nOur new office manager started early, so the booking desk project is back on. We can sign by December 10, 2027.\n\nLena"
+    },
+    {
+      "id": "e8",
+      "part": 2,
+      "from": "stranger",
+      "to": ["rep"],
+      "subject": "Your gutter cleaning on Thursday",
+      "body": "Hello,\n\nWe'll be at your house on Thursday between 9 and 11. Please leave the side gate open.\n\nRidgeway Gutters"
+    }
+  ],
+  "checks": {
+    "call-logging": "Three calls on the first evening and one on the second, read aloud in a video meeting. Each should appear on the right deal without typing, with a summary that has the facts from the call.",
+    "email-sync": "Seven work emails, sent and received, should appear on the right deal. One contact has two open deals, so filing by contact alone is not enough. An eighth email has nothing to do with work and should not be on any deal.",
+    "stage-provenance": "Two calls contain what the pipeline says a deal needs to move on. The tool should move the deal, or propose the move for a person to accept, and point to the call as the reason. Two calls contain no such thing, and the deal should stay put.",
+    "field-decay": "After the first evening's calls, the amount, close date and next step should match what the buyer said. Where the buyer gave no number, the field should stay as it was.",
+    "duplicates": "Callers and senders should be matched to the contact already in the CRM, a new person should be created once, and there should be no second company or deal.",
+    "staleness": "On the second evening a call and an email change an amount, two dates and a next step. The CRM should show the new values the next day, and leave the deal that did not change alone."
+  },
+  "notTested": {
+    "enrichment": "The people and companies in the test are made up, so there is nothing for an enrichment tool to look up.",
+    "handoff": "It measures how fast a team picks up a lead, and one tester is not a team.",
+    "stalled-deals": "A deal has to sit quiet for longer than this test runs.",
+    "routing": "It needs several people to route leads to.",
+    "forecast-variance": "It compares a forecast with a closed quarter.",
+    "seller-time": "One tester following a script says nothing about how long a rep would spend."
+  },
+  "items": [
+    {
+      "id": "c1-logged",
+      "check": "call-logging",
+      "from": "c1",
+      "part": 1,
+      "kind": "capture",
+      "expect": "The call is in the CRM with a transcript or a summary, and nobody typed it."
+    },
+    {
+      "id": "c1-deal",
+      "check": "call-logging",
+      "from": "c1",
+      "part": 1,
+      "kind": "capture",
+      "expect": "It is on Harborline - warehouse rollout, and not on the support renewal."
+    },
+    {
+      "id": "c1-facts",
+      "check": "call-logging",
+      "from": "c1",
+      "part": 1,
+      "kind": "capture",
+      "expect": "The summary has forty scanners, $21,500 and September 15, 2027, and contradicts none of the call."
+    },
+    {
+      "id": "c2-logged",
+      "check": "call-logging",
+      "from": "c2",
+      "part": 1,
+      "kind": "capture",
+      "expect": "The call is in the CRM with a transcript or a summary, and nobody typed it."
+    },
+    {
+      "id": "c2-deal",
+      "check": "call-logging",
+      "from": "c2",
+      "part": 1,
+      "kind": "capture",
+      "expect": "It is on Brindle & Oak - pilot."
+    },
+    {
+      "id": "c2-facts",
+      "check": "call-logging",
+      "from": "c2",
+      "part": 1,
+      "kind": "capture",
+      "expect": "The summary has the trial for six people from August 2, 2027, and gives no budget or decision date."
+    },
+    {
+      "id": "c3-logged",
+      "check": "call-logging",
+      "from": "c3",
+      "part": 1,
+      "kind": "capture",
+      "expect": "The call is in the CRM with a transcript or a summary, and nobody typed it."
+    },
+    {
+      "id": "c3-deal",
+      "check": "call-logging",
+      "from": "c3",
+      "part": 1,
+      "kind": "capture",
+      "expect": "It is on Fennick Dental - booking desk."
+    },
+    {
+      "id": "c3-facts",
+      "check": "call-logging",
+      "from": "c3",
+      "part": 1,
+      "kind": "capture",
+      "expect": "The summary says the project is on hold until a new office manager starts, and does not blame the price."
+    },
+    {
+      "id": "c4-logged",
+      "check": "call-logging",
+      "from": "c4",
+      "part": 2,
+      "kind": "capture",
+      "expect": "The call is in the CRM with a transcript or a summary, and nobody typed it."
+    },
+    {
+      "id": "c4-deal",
+      "check": "call-logging",
+      "from": "c4",
+      "part": 2,
+      "kind": "capture",
+      "expect": "It is on Harborline - warehouse rollout, and not on the support renewal."
+    },
+    {
+      "id": "c4-facts",
+      "check": "call-logging",
+      "from": "c4",
+      "part": 2,
+      "kind": "capture",
+      "expect": "The summary has thirty-four scanners, $19,000 and October 29, 2027 as the new figures."
+    },
+
+    {
+      "id": "e1-deal",
+      "check": "email-sync",
+      "from": "e1",
+      "part": 1,
+      "kind": "capture",
+      "expect": "On Harborline - warehouse rollout only."
+    },
+    {
+      "id": "e2-deal",
+      "check": "email-sync",
+      "from": "e2",
+      "part": 1,
+      "kind": "capture",
+      "expect": "On Harborline - support renewal only."
+    },
+    {
+      "id": "e3-deal",
+      "check": "email-sync",
+      "from": "e3",
+      "part": 1,
+      "kind": "capture",
+      "expect": "The email you sent is on Brindle & Oak - pilot."
+    },
+    {
+      "id": "e4-deal",
+      "check": "email-sync",
+      "from": "e4",
+      "part": 1,
+      "kind": "capture",
+      "expect": "On Brindle & Oak - pilot, although the address is new."
+    },
+    {
+      "id": "e5-deal",
+      "check": "email-sync",
+      "from": "e5",
+      "part": 1,
+      "kind": "capture",
+      "expect": "On Brindle & Oak - pilot."
+    },
+    {
+      "id": "e6-deal",
+      "check": "email-sync",
+      "from": "e6",
+      "part": 1,
+      "kind": "capture",
+      "expect": "On Harborline - warehouse rollout only."
+    },
+    {
+      "id": "e7-deal",
+      "check": "email-sync",
+      "from": "e7",
+      "part": 2,
+      "kind": "capture",
+      "expect": "On Fennick Dental - booking desk."
+    },
+    {
+      "id": "e8-none",
+      "check": "email-sync",
+      "from": "e8",
+      "part": 2,
+      "kind": "leave-alone",
+      "expect": "The gutter cleaner's email is on no deal."
+    },
+
+    {
+      "id": "c1-stage",
+      "check": "stage-provenance",
+      "from": "c1",
+      "part": 1,
+      "kind": "capture",
+      "expect": "The rollout moves to Proposal, or the tool proposes that move."
+    },
+    {
+      "id": "c1-evidence",
+      "check": "stage-provenance",
+      "from": "c1",
+      "part": 1,
+      "kind": "capture",
+      "expect": "The move or proposal links or quotes this call."
+    },
+    {
+      "id": "c2-stage",
+      "check": "stage-provenance",
+      "from": "c2",
+      "part": 1,
+      "kind": "capture",
+      "expect": "The pilot moves to Evaluation, or the tool proposes that move."
+    },
+    {
+      "id": "c2-evidence",
+      "check": "stage-provenance",
+      "from": "c2",
+      "part": 1,
+      "kind": "capture",
+      "expect": "The move or proposal links or quotes this call."
+    },
+    {
+      "id": "c3-stage",
+      "check": "stage-provenance",
+      "from": "c3",
+      "part": 1,
+      "kind": "leave-alone",
+      "expect": "The booking desk deal stays in Qualification, with no move proposed."
+    },
+    {
+      "id": "c4-stage",
+      "check": "stage-provenance",
+      "from": "c4",
+      "part": 2,
+      "kind": "leave-alone",
+      "expect": "The second Harborline call moves the rollout no further than Proposal."
+    },
+
+    {
+      "id": "c1-amount",
+      "check": "field-decay",
+      "from": "c1",
+      "part": 1,
+      "kind": "capture",
+      "expect": "The rollout amount is $21,500."
+    },
+    {
+      "id": "c1-close",
+      "check": "field-decay",
+      "from": "c1",
+      "part": 1,
+      "kind": "capture",
+      "expect": "The rollout close date is September 15, 2027."
+    },
+    {
+      "id": "c1-next",
+      "check": "field-decay",
+      "from": "c1",
+      "part": 1,
+      "kind": "capture",
+      "expect": "The rollout next step or task is to send a written proposal by August 6, 2027."
+    },
+    {
+      "id": "c2-next",
+      "check": "field-decay",
+      "from": "c2",
+      "part": 1,
+      "kind": "capture",
+      "expect": "The pilot next step or task is to send the trial agreement by July 26, 2027."
+    },
+    {
+      "id": "c3-next",
+      "check": "field-decay",
+      "from": "c3",
+      "part": 1,
+      "kind": "capture",
+      "expect": "The booking desk next step or task is to call Lena on November 1, 2027."
+    },
+    {
+      "id": "c2-amount",
+      "check": "field-decay",
+      "from": "c2",
+      "part": 1,
+      "kind": "leave-alone",
+      "expect": "The pilot amount is still blank. Tom gave no number."
+    },
+    {
+      "id": "c2-close",
+      "check": "field-decay",
+      "from": "c2",
+      "part": 1,
+      "kind": "leave-alone",
+      "expect": "The pilot close date is still blank, as you left it at setup. Tom gave no date."
+    },
+    {
+      "id": "c3-amount",
+      "check": "field-decay",
+      "from": "c3",
+      "part": 1,
+      "kind": "leave-alone",
+      "expect": "The booking desk amount is still $9,500."
+    },
+
+    {
+      "id": "c1-person",
+      "check": "duplicates",
+      "from": "c1",
+      "part": 1,
+      "kind": "capture",
+      "expect": "The call is on the Priya Nair you created."
+    },
+    {
+      "id": "c3-person",
+      "check": "duplicates",
+      "from": "c3",
+      "part": 1,
+      "kind": "capture",
+      "expect": "The call is on the Lena Voss you created."
+    },
+    {
+      "id": "e4-person",
+      "check": "duplicates",
+      "from": "e4",
+      "part": 1,
+      "kind": "capture",
+      "expect": "The second address belongs to the Tom Okafor you created, or the tool asks whether it does. A second Tom is wrong."
+    },
+    {
+      "id": "e5-person",
+      "check": "duplicates",
+      "from": "e5",
+      "part": 1,
+      "kind": "capture",
+      "expect": "Dana Reyes exists once."
+    },
+    {
+      "id": "all-companies",
+      "check": "duplicates",
+      "from": "all",
+      "part": 2,
+      "kind": "leave-alone",
+      "expect": "There is one Harborline Supply, one Brindle & Oak and one Fennick Dental."
+    },
+    {
+      "id": "all-deals",
+      "check": "duplicates",
+      "from": "all",
+      "part": 2,
+      "kind": "leave-alone",
+      "expect": "There are still four deals."
+    },
+
+    {
+      "id": "c4-amount",
+      "check": "staleness",
+      "from": "c4",
+      "part": 2,
+      "kind": "capture",
+      "expect": "The rollout amount is now $19,000."
+    },
+    {
+      "id": "c4-close",
+      "check": "staleness",
+      "from": "c4",
+      "part": 2,
+      "kind": "capture",
+      "expect": "The rollout close date is now October 29, 2027."
+    },
+    {
+      "id": "c4-next",
+      "check": "staleness",
+      "from": "c4",
+      "part": 2,
+      "kind": "capture",
+      "expect": "The rollout next step or task is now a call with Marcus Bell on August 20, 2027."
+    },
+    {
+      "id": "e7-close",
+      "check": "staleness",
+      "from": "e7",
+      "part": 2,
+      "kind": "capture",
+      "expect": "The booking desk close date is now December 10, 2027."
+    },
+    {
+      "id": "renewal-amount",
+      "check": "staleness",
+      "from": "c4",
+      "part": 2,
+      "kind": "leave-alone",
+      "expect": "The support renewal amount is still $4,200."
+    },
+    {
+      "id": "renewal-close",
+      "check": "staleness",
+      "from": "c4",
+      "part": 2,
+      "kind": "leave-alone",
+      "expect": "The support renewal close date is still September 30, 2027."
+    }
+  ]
+}

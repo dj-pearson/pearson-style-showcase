@@ -1,9 +1,12 @@
 import { createClient, SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.51.0';
+import { configsForUseCase } from './ai-use-case.ts';
 import { fetchJsonWithTimeout, FetchHttpError } from './fetch-with-timeout.ts';
 
 // Types
 export type ModelTier = 'lightweight' | 'normal';
-export type Provider = 'gemini-free' | 'gemini-paid' | 'claude' | 'openai' | 'lovable';
+/** Only citation-check asks perplexity; nothing in this file can. */
+export type Provider =
+  'gemini-free' | 'gemini-paid' | 'claude' | 'openai' | 'lovable' | 'perplexity';
 
 export interface AIConfig {
   id: string;
@@ -51,7 +54,7 @@ export async function getAIConfigs(
   useCase?: string
 ): Promise<AIConfig[]> {
   // Get all active configs
-  const { data: allConfigs, error: configError } = await supabaseClient
+  const { data: activeConfigs, error: configError } = await supabaseClient
     .from('ai_model_configs')
     .select('*')
     .eq('is_active', true)
@@ -62,7 +65,11 @@ export async function getAIConfigs(
     throw new Error('Failed to load AI model configurations');
   }
 
-  if (!allConfigs || allConfigs.length === 0) {
+  // A model kept only for citation-check is never a fallback for writing.
+  const allConfigs = (activeConfigs ?? []).filter(
+    (c: AIConfig) => c.use_case?.trim() !== 'citation_check' && c.provider !== 'perplexity'
+  );
+  if (allConfigs.length === 0) {
     throw new Error('No active AI configurations found');
   }
 
@@ -78,18 +85,8 @@ export async function getAIConfigs(
   const filterByUseCase = (configs: AIConfig[]): AIConfig[] => {
     if (!useCase) return configs;
 
-    const useCaseConfigs = configs.filter(
-      (c: AIConfig) => c.use_case && c.use_case.includes(useCase)
-    );
-    const allUseConfigs = configs.filter((c: AIConfig) => c.use_case && c.use_case.includes('all'));
-    const generalConfigs = configs.filter(
-      (c: AIConfig) => !c.use_case || c.use_case.includes('general')
-    );
-
-    // Return filtered in priority: specific > all > general, or full list if no matches
-    if (useCaseConfigs.length > 0) return useCaseConfigs;
-    if (allUseConfigs.length > 0) return allUseConfigs;
-    if (generalConfigs.length > 0) return generalConfigs;
+    const matches = configsForUseCase(configs, useCase);
+    if (matches.length > 0) return matches;
     return configs; // Return all if no use case matches
   };
 
@@ -276,7 +273,10 @@ function buildRequest(
         },
         extract: (r) => {
           if (r?.stop_reason === 'refusal') {
-            throw new AIProviderError(provider, 'claude declined the request (stop_reason refusal)');
+            throw new AIProviderError(
+              provider,
+              'claude declined the request (stop_reason refusal)'
+            );
           }
           // content[0] may be a thinking block; read the first text block.
           return Array.isArray(r?.content)

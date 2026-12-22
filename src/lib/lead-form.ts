@@ -39,10 +39,6 @@ export interface LeadResponse {
   notified?: boolean;
 }
 
-/** /book-audit, naming the link that led there. Articles pass their slug. */
-export const bookAuditPath = (ctaId: string): string =>
-  `/book-audit?cta=${encodeURIComponent(ctaId)}`;
-
 /**
  * An id per distinct submission. Sending the same values again gives the same
  * id, so a double click or a retry after a lost response is one lead on the

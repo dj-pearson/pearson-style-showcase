@@ -79,6 +79,13 @@ These are automatically available to all Edge Functions when deployed to Supabas
 | `GEMINI_API_KEY`      | Secret | Optional     | AI model configs (database)                                                                                                                      | Google Gemini API key (paid tier)                    |
 | `GEMINI_API_KEY_FREE` | Secret | Optional     | AI model configs (database)                                                                                                                      | Google Gemini API key (free tier)                    |
 | `CLAUDE_API_KEY`      | Secret | Optional     | AI model configs (database)                                                                                                                      | Anthropic Claude API key                             |
+| `PERPLEXITY_API_KEY`  | Secret | Optional     | AI model configs (database), `citation-check` only                                                                                               | Perplexity API key                                   |
+
+### AI Citation Check
+
+| Variable                 | Type       | Required       | Used By          | Description                                                          |
+| ------------------------ | ---------- | -------------- | ---------------- | -------------------------------------------------------------------- |
+| `CITATION_CHECK_ENABLED` | Plain text | Optional (off) | `citation-check` | The monthly run, which costs money, starts only when exactly `true`. |
 
 ### Amazon Affiliate Pipeline
 
@@ -99,9 +106,9 @@ These are automatically available to all Edge Functions when deployed to Supabas
 
 ### Email (Resend)
 
-| Variable     | Type   | Required     | Used By                                                                    | Description                             |
-| ------------ | ------ | ------------ | -------------------------------------------------------------------------- | --------------------------------------- |
-| `RESEND_API` | Secret | **Required** | `send-contact-email`, `newsletter-signup`, `crm-scorecard`, `health-check` | Resend API key for transactional emails |
+| Variable     | Type   | Required     | Used By                                                                                      | Description                             |
+| ------------ | ------ | ------------ | -------------------------------------------------------------------------------------------- | --------------------------------------- |
+| `RESEND_API` | Secret | **Required** | `send-contact-email`, `newsletter-signup`, `crm-scorecard`, `crm-roi-report`, `health-check` | Resend API key for transactional emails |
 
 ### Newsletter
 
@@ -251,11 +258,16 @@ supabase secrets set ALLOWED_ORIGIN=https://danpearson.net
 | `admin-auth`                  | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`                                                                                                           | `AMAZON_SMTP_*`                                                      |
 | `amazon-article-pipeline`     | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `LOVABLE_API_KEY`                                                                                        | `SERPAPI_KEY`, `GOOGLE_SEARCH_*`, `CLOUDFLARE_PAGES_DEPLOY_HOOK_URL` |
 | `ai-content-generator`        | `OPENAI_API`                                                                                                                                          |                                                                      |
+| `citation-check`              | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`                                                                                                           | `CITATION_CHECK_ENABLED`, keys named in AI model configs             |
+| `crm-roi-report`              | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `RESEND_API`                                                                                             | `CONTACT_FROM`, `NEWSLETTER_POSTAL_ADDRESS`                          |
 | `crm-scorecard`               | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `RESEND_API`                                                                                             | `CONTACT_FROM`, `NEWSLETTER_POSTAL_ADDRESS`                          |
+| `demo-extract`                | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, the key of a non-free model in `ai_model_configs`                                                        | `DEMO_EXTRACT_DAILY_CAP` (40)                                        |
+| `ask-dan`                     | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, the key of a non-free model in `ai_model_configs`                                                        | `ASK_DAN_DAILY_CAP` (50)                                             |
 | `email-webhook-receiver`      | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`                                                                                                           |                                                                      |
 | `extract-from-url`            | `LOVABLE_API_KEY`                                                                                                                                     |                                                                      |
 | `generate-ai-article`         | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `LOVABLE_API_KEY`                                                                                        | `CLOUDFLARE_PAGES_DEPLOY_HOOK_URL`                                   |
 | `generate-ai-tasks`           | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`                                                                                                           | Dynamic from `ai_model_configs`                                      |
+| `generate-audit-triage`       | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `RESEND_API`                                                                                             | `NEWSLETTER_POSTAL_ADDRESS`, dynamic from `ai_model_configs`         |
 | `generate-social-content`     | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `LOVABLE_API_KEY`                                                                                        |                                                                      |
 | `generate-ticket-response`    | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`                                                                                                           | Dynamic from `ai_model_configs`                                      |
 | `health-check`                | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`                                                                                                           | `RESEND_API`, `OPENAI_API_KEY`, `FUNCTION_VERSION`                   |

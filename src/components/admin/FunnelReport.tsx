@@ -40,9 +40,11 @@ const LABELS: Record<FunnelEventName, string> = {
   scorecard_started: 'Scorecard started',
   scorecard_completed: 'Scorecard finished',
   roi_calculated: 'ROI calculated',
+  call_demo_run: 'Call demo opened a record',
   cta_clicked: 'Any other button clicked',
   contact_sent: 'Contact message sent',
   newsletter_requested: 'Newsletter signup sent',
+  export_downloaded: 'Workflow export downloaded',
 };
 
 /** `chained` steps show the share of the step above that reached them. */
@@ -62,7 +64,14 @@ const GROUPS: Array<{ title: string; chained: boolean; steps: FunnelEventName[] 
   {
     title: 'Everything else',
     chained: false,
-    steps: ['roi_calculated', 'contact_sent', 'newsletter_requested', 'cta_clicked'],
+    steps: [
+      'call_demo_run',
+      'roi_calculated',
+      'contact_sent',
+      'newsletter_requested',
+      'export_downloaded',
+      'cta_clicked',
+    ],
   },
 ];
 

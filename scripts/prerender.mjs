@@ -19,11 +19,11 @@
  *   node scripts/prerender.mjs        # after `vite build`
  */
 
-import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync, copyFileSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { marked } from 'marked';
 import { transformSync, build } from 'esbuild';
-import { readArticles, extractFaqs } from './lib/content.mjs';
+import { readArticles, readSeries, extractFaqs } from './lib/content.mjs';
 import {
   fetchDbArticles,
   sanitizeArticleHtml,
@@ -42,6 +42,24 @@ import {
   spaShellHtml,
   buildFeed,
 } from './lib/html.mjs';
+import {
+  agentSupervisionPages,
+  automationStackPages,
+  caseStudyLinks,
+  caseStudyPage,
+  fetchCaseStudies,
+  PublicRowsError,
+} from './lib/proof-pages.mjs';
+import { nameListWarnings } from './lib/private-names.mjs';
+import { seriesFiles, seriesLinksHtml, seriesPages } from './lib/series-pages.mjs';
+import {
+  BenchmarkError,
+  benchmarkLink,
+  benchmarkPage,
+  loadBenchmark,
+  writeDownloads,
+} from './lib/benchmark-page.mjs';
+import { fetchTools, toolPages } from './lib/tool-pages.mjs';
 import { buildSitemap, buildNewsSitemap, buildLlmsTxt } from './lib/index-files.mjs';
 
 const DIST = 'dist';
@@ -92,8 +110,15 @@ async function loadPrerenderHelpers() {
         "export * from '@/lib/prerenderData';",
         "export { findStaticArticle } from '@/content/crm-articles.generated';",
         "export { articleCta } from '@/lib/article-cta';",
+        "export { CALCULATOR_PATH, SCORECARD_PATH } from '@/lib/crm-paths';",
         "export { NEWSLETTER_PITCH } from '@/lib/newsletter-pitch';",
         "export { CHECK_GROUPS, SCORECARD_QUESTIONS, SCORING_RULES } from '@/lib/scorecard';",
+        "export * from '@/lib/case-studies';",
+        "export * from '@/lib/ai-tools';",
+        "export * from '@/lib/automation-stack';",
+        "export * from '@/lib/agent-supervision';",
+        "export { driftMetrics, SAMPLE_DRIFT_REPORT } from '@/lib/agent-drift-report';",
+        "export { citedTiers, CRM_AI_PRICES, FORMULA, priceText, UNCONFIRMED_NOTE } from '@/lib/roi-calculator';",
       ].join('\n'),
       resolveDir: process.cwd(),
       loader: 'ts',
@@ -293,14 +318,73 @@ function articleCtaHtml(slug, category) {
   return `<aside class="mt-12" aria-label="What next">${inner}</aside>`;
 }
 
+/** The <li>s of a breadcrumb trail, as components/Breadcrumbs.tsx draws them. */
+function crumbItemsHtml(crumbs) {
+  const A = UI.ARTICLE_LAYOUT;
+  return crumbs
+    .map(({ label, path }, index) => {
+      const separator = index > 0 ? icon('chevronRight', A.breadcrumbSeparator) : '';
+      const inner =
+        index === crumbs.length - 1
+          ? `<span class="${A.breadcrumbCurrent}" aria-current="page">${escapeHtml(label)}</span>`
+          : `<a href="${path}" class="${A.breadcrumbLink}">${index === 0 ? icon('house', A.breadcrumbIcon) : ''}<span>${escapeHtml(label)}</span></a>`;
+      return `<li class="${A.breadcrumbItem}">${separator}${inner}</li>`;
+    })
+    .join('');
+}
+
+/**
+ * The first screen of a page in PAGE_OPENINGS, in the React page's classes,
+ * then the crawl copy. Laid out like this the text a visitor sees first is
+ * the text React draws, so nothing moves or repaints when it takes over.
+ */
+function openingPage(path, { title, lead, headline, crumb }, body) {
+  const O = UI.PAGE_OPENINGS[path];
+  const A = UI.ARTICLE_LAYOUT;
+  const text = `<h1 class="${O.title}">${escapeHtml(title)}</h1>
+            ${headline ? `<p class="${O.headline}">${escapeHtml(headline)}</p>` : ''}
+            <p class="${O.lead}">${escapeHtml(lead)}</p>`;
+  const page = `${
+    O.breadcrumbs
+      ? `<nav aria-label="Breadcrumb" class="${A.breadcrumbs} ${O.breadcrumbs}"><ol class="${A.breadcrumbList}">${crumbItemsHtml(
+          [
+            { label: 'Home', path: '/' },
+            { label: crumb, path },
+          ]
+        )}</ol></nav>`
+      : ''
+  }
+          <div class="${O.header}">
+            ${O.photo ? `<div class="${O.photoWrap}"><div class="${O.photo}"></div></div><div class="${O.headerText}">${text}</div>` : text}
+          </div>
+          <div class="${UI.PAGE_OPENING_BODY}">
+            ${body}
+          </div>`;
+  return `
+    <div class="${O.root}">
+      <main id="main-content" class="${O.main}">
+        <div class="${O.container}">
+          ${O.inner ? `<div class="${O.inner}">${page}</div>` : page}
+        </div>
+      </main>
+    </div>`;
+}
+
 /**
  * The article page in Article.tsx's layout: the same wrappers, breadcrumbs and
  * header classes, filled from the row React's first render reads (the
  * embedded query data), so the title and lead paint where React draws them.
  * Below the header it is the rendered body; React's image, takeaways and
- * table of contents are not reproduced.
+ * table of contents are not reproduced. `parent` is the listing it sits under
+ * and `intro` goes between the header and the body.
  */
-function articleShell(meta, row, html, related) {
+function articleShell(
+  meta,
+  row,
+  html,
+  related,
+  { parent = { label: 'News', path: '/news' }, intro = '' } = {}
+) {
   const A = UI.ARTICLE_LAYOUT;
   const H = UI.ARTICLE_HEADER;
   const B = UI.ARTICLE_BADGES;
@@ -312,20 +396,11 @@ function articleShell(meta, row, html, related) {
   const tags = (row ? row.tags : meta.tags) || [];
   const crumbs = [
     { label: 'Home', path: '/' },
-    { label: 'News', path: '/news' },
-    { label: title, path: `/news/${meta.slug}` },
+    parent,
+    { label: title, path: `${parent.path}/${meta.slug}` },
   ];
 
-  const crumbItems = crumbs
-    .map(({ label, path }, index) => {
-      const separator = index > 0 ? icon('chevronRight', A.breadcrumbSeparator) : '';
-      const inner =
-        index === crumbs.length - 1
-          ? `<span class="${A.breadcrumbCurrent}" aria-current="page">${escapeHtml(label)}</span>`
-          : `<a href="${path}" class="${A.breadcrumbLink}">${index === 0 ? icon('house', A.breadcrumbIcon) : ''}<span>${escapeHtml(label)}</span></a>`;
-      return `<li class="${A.breadcrumbItem}">${separator}${inner}</li>`;
-    })
-    .join('');
+  const crumbItems = crumbItemsHtml(crumbs);
 
   const metaItems = [
     `<div class="${H.metaItem}">${icon('calendar', H.metaIcon)}<time datetime="${escapeHtml(created)}"><span class="sr-only">Published on </span>${escapeHtml(formatArticleDate(created))}</time></div>`,
@@ -362,6 +437,7 @@ function articleShell(meta, row, html, related) {
                   : ''
               }
             </header>
+            ${intro}
             <div class="${A.body}">
               ${html}
             </div>
@@ -375,7 +451,7 @@ function articleShell(meta, row, html, related) {
     </div>`;
 }
 
-function articlePage({ meta, body }, row) {
+function articlePage({ meta, body }, row, caseStudies) {
   const url = `${SITE}/news/${meta.slug}`;
   const faqs = extractFaqs(body);
   const isNews = meta.category === NEWS_CATEGORY;
@@ -425,7 +501,8 @@ function articlePage({ meta, body }, row) {
 
   const related = crm
     ? `<a href="/topics/ai-crm-automation">All AI CRM automation writing</a>
-        <a href="/ai-crm-automation">CRM automation services and the 12-point audit</a>`
+        <a href="/ai-crm-automation">CRM automation services and the 12-point audit</a>
+        ${caseStudyLinks(caseStudies, meta.slug, helpers)}`
     : `<a href="${categoryPath(meta.category)}">More ${escapeHtml(meta.category)}</a>
         <a href="/ai-crm-automation">AI CRM automation consulting</a>`;
 
@@ -556,9 +633,7 @@ function moneyPage(crm, articles) {
     ]),
   ];
 
-  const content = `
-    <main>
-      <h1>AI CRM Automation Consulting</h1>
+  const body = `
       <p><strong>${escapeHtml(crm.POSITIONING_STATEMENT)}</strong></p>
       <p>${escapeHtml(crm.THESIS)}</p>
 
@@ -577,7 +652,7 @@ function moneyPage(crm, articles) {
             `<li><strong>${escapeHtml(check.group)} &mdash; ${escapeHtml(check.name)}:</strong> ${escapeHtml(check.question)}</li>`
         ).join('\n        ')}
       </ol>
-      <p><a href="${crm.SCORECARD_PATH}">Score your CRM on these twelve checks, free</a></p>
+      <p><a href="${helpers.SCORECARD_PATH}">Score your CRM on these twelve checks, free</a></p>
 
       <h2>Frequently asked questions</h2>
       <dl>
@@ -595,10 +670,16 @@ function moneyPage(crm, articles) {
           )
           .join('\n        ')}
       </ul>
-    </main>`;
+      `;
+  const content = openingPage(
+    '/ai-crm-automation',
+    { ...UI.CRM_PAGE_COPY, crumb: 'AI CRM Automation' },
+    body
+  );
 
   return {
     path: '/ai-crm-automation',
+    matched: true,
     title: 'AI CRM Automation Consultant | Dan Pearson',
     description:
       'AI CRM automation for revenue teams under 50 seats. The Pipeline Automation Ladder, the 12-point audit and published pricing, from a consultant who carried a quota before writing the automation.',
@@ -746,6 +827,7 @@ function hubPage(articles) {
           )
           .join('\n        ')}
       </ul>
+      ${seriesLinksHtml(seriesEntries, { series: seriesConfig })}
       <p><a href="/ai-crm-automation">CRM automation services and the 12-point audit</a></p>
     </main>`;
 
@@ -831,7 +913,7 @@ function topicHubPage(topic, config, list) {
  * Extra body copy for the static routes whose page is mostly a list: real
  * links a crawler can follow, built from data the build already has.
  */
-function staticRouteExtras(route, { articlePages, topicHubs }) {
+function staticRouteExtras(route, { articlePages, topicHubs, benchmark }) {
   switch (route.path) {
     case '/news': {
       const latest = articlePages
@@ -851,7 +933,8 @@ function staticRouteExtras(route, { articlePages, topicHubs }) {
               `<li><h2><a href="/topics/${slug}">${escapeHtml(hub.title)}</a></h2><p>${escapeHtml(hub.description)}</p></li>`
           )
           .join('\n        ')}
-      </ul>`;
+      </ul>
+      ${seriesLinksHtml(seriesEntries, { series: seriesConfig })}`;
     case '/about':
       return `<p>${escapeHtml(PERSON.description)}</p>
       <ul>
@@ -867,7 +950,7 @@ function staticRouteExtras(route, { articlePages, topicHubs }) {
     case '/book-audit':
       return `<p>The audit is ${escapeHtml(crm.SERVICE_TIERS[0].priceLabel)} and takes ${escapeHtml(crm.SERVICE_TIERS[0].duration)}. <a href="/ai-crm-automation">What it covers</a></p>
       <p>The audit is for teams of ${crm.AUDIT_SEAT_BAND.min} to ${crm.AUDIT_SEAT_BAND.max} CRM seats.</p>`;
-    case crm.SCORECARD_PATH:
+    case helpers.SCORECARD_PATH:
       return `${helpers.CHECK_GROUPS.map(
         (group) => `<h2>${group}</h2>
       <dl>
@@ -884,6 +967,21 @@ function staticRouteExtras(route, { articlePages, topicHubs }) {
         ${helpers.SCORING_RULES.map(({ rung, needs }) => `<dt>Rung ${rung}: ${escapeHtml(crm.PIPELINE_AUTOMATION_LADDER[rung].name)}</dt><dd>${escapeHtml(needs)}</dd>`).join('\n        ')}
       </dl>
       <p><a href="/ai-crm-automation">The Pipeline Automation Ladder and the full audit</a></p>`;
+    case helpers.CALCULATOR_PATH:
+      return `<h2>The formula</h2>
+      <p>${escapeHtml(helpers.FORMULA)}</p>
+      <h2>What the AI tiers cost</h2>
+      <p>Read on each vendor's own page on ${helpers.CRM_AI_PRICES.asOf}. ${escapeHtml(helpers.UNCONFIRMED_NOTE)}</p>
+      <ul>
+        ${helpers
+          .citedTiers()
+          .map(
+            (tier) =>
+              `<li>${escapeHtml(tier.name)}: ${escapeHtml(helpers.priceText(tier))} (${escapeHtml(tier.billing)}). ${escapeHtml(tier.note)} <a href="${tier.price.sourceUrl}">Source for the price</a>${tier.oneOff ? `, <a href="${tier.oneOff.sourceUrl}">source for the one-off fee</a>` : ''}</li>`
+          )
+          .join('\n        ')}
+      </ul>
+      <p><a href="/news/what-crm-automation-costs">What a CRM automation project costs</a></p>${benchmarkLink(benchmark)}`;
     default:
       return '';
   }
@@ -904,15 +1002,24 @@ function staticPage(route, context) {
       : { about: { '@id': `${SITE}/#dan-pearson` } }),
   };
 
-  const content = `
+  const extras = staticRouteExtras(route, context);
+  const matched = route.path in UI.PAGE_OPENINGS;
+  const content = matched
+    ? openingPage(
+        route.path,
+        { title: route.h1, headline: route.headline, lead: route.intro },
+        extras
+      )
+    : `
     <main>
       <h1>${escapeHtml(route.h1)}</h1>
       <p>${escapeHtml(route.intro)}</p>
-      ${staticRouteExtras(route, context)}
+      ${extras}
     </main>`;
 
   return {
     path: route.path,
+    matched,
     noIndex: route.noIndex,
     title: route.title,
     description: route.description,
@@ -997,6 +1104,7 @@ function writeLlmsTxt(crm, crmArticles, dbArticles, pages) {
       dbArticles,
       newsCategory: NEWS_CATEGORY,
       pages,
+      series: seriesConfig.listedSeries(seriesEntries),
     })
   );
 }
@@ -1014,6 +1122,9 @@ const seo = await loadTsModule('src/lib/seo.ts');
 const crm = await loadCrmData();
 const helpers = await loadPrerenderHelpers();
 const articles = readArticles().filter(({ meta }) => meta.published);
+const seriesConfig = await loadTsModule('src/lib/series.ts');
+const seriesEntries = readSeries();
+for (const warning of nameListWarnings()) console.warn(`prerender: ${warning}`);
 
 // The article page queries `select('*')`, so the rows embedded for it must
 // carry every column, not the subset fetchDbArticles asks for. Widening the
@@ -1090,9 +1201,34 @@ function topicData(topic) {
   };
 }
 
+const [caseStudies, tools] = await Promise.all([
+  fetchCaseStudies({ publicCaseStudy: helpers.publicCaseStudy }),
+  fetchTools({ publicTool: helpers.publicTool }),
+]).catch((error) => {
+  if (!(error instanceof PublicRowsError)) throw error;
+  console.error(`prerender: ${error.message}. The build stops so live URLs do not 404.`);
+  process.exit(1);
+});
+const proofContext = {
+  site: SITE,
+  image: OG_IMAGE,
+  person: PERSON,
+  breadcrumb,
+  lib: helpers,
+  dataUpdatedAt,
+};
+
+// A file in content/benchmarks/ is a published edition, so one that is not
+// ready stops the build instead of going live or going missing.
+const benchmark = await loadBenchmark().catch((error) => {
+  if (!(error instanceof BenchmarkError)) throw error;
+  console.error(`prerender: ${error.message}`);
+  process.exit(1);
+});
+
 const articlePages = [...articles, ...dbArticles].map((article) => {
   const prerenderData = articleData(article.meta.slug);
-  return { ...articlePage(article, prerenderData?.data), prerenderData };
+  return { ...articlePage(article, prerenderData?.data, caseStudies), prerenderData };
 });
 
 const otherHubs = Object.entries(helpers.TOPIC_HUBS)
@@ -1108,10 +1244,41 @@ const pages = [
   { ...hubPage(articles), prerenderData: topicData('ai-crm-automation') },
   ...otherHubs,
   ...STATIC_ROUTES.map((route) =>
-    staticPage(route, { articlePages, topicHubs: helpers.TOPIC_HUBS })
+    staticPage(route, { articlePages, topicHubs: helpers.TOPIC_HUBS, benchmark })
   ),
   ...articlePages,
+  ...caseStudies.map((study) => caseStudyPage(study, proofContext)),
+  ...automationStackPages(proofContext),
+  ...toolPages(tools, proofContext),
+  ...agentSupervisionPages(proofContext, crm),
+  ...seriesPages(seriesEntries, {
+    series: seriesConfig,
+    dataKey: helpers.seriesPrerenderKey,
+    // The size after the # is for React; the static copy takes it as attributes.
+    render: (body) =>
+      marked
+        .parse(body)
+        .replace(
+          /<img src="([^"#]+)#(\d+)x(\d+)"/g,
+          '<img loading="lazy" width="$2" height="$3" src="$1"'
+        ),
+    shell: (meta, html, { related, ...options }) =>
+      articleShell(meta, null, html, related, options),
+    breadcrumb,
+    person: PERSON,
+    site: SITE,
+    image: OG_IMAGE,
+    author: AUTHOR,
+  }),
+  ...benchmarkPage(benchmark, { ...proofContext, ctaHtml: articleCtaHtml }),
 ];
+
+for (const { from, to } of seriesFiles(seriesEntries)) {
+  mkdirSync(dirname(join(DIST, to)), { recursive: true });
+  copyFileSync(from, join(DIST, to));
+}
+
+writeDownloads(benchmark, DIST);
 
 // Written from the untouched template before index.html is overwritten below.
 writeNotFound(template);

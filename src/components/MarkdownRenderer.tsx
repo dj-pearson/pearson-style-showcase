@@ -3,6 +3,7 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import DOMPurify from 'dompurify';
 import { validateUrl } from '@/lib/security';
+import OptimizedImage from '@/components/OptimizedImage';
 import { createHeadingIds, headingSlug } from '@/lib/markdown-headings';
 
 // Re-exported so callers keep importing the slug rule from the renderer.
@@ -285,6 +286,20 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content, cla
             <p className="text-sm">Image could not be displayed</p>
             {alt && <p className="text-sm italic mt-1">{alt}</p>}
           </div>
+        );
+      }
+
+      // The content compile puts a screenshot's size after a # (series-checks.mjs).
+      const sized = /^(\/[^#]+)#(\d+)x(\d+)$/.exec(safeSrc);
+      if (sized) {
+        return (
+          <OptimizedImage
+            src={sized[1]}
+            alt={alt ?? ''}
+            width={Number(sized[2])}
+            height={Number(sized[3])}
+            className="my-6 rounded-lg"
+          />
         );
       }
 

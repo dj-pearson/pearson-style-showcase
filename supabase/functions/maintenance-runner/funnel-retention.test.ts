@@ -20,8 +20,12 @@ Deno.test('deletes by day and passes a failure on', async () => {
     }),
   });
   const now = new Date('2026-12-21T03:20:00Z');
-  assertEquals((await deleteOldFunnelEvents(db(null), now)).eventsDeleted, 4);
-  assertEquals(calls, [['funnel_events', { count: 'exact' }, 'occurred_on', '2025-11-21']]);
+  const result = await deleteOldFunnelEvents(db(null), now);
+  assertEquals([result.eventsDeleted, result.visitsDeleted], [4, 4]);
+  assertEquals(calls, [
+    ['funnel_events', { count: 'exact' }, 'occurred_on', '2025-11-21'],
+    ['page_visits', { count: 'exact' }, 'created_at', '2025-11-21'],
+  ]);
 
   let thrown: unknown;
   await deleteOldFunnelEvents(db('no table'), now).catch((e) => (thrown = e));

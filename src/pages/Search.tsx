@@ -29,6 +29,7 @@ interface SearchResult {
   excerpt?: string;
   description?: string;
   slug?: string;
+  href?: string;
   url?: string;
   category?: string;
   tags?: string[];
@@ -69,7 +70,10 @@ export function sortByRelevance(results: SearchResult[], needle: string): Search
 export function resultHref(result: SearchResult): { href: string; external: boolean } {
   switch (result.type) {
     case 'article':
-      return { href: result.slug ? `/news/${result.slug}` : '/news', external: false };
+      return {
+        href: result.href ?? (result.slug ? `/news/${result.slug}` : '/news'),
+        external: false,
+      };
     case 'project':
       return { href: `/projects?highlight=${encodeURIComponent(result.id)}`, external: false };
     case 'ai_tool':
@@ -164,6 +168,7 @@ const Search = () => {
         const { data: aiTools, error: aiToolsError } = await publicDb
           .from('ai_tools')
           .select('id, title, description, category, link, image_url')
+          .eq('status', 'Active')
           .or(
             `title.ilike.%${sanitized}%,description.ilike.%${sanitized}%,category.ilike.%${sanitized}%`
           )
@@ -186,6 +191,7 @@ const Search = () => {
             title: a.title,
             excerpt: a.excerpt ?? undefined,
             slug: a.slug,
+            href: a.href,
             category: a.category ?? undefined,
             tags: a.tags ?? undefined,
             image_url: a.image_url ?? undefined,

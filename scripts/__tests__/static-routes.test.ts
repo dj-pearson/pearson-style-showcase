@@ -63,3 +63,11 @@ describe('prerender static route table', () => {
     expect(appSource).toContain(`path="${path}"`);
   });
 });
+
+describe('/about headline', () => {
+  it('is the one the page falls back to', async () => {
+    const { DEFAULT_BIO_HEADLINE } = await import('../../src/hooks/useProfileSettings');
+    const about = STATIC_ROUTES.find((route: { path: string }) => route.path === '/about');
+    expect(about.headline).toBe(DEFAULT_BIO_HEADLINE);
+  });
+});

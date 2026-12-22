@@ -1,7 +1,9 @@
 import { assert, assertEquals } from '../_shared/test-asserts.ts';
 import { EmailRefused, type LeadDeps, type OutgoingEmail } from '../_shared/leads.ts';
 import { SCORECARD_CHECKS } from '../_shared/scorecard.ts';
-import { createScorecardHandler, REPORTS_PER_ADDRESS, REPORTS_TOTAL } from './handler.ts';
+import { REPORTS_PER_ADDRESS, REPORTS_TOTAL } from '../_shared/report-requests.ts';
+import { TRIAGE_CONSENT } from '../_shared/triage-consent.ts';
+import { createScorecardHandler } from './handler.ts';
 
 type Row = Record<string, unknown> & { id: string };
 
@@ -305,4 +307,25 @@ Deno.test('a database failure is a 500, and other actions and methods are refuse
     throw new Error('not reached');
   });
   assertEquals((await handler(new Request('http://localhost/crm-scorecard'))).status, 405);
+});
+
+Deno.test('a written read is only on record when the box was ticked', async () => {
+  const fake = fakeDeps();
+  const { id } = (await fake.post({ action: 'save', answers })).body;
+  const report = { action: 'report', result_id: id, email: 'jane@example.com' };
+
+  assertEquals((await fake.post(report)).body, { status: 'sent' });
+  assertEquals((await fake.post({ ...report, triage: 'yes' })).body, { status: 'sent' });
+  assertEquals((await fake.post({ ...report, triage: true })).body, {
+    status: 'sent',
+    triage_requested: true,
+  });
+  assertEquals(
+    fake.tables.crm_audit_report_requests.map((row) => row.triage_consent),
+    [undefined, undefined, TRIAGE_CONSENT]
+  );
+  // The first email keeps its promise of being the only one; the last can't.
+  assert(fake.emails[0].text!.includes("It's a single email"));
+  assert(!fake.emails[2].text!.includes('single email'));
+  assert(fake.emails[2].text!.includes('one more email'));
 });

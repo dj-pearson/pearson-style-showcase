@@ -85,8 +85,10 @@ const AmazonPipelineManager = lazy(() =>
   }))
 );
 const AnalyticsSettings = lazy(() => import('@/components/admin/AnalyticsSettings'));
+const AICitations = lazy(() => import('@/components/admin/AICitations'));
 const SEOManager = lazy(() => import('@/components/admin/SEOManager'));
 const LeadsManager = lazy(() => import('@/components/admin/LeadsManager'));
+const AuditTriage = lazy(() => import('@/components/admin/AuditTriage'));
 const FunnelReport = lazy(() => import('@/components/admin/FunnelReport'));
 const NewsletterManager = lazy(() => import('@/components/admin/NewsletterManager'));
 const WebhookSettings = lazy(() =>
@@ -108,6 +110,7 @@ const MaintenanceDashboard = lazy(() =>
   }))
 );
 const TestimonialsManager = lazy(() => import('@/components/admin/TestimonialsManager'));
+const CaseStudiesManager = lazy(() => import('@/components/admin/CaseStudiesManager'));
 const VenturesManager = lazy(() => import('@/components/admin/VenturesManager'));
 const ProfileSettingsManager = lazy(() => import('@/components/admin/ProfileSettingsManager'));
 const AccountingDashboard = lazy(() =>
@@ -327,6 +330,7 @@ const AdminDashboard = () => {
         { id: 'tools', label: 'AI Tools', icon: Wrench },
         { id: 'seo', label: 'SEO', icon: Search },
         { id: 'testimonials', label: 'Testimonials', icon: MessageSquareQuote },
+        { id: 'case-studies', label: 'Case Studies', icon: FileText },
         { id: 'ventures', label: 'Ventures', icon: Rocket },
       ],
     },
@@ -612,6 +616,12 @@ const AdminDashboard = () => {
               <ProfileSettingsManager />
             </SectionErrorBoundary>
           );
+        case 'case-studies':
+          return (
+            <SectionErrorBoundary sectionName="Case Studies">
+              <CaseStudiesManager />
+            </SectionErrorBoundary>
+          );
         case 'testimonials':
           return (
             <SectionErrorBoundary sectionName="Testimonials">
@@ -677,6 +687,9 @@ const AdminDashboard = () => {
               <SectionErrorBoundary sectionName="Leads">
                 <LeadsManager />
               </SectionErrorBoundary>
+              <SectionErrorBoundary sectionName="Written reads">
+                <AuditTriage />
+              </SectionErrorBoundary>
               <SectionErrorBoundary sectionName="Funnel">
                 <FunnelReport />
               </SectionErrorBoundary>
@@ -690,9 +703,14 @@ const AdminDashboard = () => {
           );
         case 'seo':
           return (
-            <SectionErrorBoundary sectionName="SEO Manager">
-              <SEOManager />
-            </SectionErrorBoundary>
+            <div className="space-y-6">
+              <SectionErrorBoundary sectionName="AI Citations" compact>
+                <AICitations />
+              </SectionErrorBoundary>
+              <SectionErrorBoundary sectionName="SEO Manager">
+                <SEOManager />
+              </SectionErrorBoundary>
+            </div>
           );
         case 'settings':
           return (

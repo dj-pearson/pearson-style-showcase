@@ -19,7 +19,7 @@
 
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { readArticles } from './lib/content.mjs';
+import { readPillars } from './lib/content.mjs';
 import { STATIC_ROUTES } from './lib/static-routes.mjs';
 import { readCredentials } from './verify-content.mjs';
 import {
@@ -171,11 +171,11 @@ export function readRepository() {
   if (!types.length) throw new Error('no tables found in src/integrations/supabase/types.ts');
   return {
     tables: [...new Set([...types, ...migrations.flatMap(tablesFromMigrations)])].sort(),
-    crmSlugs: readArticles()
+    crmSlugs: readPillars()
       .filter(({ meta }) => meta.published)
       .map(({ meta }) => meta.slug),
     agents: allowedAgents(readFileSync('public/robots.txt', 'utf8')),
-    routes: ['/', '/ai-crm-automation', ...STATIC_ROUTES.map((route) => route.path)],
+    routes: ['/', '/ai-crm-automation', '/ai-tools', ...STATIC_ROUTES.map((route) => route.path)],
   };
 }
 

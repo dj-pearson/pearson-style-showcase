@@ -95,6 +95,22 @@ describe('BookAudit', () => {
     });
   });
 
+  it('sends the intent the link carried, and none otherwise', async () => {
+    const user = userEvent.setup();
+    const { unmount } = renderPage('/book-audit?cta=agent-supervision&intent=supervision');
+    await fill(user);
+    await send(user);
+    await waitFor(() => expect(invokeEdgeFunction).toHaveBeenCalledTimes(1));
+    expect(sentBody()).toMatchObject({ intent: 'supervision', cta_id: 'agent-supervision' });
+    unmount();
+
+    renderPage();
+    await fill(user);
+    await send(user);
+    await waitFor(() => expect(invokeEdgeFunction).toHaveBeenCalledTimes(2));
+    expect(sentBody(1).intent).toBeNull();
+  });
+
   it.each([null, '', 'http://calendly.com/x', 'javascript:alert(1)', 'not a url'])(
     'says Dan will email times when the scheduler is %j',
     async (url) => {

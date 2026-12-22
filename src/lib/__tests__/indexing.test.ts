@@ -1,7 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
 import { CRM_ARTICLE_INDEX } from '@/content/crm-article-index.generated';
-import { AUTOMATED_CATEGORIES, isArticleIndexed, isListingIndexed } from '@/lib/indexing';
+import {
+  AUTOMATED_CATEGORIES,
+  NOINDEXED_SLUGS,
+  isArticleIndexed,
+  isListingIndexed,
+} from '@/lib/indexing';
 
 const article = (author: string | null, category: string | null) => ({
   slug: 's',
@@ -42,6 +47,15 @@ describe('isArticleIndexed', () => {
     const category = source.match(pattern)?.[1];
     expect(AUTOMATED_CATEGORIES).toContain(category);
     expect(isArticleIndexed(article('Dan Pearson', category!))).toBe(false);
+  });
+});
+
+describe('NOINDEXED_SLUGS', () => {
+  it('keeps an article out although Dan wrote it', () => {
+    expect(NOINDEXED_SLUGS).toHaveLength(3);
+    for (const slug of NOINDEXED_SLUGS) {
+      expect(isArticleIndexed({ slug, author: 'Dan Pearson', category: 'CRM' })).toBe(false);
+    }
   });
 });
 

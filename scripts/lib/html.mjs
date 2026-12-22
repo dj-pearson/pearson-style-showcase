@@ -156,7 +156,7 @@ export const linkList = (links) =>
  * does not run JavaScript had no path from an article to /about, /projects or
  * /connect. React replaces all of it on mount, with the rest of #root.
  *
- * `matched` pages (home, articles) lay their body out with the React page's
+ * `matched` pages (home, articles, PAGE_OPENINGS) lay their body out with the React page's
  * classes. Their header is fixed like Navigation.tsx, so it takes no space in
  * the flow and the body sits exactly where React will put it. Other pages
  * keep the plain in-flow header their unstyled body expects.
@@ -220,14 +220,18 @@ export function applyPrerenderData(html, payload, id) {
  * imports. Without them the browser only finds the page chunk (and, for an
  * article, markdown-vendor) once the entry has run. Assets the head already
  * loads are skipped. `crossorigin` matches the entry script's, or the preload
- * would not be reused by the module fetch.
+ * would not be reused by the module fetch. Low priority because the page is
+ * already readable without them: at the default (high) they share a slow
+ * connection with the stylesheet and font the first paint is waiting for.
  */
 export function applyModulePreloads(html, files) {
   if (!files || files.length === 0) return html;
   const links = [...new Set(files)]
     .map((file) => `/${file}`)
     .filter((href) => !html.includes(`"${href}"`))
-    .map((href) => `    <link rel="modulepreload" crossorigin href="${href}">\n`)
+    .map(
+      (href) => `    <link rel="modulepreload" fetchpriority="low" crossorigin href="${href}">\n`
+    )
     .join('');
   return links ? html.replace(/[ \t]*<\/head>/, (head) => `${links}${head}`) : html;
 }

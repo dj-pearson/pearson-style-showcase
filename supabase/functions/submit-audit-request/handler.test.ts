@@ -49,6 +49,27 @@ Deno.test('a scorecard result id is stored, and a mangled one is dropped', async
   );
 });
 
+Deno.test('an intent is stored and emailed', async () => {
+  const fake = fakeLeadDeps();
+  const handler = createAuditRequestHandler(() => fake.deps);
+  await handler(leadRequest({ ...answers, intent: 'supervision' }));
+  assertEquals(fake.tables.audit_requests[0].intent, 'supervision');
+  assert(fake.emails[0].html.includes('supervision'), 'the owner email names the intent');
+});
+
+Deno.test('without a known intent the column is not written at all', async () => {
+  const fake = fakeLeadDeps();
+  const handler = createAuditRequestHandler(() => fake.deps);
+  for (const intent of [undefined, null, '', 'Supervision', '<b>', 7]) {
+    await handler(leadRequest({ ...answers, submission_id: undefined, intent }));
+  }
+  assertEquals(fake.tables.audit_requests.length, 6);
+  assert(
+    fake.tables.audit_requests.every((row) => !('intent' in row)),
+    'a database without the column must still take ordinary requests'
+  );
+});
+
 Deno.test('a failed insert is a 500 and sends nothing', async () => {
   const fake = fakeLeadDeps();
   fake.fail.insert = true;

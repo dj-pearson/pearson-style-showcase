@@ -1,0 +1,291 @@
+{
+  "edition": "",
+  "kit": "1",
+  "tester": "Dan Pearson",
+  "disclosure": { "vendorPaid": null, "vendorReviewed": null, "relationships": "" },
+  "findings": [],
+  "tools": [
+    {
+      "id": "tool-1",
+      "name": "",
+      "tier": "",
+      "price": "",
+      "pricingUrl": "",
+      "pricingReadOn": null,
+      "setup": "",
+      "terms": { "urls": [], "readOn": null, "finding": null, "note": "" },
+      "checks": {
+        "call-logging": {
+          "testedOn": null,
+          "note": "",
+          "observations": {
+            "c1-logged": null,
+            "c1-deal": null,
+            "c1-facts": null,
+            "c2-logged": null,
+            "c2-deal": null,
+            "c2-facts": null,
+            "c3-logged": null,
+            "c3-deal": null,
+            "c3-facts": null,
+            "c4-logged": null,
+            "c4-deal": null,
+            "c4-facts": null
+          }
+        },
+        "email-sync": {
+          "testedOn": null,
+          "note": "",
+          "observations": {
+            "e1-deal": null,
+            "e2-deal": null,
+            "e3-deal": null,
+            "e4-deal": null,
+            "e5-deal": null,
+            "e6-deal": null,
+            "e7-deal": null,
+            "e8-none": null
+          }
+        },
+        "stage-provenance": {
+          "testedOn": null,
+          "note": "",
+          "observations": {
+            "c1-stage": null,
+            "c1-evidence": null,
+            "c2-stage": null,
+            "c2-evidence": null,
+            "c3-stage": null,
+            "c4-stage": null
+          }
+        },
+        "field-decay": {
+          "testedOn": null,
+          "note": "",
+          "observations": {
+            "c1-amount": null,
+            "c1-close": null,
+            "c1-next": null,
+            "c2-next": null,
+            "c3-next": null,
+            "c2-amount": null,
+            "c2-close": null,
+            "c3-amount": null
+          }
+        },
+        "duplicates": {
+          "testedOn": null,
+          "note": "",
+          "observations": {
+            "c1-person": null,
+            "c3-person": null,
+            "e4-person": null,
+            "e5-person": null,
+            "all-companies": null,
+            "all-deals": null
+          }
+        },
+        "staleness": {
+          "testedOn": null,
+          "note": "",
+          "observations": {
+            "c4-amount": null,
+            "c4-close": null,
+            "c4-next": null,
+            "e7-close": null,
+            "renewal-amount": null,
+            "renewal-close": null
+          }
+        }
+      }
+    },
+    {
+      "id": "tool-2",
+      "name": "",
+      "tier": "",
+      "price": "",
+      "pricingUrl": "",
+      "pricingReadOn": null,
+      "setup": "",
+      "terms": { "urls": [], "readOn": null, "finding": null, "note": "" },
+      "checks": {
+        "call-logging": {
+          "testedOn": null,
+          "note": "",
+          "observations": {
+            "c1-logged": null,
+            "c1-deal": null,
+            "c1-facts": null,
+            "c2-logged": null,
+            "c2-deal": null,
+            "c2-facts": null,
+            "c3-logged": null,
+            "c3-deal": null,
+            "c3-facts": null,
+            "c4-logged": null,
+            "c4-deal": null,
+            "c4-facts": null
+          }
+        },
+        "email-sync": {
+          "testedOn": null,
+          "note": "",
+          "observations": {
+            "e1-deal": null,
+            "e2-deal": null,
+            "e3-deal": null,
+            "e4-deal": null,
+            "e5-deal": null,
+            "e6-deal": null,
+            "e7-deal": null,
+            "e8-none": null
+          }
+        },
+        "stage-provenance": {
+          "testedOn": null,
+          "note": "",
+          "observations": {
+            "c1-stage": null,
+            "c1-evidence": null,
+            "c2-stage": null,
+            "c2-evidence": null,
+            "c3-stage": null,
+            "c4-stage": null
+          }
+        },
+        "field-decay": {
+          "testedOn": null,
+          "note": "",
+          "observations": {
+            "c1-amount": null,
+            "c1-close": null,
+            "c1-next": null,
+            "c2-next": null,
+            "c3-next": null,
+            "c2-amount": null,
+            "c2-close": null,
+            "c3-amount": null
+          }
+        },
+        "duplicates": {
+          "testedOn": null,
+          "note": "",
+          "observations": {
+            "c1-person": null,
+            "c3-person": null,
+            "e4-person": null,
+            "e5-person": null,
+            "all-companies": null,
+            "all-deals": null
+          }
+        },
+        "staleness": {
+          "testedOn": null,
+          "note": "",
+          "observations": {
+            "c4-amount": null,
+            "c4-close": null,
+            "c4-next": null,
+            "e7-close": null,
+            "renewal-amount": null,
+            "renewal-close": null
+          }
+        }
+      }
+    },
+    {
+      "id": "tool-3",
+      "name": "",
+      "tier": "",
+      "price": "",
+      "pricingUrl": "",
+      "pricingReadOn": null,
+      "setup": "",
+      "terms": { "urls": [], "readOn": null, "finding": null, "note": "" },
+      "checks": {
+        "call-logging": {
+          "testedOn": null,
+          "note": "",
+          "observations": {
+            "c1-logged": null,
+            "c1-deal": null,
+            "c1-facts": null,
+            "c2-logged": null,
+            "c2-deal": null,
+            "c2-facts": null,
+            "c3-logged": null,
+            "c3-deal": null,
+            "c3-facts": null,
+            "c4-logged": null,
+            "c4-deal": null,
+            "c4-facts": null
+          }
+        },
+        "email-sync": {
+          "testedOn": null,
+          "note": "",
+          "observations": {
+            "e1-deal": null,
+            "e2-deal": null,
+            "e3-deal": null,
+            "e4-deal": null,
+            "e5-deal": null,
+            "e6-deal": null,
+            "e7-deal": null,
+            "e8-none": null
+          }
+        },
+        "stage-provenance": {
+          "testedOn": null,
+          "note": "",
+          "observations": {
+            "c1-stage": null,
+            "c1-evidence": null,
+            "c2-stage": null,
+            "c2-evidence": null,
+            "c3-stage": null,
+            "c4-stage": null
+          }
+        },
+        "field-decay": {
+          "testedOn": null,
+          "note": "",
+          "observations": {
+            "c1-amount": null,
+            "c1-close": null,
+            "c1-next": null,
+            "c2-next": null,
+            "c3-next": null,
+            "c2-amount": null,
+            "c2-close": null,
+            "c3-amount": null
+          }
+        },
+        "duplicates": {
+          "testedOn": null,
+          "note": "",
+          "observations": {
+            "c1-person": null,
+            "c3-person": null,
+            "e4-person": null,
+            "e5-person": null,
+            "all-companies": null,
+            "all-deals": null
+          }
+        },
+        "staleness": {
+          "testedOn": null,
+          "note": "",
+          "observations": {
+            "c4-amount": null,
+            "c4-close": null,
+            "c4-next": null,
+            "e7-close": null,
+            "renewal-amount": null,
+            "renewal-close": null
+          }
+        }
+      }
+    }
+  ]
+}

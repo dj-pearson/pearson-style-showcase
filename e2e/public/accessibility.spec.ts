@@ -20,6 +20,8 @@ const PUBLIC_PAGES = [
   '/connect',
   '/book-audit',
   '/tools/crm-automation-scorecard',
+  '/tools/crm-automation-roi-calculator',
+  '/tools/call-to-crm-demo',
   '/search',
   '/ai-crm-automation',
   '/topics/ai-crm-automation',
@@ -34,6 +36,7 @@ const PUBLIC_PAGES = [
   '/news/category/CRM',
   '/author/dan-pearson',
   '/topics',
+  '/automation-stack',
 ];
 
 for (const path of PUBLIC_PAGES) {

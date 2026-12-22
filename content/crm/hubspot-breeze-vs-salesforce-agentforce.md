@@ -21,6 +21,7 @@ read_time: '12 min read'
 featured: true
 published: true
 published_at: 2026-08-11
+updated_at: 2026-12-22
 author: Dan Pearson
 ---
 
@@ -28,7 +29,7 @@ author: Dan Pearson
 
 The more useful answer is that a good share of the teams asking this question should not buy either one yet. I will come back to that, because it is the part neither vendor's comparison page will tell you.
 
-_Pricing below is as published in August 2026 and changes often, so verify current numbers before budgeting._
+_Prices below were read on HubSpot's and Salesforce's own pages on 22 December 2026 and change often, so verify current numbers before budgeting._
 
 ## The short verdict
 
@@ -47,34 +48,34 @@ Vendors publish per-unit prices. What matters is what a real team pays in a year
 
 ### HubSpot
 
-Sales Hub runs $15/seat (Starter), $90/seat (Professional) and $150/seat (Enterprise). The Prospecting Agent, the one most sales teams want, requires Professional.
+Sales Hub lists at $20/seat a month on Starter, $150/seat on Enterprise, and two prices on Professional: **$90/seat a month paid annually, or $100/seat paid monthly on an annual commitment**. (Starter also shows a $7 rate for new customers who pay for the year up front.) The Prospecting Agent, the one most sales teams want, is now listed from Starter up. What Professional adds is workflows you can fully customise, sequences, forecasting and conversation intelligence.
 
-At 20 seats on Professional: **$1,800/month**, or $21,600/year.
+At 20 seats on Professional, paid annually: **$1,800/month**, or $21,600/year. Paid monthly, it is $2,000/month, or $24,000/year.
 
-On top of that, agent usage is outcome-priced, which is genuinely unusual and worth understanding: the Customer Agent bills $0.50 per resolution, the Prospecting Agent $1.00 per qualified lead, and the Data Agent $0.10 per answer. Credits run $10 per 1,000 per month, with the Professional Customer Platform including 5,000 and Enterprise 10,000. Unused credits expire monthly rather than rolling over.
+On top of that, agent usage is outcome-priced, which is genuinely unusual and worth understanding: the Customer Agent bills $0.50 per resolution, the Prospecting Agent $1.00 per lead it recommends for outreach, and the Data Agent $0.10 per answer. Those are paid in HubSpot Credits at $10 per 1,000. Sales Hub includes 3,000 credits a month on Professional and 5,000 on Enterprise; the full Customer Platform includes 5,000 and 10,000. Unused credits expire monthly rather than rolling over.
 
-Then the part that surprises people: **onboarding is mandatory and separately billed**, at roughly $1,500–$3,000 on Professional, $3,600–$7,000 on Enterprise.
+Then the part that surprises people: **onboarding is mandatory and separately billed**, at $1,500 on Sales Hub Professional and $3,500 on Enterprise.
 
-**Year one, 20 seats, Professional, moderate agent usage: roughly $24,000–$28,000.**
+**Year one, 20 seats, Professional, paid annually: $23,100 before any credits beyond the included 3,000 a month.** Paid monthly, it is $25,500. An extra 10,000 credits a month would add $1,200 over the year.
 
 ### Salesforce
 
-Agentforce sits on top of your Sales Cloud licence rather than replacing it, so the AI layer is an addition to whatever you already pay per seat.
+Agentforce sits on top of your Sales Cloud licence rather than replacing it. Salesforce says AI can be added to Core and above. Core is the edition that replaced Enterprise, and it lists at **$195/user a month, billed annually**. At 20 seats that is $3,900/month, or $46,800 a year, before any add-on.
 
-The AI layer itself offers three routes: **$2 per conversation** for customer-facing agents, **Flex Credits at $500 per 100,000 credits** (about $0.10 per standard action, $0.15 for voice), or add-ons **from $125/user/month**. Customers on Enterprise Edition and above can get 100,000 Flex Credits at no cost through Salesforce Foundations, which materially changes the maths. But Enterprise Edition is itself the expensive tier.
+The AI layer itself offers three routes: **$2 per conversation** for customer-facing agents, **Flex Credits at $500 per 100,000 credits** (about $0.10 per standard action, $0.15 for voice), or the Agentforce for Sales add-on, **from $150/user/month**. Salesforce's pricing page says Core comes with 500,000 Flex Credits, which materially changes the maths. The page doesn't say whether that is per year or how long they last, so ask. And a team on Starter Suite ($25) or Pro Suite ($100) has to move up to Core first.
 
 Salesforce's own worked example is instructive: 100 users, 3 cases/day, 20 working days, 3 actions per case at 60 credits per case comes to 360,000 credits — **$1,800/month for the AI layer alone**, on top of licences.
 
-**The honest read at 20 seats:** the per-conversation model is the sane starting point, the add-on model is hard to justify, and the free Foundations credits are only available at a licence tier most 20-seat teams are not on.
+**The honest read at 20 seats:** if you are already on Core, spend the included credits before you buy anything. The add-on is hard to justify: 20 seats at $150 is another $36,000 a year, which takes the list price to $82,800. If you are below Core, the upgrade is the real cost of the AI.
 
 ### The comparison that matters
 
-|                      | HubSpot (20 seats, Pro)         | Salesforce (20 seats)                                  |
-| -------------------- | ------------------------------- | ------------------------------------------------------ |
-| Base licence         | $1,800/mo                       | Sales Cloud licence, tier-dependent                    |
-| AI layer             | Outcome-priced; usage-dependent | $2/conversation, or $500/100k credits, or $125/user/mo |
-| Mandatory onboarding | $1,500–$3,000 one-off           | Partner implementation typically required              |
-| Realistic year one   | ~$24k–$28k                      | Meaningfully higher at this size                       |
+|                      | HubSpot (20 seats, Pro)               | Salesforce (20 seats, Core)                                    |
+| -------------------- | ------------------------------------- | -------------------------------------------------------------- |
+| Base licence         | $1,800/mo paid annually, or $2,000/mo | $3,900/mo, billed annually                                     |
+| AI layer             | Outcome-priced; usage-dependent       | $2/conversation, or $500/100k credits, or from $150/user/mo    |
+| Mandatory onboarding | $1,500 one-off                        | Partner implementation typically required                      |
+| List price, year one | $23,100-$25,500 plus extra credits    | $46,800, or $82,800 with the add-on, before any implementation |
 
 **Verdict on cost:** HubSpot is cheaper at this size and, more importantly, its costs are legible in advance. Salesforce's Flex Credits are the more flexible model at scale and the harder one to forecast when you are small.
 
@@ -83,7 +84,7 @@ Salesforce's own worked example is instructive: 100 users, 3 cases/day, 20 worki
 ### HubSpot Breeze wins on
 
 - **Floor, not ceiling.** You can get real value without an administrator, which at 20 seats is usually the binding constraint rather than budget.
-- **Outcome pricing.** Paying $1.00 per qualified lead rather than a flat platform fee is genuinely aligned, and rare.
+- **Outcome pricing.** Paying $1.00 per recommended lead rather than a flat platform fee is genuinely aligned, and rare.
 - **Coherence.** Marketing, sales and service sharing one data model removes an entire category of integration work.
 - **Speed.** Days to first value, not a quarter.
 
@@ -124,7 +125,7 @@ If you are on Pipedrive, Zoho or GoHighLevel and wondering whether to jump to on
 Breeze is the umbrella for HubSpot's agent layer: Prospecting, Customer and Data agents, alongside AI features embedded across the hubs. The outcome-based pricing on the agents is the genuinely new part.
 
 **Do I need Enterprise for either?**
-For HubSpot, the Prospecting Agent requires Sales Hub Professional. For Salesforce, the free 100,000 Foundations Flex Credits require Enterprise Edition or above, which is a significant qualifier for smaller teams.
+For HubSpot, no: the Prospecting Agent is listed from Starter up, though each lead it recommends uses 100 credits and Starter includes 500 a month. For Salesforce, the edition to ask about is Core, which replaced Enterprise: Salesforce says AI can be added to Core and above, which is a significant qualifier for smaller teams.
 
 **Which is better for AI lead scoring specifically?**
 Salesforce, on capability. Neither, on sparse data. Lead scoring is the single most data-hungry feature in either product and the fastest to lose the team's trust when it is wrong.
@@ -141,9 +142,17 @@ _Start here: [AI CRM Automation: the complete 2026 guide](/news/ai-crm-automatio
 
 ## Sources
 
+Prices, all read 22 December 2026:
+
+- [Sales Hub pricing, HubSpot](https://www.hubspot.com/pricing/sales)
+- [Product and services catalog, with the credit rates, HubSpot](https://legal.hubspot.com/hubspot-product-and-services-catalog)
+- [Sales pricing, Salesforce](https://www.salesforce.com/sales/pricing/)
+- [Agentforce pricing, Salesforce](https://www.salesforce.com/agentforce/pricing/)
+
+Background:
+
 - [A complete guide to HubSpot AI pricing in 2026, eesel AI](https://www.eesel.ai/blog/hubspot-ai-pricing)
 - [HubSpot Breeze AI: Features, Pricing & Limitations (2026), MyAskAI](https://myaskai.com/blog/hubspot-breeze-ai-agent-complete-guide-2026)
 - [Agentforce Pricing Explained: Flex Credits, Real Costs & Hidden Fees (2026), Clientell](https://www.getclientell.com/guides/agentforce-pricing-explained)
 - [Salesforce revamps Agentforce pricing with Flex Credits, Constellation Research](https://www.constellationr.com/insights/news/salesforce-revamps-agentforce-pricing-flex-credits-what-you-need-know)
-- [Salesforce Agentforce Pricing, Salesforce](https://www.salesforce.com/agentforce/pricing/)
 - [Can HubSpot's Agentic AI Bet Disrupt Enterprise CRM's Old Guard?, Futurum Group](https://futurumgroup.com/insights/can-hubspots-agentic-ai-bet-disrupt-enterprise-crms-old-guard/)

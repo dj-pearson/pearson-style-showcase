@@ -17,7 +17,16 @@ export interface AuditRequestInput {
   ladder_rung: number;
   biggest_complaint: string;
   scorecard_result_id: string | null;
+  /**
+   * What the visitor came for. Left out when there is none, so an ordinary
+   * request does not need the column from migration 20261221001201.
+   */
+  intent?: AuditIntent;
 }
+
+/** Matches the check on audit_requests.intent. */
+export const AUDIT_INTENTS = ['supervision'] as const;
+export type AuditIntent = (typeof AUDIT_INTENTS)[number];
 
 const isIntegerBetween = (value: unknown, min: number, max: number): value is number =>
   typeof value === 'number' && Number.isInteger(value) && value >= min && value <= max;
@@ -48,6 +57,8 @@ export function validateAuditRequest(
   // From the URL, so a mangled one is dropped rather than blocking the request.
   const resultId = text(body.scorecard_result_id, 100);
 
+  const intent = AUDIT_INTENTS.find((known) => known === body.intent);
+
   return {
     ok: true,
     input: {
@@ -58,6 +69,7 @@ export function validateAuditRequest(
       ladder_rung: body.ladder_rung,
       biggest_complaint: complaint,
       scorecard_result_id: /^[A-Za-z0-9_-]{1,64}$/.test(resultId) ? resultId : null,
+      ...(intent ? { intent } : {}),
     },
   };
 }

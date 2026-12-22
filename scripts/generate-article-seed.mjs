@@ -14,12 +14,17 @@
  *   node scripts/generate-article-seed.mjs restore  > supabase/migrations/<ts>_restore_missing_crm_articles.sql
  *   node scripts/generate-article-seed.mjs rollback > supabase/migrations/rollbacks/<ts>_restore_missing_crm_articles.sql
  *
+ * A second argument writes the articles as an earlier migration carried them,
+ * which is how the tests compare the shipped files:
+ *
+ *   node scripts/generate-article-seed.mjs restore 20261221000102
+ *
  * The frontmatter parser lives in scripts/lib/content.mjs, shared with the
  * prerenderer so the seeded rows and the prerendered HTML cannot drift.
  */
 
 import { createHash } from 'node:crypto';
-import { readArticles } from './lib/content.mjs';
+import { readPillars } from './lib/content.mjs';
 
 const sqlString = (value) => `'${String(value).replace(/'/g, "''")}'`;
 const sqlArray = (values) => `ARRAY[${values.map(sqlString).join(', ')}]::text[]`;
@@ -42,7 +47,7 @@ const sqlValues = ({ meta, body }) => `    ${sqlString(meta.slug)},
     ${sqlArray(meta.seo_keywords)},
     ${sqlString(meta.target_keyword)}`;
 
-const articles = readArticles();
+const articles = readPillars(process.argv[3]);
 const rows = articles.map((article) => `  (\n${sqlValues(article)}\n  )`);
 
 const seed = () => `-- Seed the AI CRM automation articles.
@@ -185,7 +190,9 @@ COMMIT;
 const modes = { seed, restore, rollback };
 const mode = process.argv[2] ?? 'seed';
 if (!Object.hasOwn(modes, mode)) {
-  process.stderr.write('usage: generate-article-seed.mjs [seed|restore|rollback]\n');
+  process.stderr.write(
+    'usage: generate-article-seed.mjs [seed|restore|rollback] [as-of migration]\n'
+  );
   process.exit(2);
 }
 process.stdout.write(modes[mode]());

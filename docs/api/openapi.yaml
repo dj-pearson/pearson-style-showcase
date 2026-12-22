@@ -208,7 +208,7 @@ paths:
             example:
               action: login
               email: admin@danpearson.net
-              password: "••••••••"
+              password: '••••••••'
       responses:
         '200':
           description: Authenticated; returns admin profile and roles.
@@ -228,7 +228,7 @@ paths:
                         items: { type: string }
               example:
                 success: true
-                user: { id: "u-1", email: admin@danpearson.net, roles: [admin] }
+                user: { id: 'u-1', email: admin@danpearson.net, roles: [admin] }
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -293,7 +293,7 @@ paths:
             example:
               action: encrypt
               name: GitHub Token
-              value: "ghp_xxx"
+              value: 'ghp_xxx'
       responses:
         '200':
           description: Action result.
@@ -460,7 +460,7 @@ paths:
                 project_id: { type: string }
                 project_name: { type: string }
               required: [text]
-            example: { text: "Ship the new landing page", project_id: p-1, project_name: Web }
+            example: { text: 'Ship the new landing page', project_id: p-1, project_name: Web }
       responses:
         '200':
           description: Generated tasks.
@@ -755,6 +755,12 @@ paths:
                 ladder_rung: { type: integer, minimum: 0 }
                 biggest_complaint: { type: string, minLength: 10, maxLength: 2000 }
                 scorecard_result_id: { type: string, nullable: true }
+                intent:
+                  type: string
+                  nullable: true
+                  description: >-
+                    `supervision` when the form was reached from /agent-supervision. Any other
+                    value is ignored.
                 submission_id:
                   type: string
                   format: uuid
@@ -794,7 +800,8 @@ paths:
         5/hour). Reports are also limited to 3 a day per address and 100 a day in
         total. `save` scores the answers on the server and returns a random id.
         `read` returns a result to anyone who has its id. `report` emails the
-        scored report for a saved result and is not newsletter consent.
+        scored report for a saved result and is not newsletter consent. With
+        `triage: true` it also records that the person asked for a written read.
       security: []
       requestBody:
         required: true
@@ -811,6 +818,7 @@ paths:
                 id: { type: string, format: uuid, description: For read. }
                 result_id: { type: string, format: uuid, description: For report. }
                 email: { type: string, format: email, description: For report. }
+                triage: { type: boolean, description: For report. Also asks for a written read. }
               required: [action]
             example: { action: read, id: 4fa85f64-5717-4562-b3fc-2c963f66afa6 }
       responses:
@@ -827,6 +835,7 @@ paths:
                     additionalProperties: { type: integer }
                   created_at: { type: string, format: date-time }
                   status: { type: string, enum: [sent] }
+                  triage_requested: { type: boolean }
         '202':
           description: The mail provider did not answer, so the report may or may not arrive.
           content:
@@ -835,6 +844,7 @@ paths:
                 type: object
                 properties:
                   status: { type: string, enum: [unknown] }
+                  triage_requested: { type: boolean }
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
@@ -845,6 +855,200 @@ paths:
           $ref: '#/components/responses/ServerError'
         '502':
           description: The report email was not accepted by the mail provider.
+
+  /crm-roi-report:
+    post:
+      tags: [Notifications]
+      operationId: crmRoiReport
+      summary: Email the cost-of-manual-capture figures
+      description: >-
+        Public; rate limited to 5/hour per client, 3 a day per address and 100
+        a day in total. The figures are worked out on the server from the
+        inputs. Stores the inputs, address and consent text for 90 days. It is
+        not newsletter consent.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email: { type: string, format: email }
+                inputs:
+                  type: object
+                  additionalProperties: false
+                  properties:
+                    seats: { type: integer, minimum: 1, maximum: 1000 }
+                    hours: { type: number, minimum: 0.5, maximum: 60, multipleOf: 0.5 }
+                    hourlyCost: { type: integer, minimum: 1, maximum: 1000 }
+                    crm:
+                      type: string
+                      enum: [hubspot, salesforce, pipedrive, gohighlevel, zoho, other]
+                  required: [seats, hours, hourlyCost, crm]
+              required: [email, inputs]
+            example:
+              email: person@example.com
+              inputs: { seats: 20, hours: 4, hourlyCost: 60, crm: hubspot }
+      responses:
+        '200':
+          description: The report was sent.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string, enum: [sent] }
+        '202':
+          description: The mail provider did not answer, so the report may or may not arrive.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string, enum: [unknown] }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '502':
+          description: The report email was not accepted by the mail provider.
+
+  /generate-audit-triage:
+    post:
+      tags: [Notifications]
+      operationId: generateAuditTriage
+      summary: Draft, edit, approve and send the written read of a scorecard result
+      description: >-
+        Admin JWT at aal2. `generate` drafts one for a visitor who asked for it
+        and emails nothing. `approve` stores the edit and sends it once; it is
+        refused when the draft changed since `version`, cites something outside
+        the published method, or holds a banned term.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                action: { type: string, enum: [generate, save, approve, discard, decline] }
+                result_id: { type: string, format: uuid, description: For generate. }
+                draft_id: { type: string, format: uuid }
+                request_id: { type: string, format: uuid, description: For decline. }
+                version: { type: integer, description: The version that was read. }
+                content: { type: object }
+              required: [action]
+            example: { action: generate, result_id: 4fa85f64-5717-4562-b3fc-2c963f66afa6 }
+      responses:
+        '200':
+          description: >-
+            The draft, or for approve its status. `approved` there means the mail
+            provider did not answer.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          description: Not asked for, already drafted, changed meanwhile, or not fit to send.
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '502':
+          description: The AI model gave no usable draft.
+
+  /ask-dan:
+    post:
+      tags: [Utility]
+      operationId: askDan
+      summary: Answer a question with published paragraphs
+      description: >-
+        Public; limited to 10 an hour per client and ASK_DAN_DAILY_CAP a day in
+        total (50 unless set). Returns paragraphs of published CRM articles and
+        the CRM FAQ word for word, never generated text. An empty `sources`
+        means the question is not covered. The question is kept for 180 days
+        without email addresses, phone numbers or who asked.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                question: { type: string, minLength: 8, maxLength: 300 }
+              required: [question]
+      responses:
+        '200':
+          description: The paragraphs, by source.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  sources:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        slug: { type: string }
+                        title: { type: string }
+                        path: { type: string }
+                        passages:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              heading: { type: string }
+                              text: { type: string }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '413':
+          description: The request body is too large.
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '502':
+          description: The model gave no usable answer.
+        '503':
+          description: The daily count could not be read, so no model was called.
+
+  /demo-extract:
+    post:
+      tags: [Utility]
+      operationId: demoExtract
+      summary: Turn a pasted sales call into a CRM record
+      description: >-
+        Public; limited to 5 an hour per client and DEMO_EXTRACT_DAILY_CAP a day
+        in total (40 unless set). A field is filled only from a quote found word
+        for word in the transcript; any other is `null` with the note "not in
+        the call". The transcript is not stored.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                transcript: { type: string, minLength: 200, maxLength: 12000 }
+              required: [transcript]
+      responses:
+        '200':
+          description: The record. Spans are offsets into the normalized transcript.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  record: { type: object }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '413':
+          description: The request body is too large.
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '502':
+          description: The model gave no usable answer.
+        '503':
+          description: The daily count could not be read, so no model was called.
 
   /newsletter-signup:
     post:
@@ -915,6 +1119,39 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
 
+  /citation-check:
+    post:
+      tags: [Utility]
+      operationId: citationCheck
+      summary: Ask AI assistants whether they cite this site
+      description: >-
+        Admin JWT at aal2 for every action except tick, which takes the service
+        role key. start opens a run and asks nothing; it is refused unless
+        confirmed_calls still matches the number of paid calls. continue asks
+        the next few questions. tick does nothing unless CITATION_CHECK_ENABLED
+        is exactly "true".
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                action: { type: string, enum: [overview, start, continue, stop, tick] }
+                confirmed_calls: { type: integer, description: For start. }
+                run_id: { type: string, format: uuid, description: For continue and stop. }
+              required: [action]
+            example: { action: overview }
+      responses:
+        '200':
+          description: Result of the action.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          description: A run is open, no assistant is configured, or the number of calls changed.
+        '429':
+          $ref: '#/components/responses/RateLimited'
+
   /send-notification-email:
     post:
       tags: [Notifications]
@@ -931,7 +1168,7 @@ paths:
                 subject: { type: string }
                 body: { type: string }
               required: [to, subject]
-            example: { to: user@example.com, subject: Update, body: "..." }
+            example: { to: user@example.com, subject: Update, body: '...' }
       responses:
         '200':
           description: Sent.
@@ -957,7 +1194,8 @@ paths:
                 subject: { type: string }
                 body: { type: string }
               required: [ticketId, to]
-            example: { ticketId: t-1, to: user@example.com, subject: "Re: your ticket", body: "..." }
+            example:
+              { ticketId: t-1, to: user@example.com, subject: 'Re: your ticket', body: '...' }
       responses:
         '200':
           description: Sent.
@@ -1044,12 +1282,17 @@ paths:
                 $ref: '#/components/schemas/HealthResponse'
               example:
                 status: healthy
-                timestamp: "2026-01-01T00:00:00.000Z"
-                version: "1.0.0"
+                timestamp: '2026-01-01T00:00:00.000Z'
+                version: '1.0.0'
                 uptime: 3720
                 checks:
-                  - { name: database, status: healthy, latency: 42, lastChecked: "2026-01-01T00:00:00.000Z" }
-                  - { name: edge-runtime, status: healthy, lastChecked: "2026-01-01T00:00:00.000Z" }
+                  - {
+                      name: database,
+                      status: healthy,
+                      latency: 42,
+                      lastChecked: '2026-01-01T00:00:00.000Z',
+                    }
+                  - { name: edge-runtime, status: healthy, lastChecked: '2026-01-01T00:00:00.000Z' }
         '503':
           description: Unhealthy.
           content:
@@ -1131,7 +1374,7 @@ paths:
                 webhookUrl: { type: string, format: uri }
                 channel: { type: string }
               required: [webhookUrl]
-            example: { webhookUrl: https://hooks.slack.com/services/xxx, channel: "#alerts" }
+            example: { webhookUrl: https://hooks.slack.com/services/xxx, channel: '#alerts' }
       responses:
         '200':
           description: Sent.

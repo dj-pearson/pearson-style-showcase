@@ -21,12 +21,13 @@ read_time: '12 min read'
 featured: false
 published: true
 published_at: 2026-08-14
+updated_at: 2026-12-22
 author: Dan Pearson
 ---
 
 **For a 20-seat sales team, a first capture-layer automation build lands roughly between $15,000 and $60,000 in year one, all in.** The spread is wide because it is driven almost entirely by how many capture paths need automating and what integration work sits underneath, not by rates. Below that range you are usually buying brittle work; above it, on a team that size, you are usually buying scope you do not need yet.
 
-The more useful number is the one nobody invoices you for. A 20-seat team losing four hours per rep per week to CRM admin is spending roughly $250,000 a year on manual capture at a $60 loaded hourly cost. That is the figure the project is competing against, and it is why the arithmetic below usually works out.
+The more useful number is the one nobody invoices you for. A 20-seat team losing four hours per rep per week to CRM admin is spending $220,800 a year on manual capture at a $60 loaded hourly cost. That is the figure the project is competing against, and it is why the arithmetic below usually works out.
 
 _Vendor prices move constantly. Verify current numbers on vendor pricing pages before budgeting; the structure of the arithmetic is what stays true._
 
@@ -95,11 +96,11 @@ The real recurring cost is maintenance. APIs change, a vendor deprecates an endp
 
 ## The number you are already paying
 
-Run your own version of this before evaluating any quote:
+Run your own version of this before evaluating any quote, by hand or in [the calculator](/tools/crm-automation-roi-calculator), which uses the same formula:
 
 > **seats x hours per week on CRM admin x 46 working weeks x loaded hourly cost**
 
-At 20 seats, 4 hours a week and $60 loaded, that is **$276,000 a year** in seller time spent on data entry. Even at 2 hours a week it is $138,000.
+At 20 seats, 4 hours a week and $60 loaded, that is **$220,800 a year** in seller time spent on data entry. Even at 2 hours a week it is $110,400.
 
 Two cautions, because this arithmetic is easy to abuse. First, automating capture does not convert recovered hours into revenue automatically; it converts them into available hours, and what happens next is a management question. Second, get the baseline honestly by asking reps and sampling records, not by taking the number that makes the business case work.
 
@@ -134,7 +135,7 @@ The failure pattern is inverted: teams buy an expensive AI add-on that reasons a
 For a team under 20 seats, a first capture-layer build typically runs $15,000-$60,000 in year one including platform and run costs, with $4,500-$19,000 recurring after that. Cost is driven by the number of capture paths and the integration work beneath them, not by headcount, so small teams often get proportionally more value than large ones.
 
 **Is AI CRM automation worth it for a 10-person team?**
-Often more clearly than for a large one, because small teams have no operations staff absorbing the manual work; it comes straight out of selling time. At 10 seats, 4 hours a week and $60 loaded, manual capture costs about $138,000 a year, which a first build pays back inside twelve months on time recovery alone.
+Often more clearly than for a large one, because small teams have no operations staff absorbing the manual work; it comes straight out of selling time. At 10 seats, 4 hours a week and $60 loaded, manual capture costs $110,400 a year. A first year at the $16,000 to $56,500 totalled above for 20 seats has to win back between 15% and 52% of that time to pay for itself. At 10 seats the platform part of that total is lower, because it is priced per seat, and the build costs about the same. Ask what share is realistic before you sign.
 
 **Why will nobody quote CRM automation up front?**
 Because the honest answer depends on how many capture paths exist and what integrations sit underneath, and neither party knows that before a diagnostic. A fixed number quoted before anyone has looked at your data is a guess, and it gets renegotiated once the real scope appears. A small fixed-price diagnostic followed by a scoped build is the structure that protects the buyer.

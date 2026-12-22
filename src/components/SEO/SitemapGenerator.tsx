@@ -92,6 +92,12 @@ const SitemapGenerator = () => {
           changefreq: 'monthly',
           priority: '0.8',
         },
+        {
+          loc: `${baseUrl}/tools/crm-automation-roi-calculator`,
+          lastmod: currentDate,
+          changefreq: 'monthly',
+          priority: '0.8',
+        },
       ];
 
       // Dynamic pages

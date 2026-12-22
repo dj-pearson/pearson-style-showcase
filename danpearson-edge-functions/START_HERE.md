@@ -376,6 +376,9 @@ that set is rejected with 401 before it loads.
 - `send-contact-email` - Contact form handler
 - `submit-audit-request` - Audit intake from /book-audit
 - `crm-scorecard` - Free CRM scorecard: save, read and email a result
+- `crm-roi-report` - Emails the cost calculator's figures
+- `ask-dan` - Answers a question with paragraphs from published articles
+- `demo-extract` - Call-to-CRM demo: a pasted call to a CRM record
 - `track-affiliate-click` - Affiliate tracking
 - `track-event` - First-party funnel events
 
@@ -383,12 +386,14 @@ that set is rejected with 401 before it loads.
 
 - `ai-content-generator` - General AI content
 - `amazon-article-pipeline` - Amazon article workflow
+- `citation-check` - Do AI assistants cite this site (admin, monthly run)
 - `coolify-health` - Coolify container health
 - `coolify-proxy` - Coolify API proxy
 - `create-invoice-from-document` - Invoice from a parsed document
 - `extract-from-url` - URL content extraction
 - `generate-ai-article` - AI article generation
 - `generate-ai-tasks` - AI task generation
+- `generate-audit-triage` - Drafts, and after approval sends, the written read of a scorecard
 - `generate-social-content` - Social media content
 - `generate-ticket-response` - Support ticket AI responses
 - `google-indexing` - Google Indexing API submissions
