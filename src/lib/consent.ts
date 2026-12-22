@@ -31,8 +31,9 @@ export interface ConsentState {
 /**
  * Bump when the set of categories or the privacy policy materially changes.
  * 2: analytics consent also covers our own visit counts (funnel_events).
+ * 3: it also covers the visit log (page_visits), which used to run without it.
  */
-export const CONSENT_VERSION = 2;
+export const CONSENT_VERSION = 3;
 
 const STORAGE_KEY = 'cookie-consent-v1';
 

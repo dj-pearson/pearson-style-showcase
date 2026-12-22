@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { cleanup, render } from '@testing-library/react';
+import { acceptAll, rejectAll } from '@/lib/consent';
 
 const runTrafficDetection = vi.fn(() => Promise.resolve());
 vi.mock('@/lib/traffic-detection', () => ({
@@ -10,12 +11,14 @@ import TrafficGuard from '../TrafficGuard';
 
 describe('TrafficGuard', () => {
   beforeEach(() => {
+    acceptAll();
     runTrafficDetection.mockClear();
   });
 
   afterEach(() => {
     // Unmount while the stubbed idle APIs still exist.
     cleanup();
+    localStorage.clear();
     vi.unstubAllGlobals();
     vi.useRealTimers();
   });
@@ -32,6 +35,19 @@ describe('TrafficGuard', () => {
     expect(runTrafficDetection).not.toHaveBeenCalled();
 
     idleCb?.({ didTimeout: false, timeRemaining: () => 50 });
+    expect(runTrafficDetection).toHaveBeenCalledTimes(1);
+  });
+
+  it('logs nobody until they accept analytics, then runs at once', () => {
+    localStorage.clear();
+    vi.useFakeTimers();
+    vi.stubGlobal('requestIdleCallback', undefined);
+    render(<TrafficGuard />);
+    vi.advanceTimersByTime(5000);
+    expect(runTrafficDetection).not.toHaveBeenCalled();
+    rejectAll();
+    expect(runTrafficDetection).not.toHaveBeenCalled();
+    acceptAll();
     expect(runTrafficDetection).toHaveBeenCalledTimes(1);
   });
 

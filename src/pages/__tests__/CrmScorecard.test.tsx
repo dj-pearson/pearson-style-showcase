@@ -235,8 +235,17 @@ describe('the emailed report', () => {
     ]);
   });
 
-  it('offers no written read until Dan agrees to check them', async () => {
+  it('offers a written read, never ticked for the visitor', async () => {
     await openForm();
+    expect(triageBox()).not.toBeChecked();
+    await send();
+    expect(bodies('crm-scorecard', 'report')).toEqual([
+      { action: 'report', result_id: ID, email: 'jane@example.com' },
+    ]);
+  });
+
+  it('offers no written read while they are switched off', async () => {
+    await openForm({ offerTriage: false });
     expect(newsletterBox()).toBeInTheDocument();
     expect(screen.queryByRole('checkbox', { name: TRIAGE_CONSENT })).toBeNull();
   });

@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import {
   ASK_DAN_RETENTION_DAYS,
   REPORT_REQUEST_RETENTION_DAYS,
+  SCORECARD_RESULT_RETENTION_MONTHS,
 } from '../../supabase/functions/_shared/retention.ts';
 import { Link } from 'react-router-dom';
 
@@ -112,6 +113,13 @@ const PrivacyPolicy = () => {
             your browser forgets when you close the tab. It has no name, email, or IP address, and
             we don&apos;t connect it to anything you send us. If the page was a scorecard result, we
             leave out which result it was.
+          </li>
+          <li>
+            <strong>Our visit log:</strong> with the same consent, one record per visit to help us
+            spot bots: the page you arrived on, the website that sent you, your country, your
+            browser details, a random visit number, and a scrambled form of your IP address. We
+            don&apos;t store the address itself. This is deleted after {FUNNEL_RETENTION_MONTHS}{' '}
+            months.
           </li>
           <li>
             <strong>Diagnostic data:</strong> with your consent, error reports and limited
@@ -245,12 +253,14 @@ const PrivacyPolicy = () => {
         <p>
           We keep personal information only as long as necessary for the purposes above: contact
           messages are retained while we correspond and for a reasonable period afterward;
-          newsletter data until you unsubscribe; scorecard results until you send us the link and
-          ask us to delete it; scorecard report and calculator requests for{' '}
+          newsletter data until you unsubscribe; scorecard results for{' '}
+          {SCORECARD_RESULT_RETENTION_MONTHS} months, or until you send us the link and ask us to
+          delete it sooner; scorecard report and calculator requests for{' '}
           {REPORT_REQUEST_RETENTION_DAYS} days; questions put to Ask Dan&apos;s articles for{' '}
-          {ASK_DAN_RETENTION_DAYS} days; our own visit counts for {FUNNEL_RETENTION_MONTHS} months;
-          and other analytics/diagnostic data for a limited period per the provider's default
-          retention. We delete or anonymize data when it is no longer needed.
+          {ASK_DAN_RETENTION_DAYS} days; our own visit counts and visit log for{' '}
+          {FUNNEL_RETENTION_MONTHS} months; and other analytics/diagnostic data for a limited period
+          per the provider's default retention. We delete or anonymize data when it is no longer
+          needed.
         </p>
       </LegalSection>
 

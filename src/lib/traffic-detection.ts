@@ -21,7 +21,7 @@
  * types (`src/integrations/supabase/types.ts`). Regenerate types after applying
  * the migration to drop the `db` cast below.
  *
- * Runs on every public page view, so it uses the lean anon client rather than
+ * Runs only with analytics consent (see TrafficGuard), on every public page view, so it uses the lean anon client rather than
  * the full supabase-js client. Both queries are anonymous by design.
  */
 import { publicDb } from '@/integrations/supabase/public-client';

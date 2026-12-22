@@ -2064,7 +2064,7 @@
       ],
       "priority": 24,
       "passes": false,
-      "notes": "Critic: kept and widened. The draft treated this as a navigation cleanup (size S); the voice-profile conflict makes it the gate for every copy check in LEAP-005, LEAP-007, LEAP-011 and LEAP-014. AI_CRM_AUTOMATION_STRATEGY.md section 15 says to keep /projects and /ai-tools as secondary surfaces, so /ai-tools goes to LEAP-015 (refocus) rather than removal by default. The Nick Saraev 'commoditized' link was not checked and is dropped as support. Size: M (mostly owner decisions). Success metric: share of indexed pages on CRM topics, and Search Console impressions for 'AI CRM automation consultant' queries. Update 2026-12-21: provisional defaults, for the owner to confirm: audience stays 5-50 seat revenue teams, since the live site already sells to them; nothing is removed or redirected; /ai-tools and /showcase stay as they are until LEAP-015. The live corpus is 12 CRM articles against 155 others, 38 of them with '2024' in the title. The hub voice file is in another repo and is not changed here. Built 2026-12-22 on claude/charming-pascal-lg5h7j. Built except the owner decision in the first AC. Rule: src/lib/indexing.ts (author Dan Pearson, minus the categories the generators write). Sitemap 296 to 59 URLs, 21 articles indexed. Surfaces: /ai-tools and /showcase keep until LEAP-015; affiliate articles noindex; legacy redirects keep; marked remove: none. Suggested: also drop the three 2025 AI pieces under Dan's byline, which alone keep the ai-automation and machine-learning hubs indexed."
+      "notes": "Critic: kept and widened. The draft treated this as a navigation cleanup (size S); the voice-profile conflict makes it the gate for every copy check in LEAP-005, LEAP-007, LEAP-011 and LEAP-014. AI_CRM_AUTOMATION_STRATEGY.md section 15 says to keep /projects and /ai-tools as secondary surfaces, so /ai-tools goes to LEAP-015 (refocus) rather than removal by default. The Nick Saraev 'commoditized' link was not checked and is dropped as support. Size: M (mostly owner decisions). Success metric: share of indexed pages on CRM topics, and Search Console impressions for 'AI CRM automation consultant' queries. Update 2026-12-21: provisional defaults, for the owner to confirm: audience stays 5-50 seat revenue teams, since the live site already sells to them; nothing is removed or redirected; /ai-tools and /showcase stay as they are until LEAP-015. The live corpus is 12 CRM articles against 155 others, 38 of them with '2024' in the title. The hub voice file is in another repo and is not changed here. Built 2026-12-22 on claude/charming-pascal-lg5h7j. Built except the owner decision in the first AC. Rule: src/lib/indexing.ts (author Dan Pearson, minus the categories the generators write). Sitemap 296 to 59 URLs, 21 articles indexed. Surfaces: /ai-tools and /showcase keep until LEAP-015; affiliate articles noindex; legacy redirects keep; marked remove: none. Suggested: also drop the three 2025 AI pieces under Dan's byline, which alone keep the ai-automation and machine-learning hubs indexed. Owner decisions 2026-12-22: audience is 5-50 seat revenue teams, so the site copy stands; the three 2025 AI articles are noindexed (NOINDEXED_SLUGS in src/lib/indexing.ts). Left before this passes: the hub voice file has to be changed to match the audience and allow the terms the site uses, which is work in another repo."
     },
     {
       "id": "LEAP-005",
@@ -2096,7 +2096,7 @@
       ],
       "priority": 26,
       "passes": false,
-      "notes": "Built 2026-12-22 on claude/charming-pascal-lg5h7j, not released. /case-studies/<slug>, vertical links, migration 20261221001101. NOT passed: the owner must supply the case study facts and approve /automation-stack (AUTOMATION_STACK_PUBLISHED, a 404 until then). Critic: competitive claim corrected (see description), and the dogfooding page folded in from the strategy doc. Blocked on content: the 83% retention case study needs client type, period, baseline and method from the owner before it can render (strategy section 16, action 3). The anonymity rule mirrors hub/voices/danpearson.json ('Clients are anonymous unless the story is marked clientNamed'). The Clutch and dev.to links were not checked. Size: M. Success metric: case-study and automation-stack page to /book-audit click-through, and share of booked audits that viewed one first."
+      "notes": "Built 2026-12-22 on claude/charming-pascal-lg5h7j, not released. /case-studies/<slug>, vertical links, migration 20261221001101. NOT passed: the owner must supply the case study facts and approve /automation-stack (AUTOMATION_STACK_PUBLISHED, a 404 until then). Critic: competitive claim corrected (see description), and the dogfooding page folded in from the strategy doc. Blocked on content: the 83% retention case study needs client type, period, baseline and method from the owner before it can render (strategy section 16, action 3). The anonymity rule mirrors hub/voices/danpearson.json ('Clients are anonymous unless the story is marked clientNamed'). The Clutch and dev.to links were not checked. Size: M. Success metric: case-study and automation-stack page to /book-audit click-through, and share of booked audits that viewed one first. Owner decision 2026-12-22: /automation-stack stays hidden until the owner supplies what each automation replaced and what broke."
     },
     {
       "id": "LEAP-007",
@@ -2129,7 +2129,7 @@
       ],
       "priority": 28,
       "passes": false,
-      "notes": "Built 2026-12-22 on claude/charming-pascal-lg5h7j, not released. /teardowns, scrubbed exports, first teardown written. NOT passed: it stays published: false until the owner has read it. Critic: new story, replacing the draft's LEAP-014 (newsletter referral program). A referral loop on a list that cannot yet send and has no confirmed subscribers is growth polish (criterion b), and 'none of the named competitors runs a referral loop' was unsourced. Rationale for this one is the owner's own strategy doc; the claim that consultants rarely publish their configs is the owner's assessment, not a measured fact. Size: M (code) plus one teardown a month of writing. Success metric: teardown sessions, export downloads, referring domains to /teardowns, and leads with source=teardown."
+      "notes": "Built 2026-12-22 on claude/charming-pascal-lg5h7j, not released. /teardowns, scrubbed exports, first teardown written. NOT passed: it stays published: false until the owner has read it. Critic: new story, replacing the draft's LEAP-014 (newsletter referral program). A referral loop on a list that cannot yet send and has no confirmed subscribers is growth polish (criterion b), and 'none of the named competitors runs a referral loop' was unsourced. Rationale for this one is the owner's own strategy doc; the claim that consultants rarely publish their configs is the owner's assessment, not a measured fact. Size: M (code) plus one teardown a month of writing. Success metric: teardown sessions, export downloads, referring domains to /teardowns, and leads with source=teardown. Owner decision 2026-12-22: reads the first teardown before it is published. The workflow now asks about ranges, rates, limits and 'after' dates."
     },
     {
       "id": "LEAP-009",
@@ -2161,7 +2161,7 @@
       ],
       "priority": 30,
       "passes": false,
-      "notes": "Built 2026-12-22 on claude/charming-pascal-lg5h7j, not released. Page, validator, test kit and docs/benchmarks/crm-capture-protocol.md. NOT passed: no tool has been tested, so there is no edition and the route is a 404. Critic: kept, scope cut from XL to an L first edition, and a terms-of-service check added because some SaaS terms restrict published benchmarks. Sources were not verified by the critic: the Day.ai funding (pulse2.com) and Breeze Data Agent review (eesel.ai) are plausible; the 'Momentum claims 98% field coverage' figure came via a third-party site (devtoollab.com) and must be checked against Momentum's own page before it is quoted. 'No independent party publishes a head-to-head' is unverified. Success metric: referring domains and AI-assistant citations of the benchmark URL, plus leads with source=benchmark."
+      "notes": "Built 2026-12-22 on claude/charming-pascal-lg5h7j, not released. Page, validator, test kit and docs/benchmarks/crm-capture-protocol.md. NOT passed: no tool has been tested, so there is no edition and the route is a 404. Critic: kept, scope cut from XL to an L first edition, and a terms-of-service check added because some SaaS terms restrict published benchmarks. Sources were not verified by the critic: the Day.ai funding (pulse2.com) and Breeze Data Agent review (eesel.ai) are plausible; the 'Momentum claims 98% field coverage' figure came via a third-party site (devtoollab.com) and must be checked against Momentum's own page before it is quoted. 'No independent party publishes a head-to-head' is unverified. Success metric: referring domains and AI-assistant citations of the benchmark URL, plus leads with source=benchmark. Owner decision 2026-12-22: Twenty, Close and HubSpot. HubSpot needs written permission first. The protocol now has the tester clear close dates the CRM fills in by itself."
     },
     {
       "id": "LEAP-011",
@@ -2177,7 +2177,7 @@
       ],
       "priority": 31,
       "passes": false,
-      "notes": "Built 2026-12-22 on claude/charming-pascal-lg5h7j, not released. generate-audit-triage function, Admin queue, migration 20261221001301. NOT passed: TRIAGE_OFFERED is false until the owner agrees to check each read. Critic: the draft had an edge function reading hub/voices/danpearson.json, a file in another repo the function cannot reach; replaced with a local copy that names its source, which is a known drift risk to re-sync after LEAP-004. The Saraev and superdupr links were not checked and are dropped as support. Depends on LEAP-003. Size: L. Success metric: share of completions receiving a triage within 48 hours, and booking rate among recipients vs non-recipients."
+      "notes": "Built 2026-12-22 on claude/charming-pascal-lg5h7j, not released. generate-audit-triage function, Admin queue, migration 20261221001301. NOT passed: TRIAGE_OFFERED is false until the owner agrees to check each read. Critic: the draft had an edge function reading hub/voices/danpearson.json, a file in another repo the function cannot reach; replaced with a local copy that names its source, which is a known drift risk to re-sync after LEAP-004. The Saraev and superdupr links were not checked and are dropped as support. Depends on LEAP-003. Size: L. Success metric: share of completions receiving a triage within 48 hours, and booking rate among recipients vs non-recipients. Owner decision 2026-12-22: reads are offered (TRIAGE_OFFERED is true) and the owner checks each one. Waits on the release and one real read sent."
     },
     {
       "id": "LEAP-012",
@@ -2209,7 +2209,7 @@
       ],
       "priority": 33,
       "passes": true,
-      "notes": "Built 2026-12-22 on claude/charming-pascal-lg5h7j, not released. citation-check function, Admin panel, migration 20261221001401. Off until CITATION_CHECK_ENABLED is true and a model is tagged citation_check. Critic: kept and tied to the existing manual panel. The G2 figures (about half of B2B software buyers start in a chatbot, 69% switched vendors) could not be checked: demandgenreport.com returned 403. Treat as direction only. A portfolio-wide version would fit the hub's sitecheck better; this story keeps it on danpearson because GEO is this site's main channel. Size: M. Success metric: citation share across the query set, monthly."
+      "notes": "Built 2026-12-22 on claude/charming-pascal-lg5h7j, not released. citation-check function, Admin panel, migration 20261221001401. Off until CITATION_CHECK_ENABLED is true and a model is tagged citation_check. Critic: kept and tied to the existing manual panel. The G2 figures (about half of B2B software buyers start in a chatbot, 69% switched vendors) could not be checked: demandgenreport.com returned 403. Treat as direction only. A portfolio-wide version would fit the hub's sitecheck better; this story keeps it on danpearson because GEO is this site's main channel. Size: M. Success metric: citation share across the query set, monthly. Owner decision 2026-12-22: start with Perplexity only. Needs PERPLEXITY_API_KEY and CITATION_CHECK_ENABLED on the functions server."
     },
     {
       "id": "LEAP-014",
@@ -2224,7 +2224,7 @@
       ],
       "priority": 34,
       "passes": false,
-      "notes": "Critic: kept; added a near-duplicate check to the gate. The INSIDEA 'best HubSpot RevOps agencies' link and the Jordan Crawford lessons post were not checked by the critic. Size: L (mostly writing). Success metric: organic sessions and leads from grid pages, and count of grid pages ranking top 10 for their target query."
+      "notes": "Critic: kept; added a near-duplicate check to the gate. The INSIDEA 'best HubSpot RevOps agencies' link and the Jordan Crawford lessons post were not checked by the critic. Size: L (mostly writing). Success metric: organic sessions and leads from grid pages, and count of grid pages ranking top 10 for their target query. Built 2026-12-22: 13 articles in content/crm/grid/, all published: false. Owner decision 2026-12-22: reads them first and names the ones to publish. To publish one: published: true, published_at set to its go-live day, npm run generate:fallback."
     },
     {
       "id": "LEAP-015",
@@ -2239,7 +2239,7 @@
       ],
       "priority": 35,
       "passes": true,
-      "notes": "Built 2026-12-22 on claude/charming-pascal-lg5h7j, not released. Migrations 20261221001501 and 001502. /ai-tools turns into a CRM directory once the owner marks a tool core or adjacent. benchmarkEntry() in src/lib/ai-tools.ts returns null until LEAP-010 has an edition: connect it then. Critic: new story, replacing the draft's LEAP-006 slot (merged into LEAP-002). Rationale is the owner's strategy doc; the citation claim there is the owner's assessment. Size: M. Success metric: /ai-tools sessions on CRM-relevant tools, clicks from tool pages to the scorecard or /book-audit."
+      "notes": "Built 2026-12-22 on claude/charming-pascal-lg5h7j, not released. Migrations 20261221001501 and 001502. /ai-tools turns into a CRM directory once the owner marks a tool core or adjacent. benchmarkEntry() in src/lib/ai-tools.ts returns null until LEAP-010 has an edition: connect it then. Critic: new story, replacing the draft's LEAP-006 slot (merged into LEAP-002). Rationale is the owner's strategy doc; the citation claim there is the owner's assessment. Size: M. Success metric: /ai-tools sessions on CRM-relevant tools, clicks from tool pages to the scorecard or /book-audit. Owner decisions 2026-12-22: the 11 CRM tools are published (20261221001502, renamed from ai_tools_crm_drafts); of the 25 older tools Clay, Intercom Fin, Gumloop and Asana AI stay as adjacent and 21 are hidden (20261221001801); Replit and Lovable links are referral links, labelled by isReferralLink."
     },
     {
       "id": "LEAP-016",
@@ -2255,7 +2255,7 @@
       ],
       "priority": 36,
       "passes": false,
-      "notes": "2026-12-22: not started. Waits for the owner to decide whether this site takes payments. Critic: kept, moved down because it is blocked on an owner decision. Sources corrected: INSIDEA's audit page books a call and quotes after it (https://insidea.com/pipedrive/audit), so it does not show a one-step purchase; fillthelobby.pages.dev does not resolve. The betonai.net $1,500-5,000 range and the consultingsuccess.com piece were not verified. Size: M. Success metric: paid audits per month and audit-to-Build conversion; hub revenue for danpearson moves from unmonetized to a Stripe floor."
+      "notes": "2026-12-22: not started. Waits for the owner to decide whether this site takes payments. Critic: kept, moved down because it is blocked on an owner decision. Sources corrected: INSIDEA's audit page books a call and quotes after it (https://insidea.com/pipedrive/audit), so it does not show a one-step purchase; fillthelobby.pages.dev does not resolve. The betonai.net $1,500-5,000 range and the consultingsuccess.com piece were not verified. Size: M. Success metric: paid audits per month and audit-to-Build conversion; hub revenue for danpearson moves from unmonetized to a Stripe floor. Owner decision 2026-12-22: not yet. Parked until audit requests are coming in."
     },
     {
       "id": "LEAP-017",
@@ -2287,7 +2287,7 @@
       ],
       "priority": 38,
       "passes": false,
-      "notes": "Built 2026-12-22 on claude/charming-pascal-lg5h7j, not released. /agent-supervision, intake question, migration 20261221001201. NOT passed: AGENT_SUPERVISION_OFFERED is false until the owner confirms capacity. Critic: the draft added a fourth tier with seat-band pricing, contradicting the recorded 'publish one number' decision; changed to a scope of the existing retainer. 'No named personal brand owns a recurring offer for it' is unverified. A recurring weekly service also has to fit beside Dan's day job; the owner should confirm capacity before it is offered. Sources (tldv.io on Attio, TechTarget on Agentforce SMB) were not checked. Size: S-M. Success metric: supervision-intent audit requests and retainers signed."
+      "notes": "Built 2026-12-22 on claude/charming-pascal-lg5h7j, not released. /agent-supervision, intake question, migration 20261221001201. NOT passed: AGENT_SUPERVISION_OFFERED is false until the owner confirms capacity. Critic: the draft added a fourth tier with seat-band pricing, contradicting the recorded 'publish one number' decision; changed to a scope of the existing retainer. 'No named personal brand owns a recurring offer for it' is unverified. A recurring weekly service also has to fit beside Dan's day job; the owner should confirm capacity before it is offered. Sources (tldv.io on Attio, TechTarget on Agentforce SMB) were not checked. Size: S-M. Success metric: supervision-intent audit requests and retainers signed. Owner decision 2026-12-22: not offered yet. The page stays hidden until there is an audit client to offer it to."
     },
     {
       "id": "LEAP-019",
@@ -2319,7 +2319,7 @@
       ],
       "priority": 40,
       "passes": false,
-      "notes": "2026-12-22: not started. Waits for LEAP-016. Critic: kept last. Depends on LEAP-016 and therefore on the owner's monetization decision, and adds a second published price, which the owner should weigh against the 2026-08-11 'one number' decision. The Fiverr and superdupr price points were not verified. Size: M. Success metric: kit sales per month and kit-buyer to audit-booking conversion."
+      "notes": "2026-12-22: not started. Waits for LEAP-016. Critic: kept last. Depends on LEAP-016 and therefore on the owner's monetization decision, and adds a second published price, which the owner should weigh against the 2026-08-11 'one number' decision. The Fiverr and superdupr price points were not verified. Size: M. Success metric: kit sales per month and kit-buyer to audit-booking conversion. Owner decision 2026-12-22: not yet. Parked with LEAP-016."
     },
     {
       "id": "US-100",

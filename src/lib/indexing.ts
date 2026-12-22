@@ -35,6 +35,16 @@ export const AUTOMATED_CATEGORIES: readonly string[] = [
 /** Slugs indexed whatever their author or category say. */
 export const INDEXED_SLUGS: readonly string[] = [];
 
+/**
+ * Slugs kept out whatever their author says. Three general AI articles from
+ * 2025 that are not about CRM (the owner's decision, 2026-12-22).
+ */
+export const NOINDEXED_SLUGS: readonly string[] = [
+  'how-ai-is-reshaping-modern-business-operations',
+  'lovableai-the-revolutionary-ai-app-builder-transforming-software-development-in-2025',
+  'ai-agents-the-next-frontier-in-business-automation',
+];
+
 export interface IndexableArticle {
   slug: string;
   author?: string | null;
@@ -47,6 +57,7 @@ const has = (list: readonly string[], value: string | null | undefined) => {
 };
 
 export function isArticleIndexed({ slug, author, category }: IndexableArticle): boolean {
+  if (NOINDEXED_SLUGS.includes(slug)) return false;
   if (INDEXED_SLUGS.includes(slug)) return true;
   return has(INDEXED_AUTHORS, author) && !has(AUTOMATED_CATEGORIES, category);
 }

@@ -78,7 +78,7 @@ const AI_CATEGORIES = [
 
 const COMPLEXITY_LEVELS = ['Beginner', 'Intermediate', 'Advanced', 'Expert'];
 const PRICING_OPTIONS = ['Free', 'Freemium', 'Paid', 'Open Source', 'Enterprise'];
-const STATUS_OPTIONS = ['Active', 'Beta', 'Coming Soon', 'Deprecated', 'Draft'];
+const STATUS_OPTIONS = ['Active', 'Beta', 'Coming Soon', 'Deprecated', 'Hidden', 'Draft'];
 
 export const AIToolsManager: React.FC = () => {
   const confirm = useConfirm();

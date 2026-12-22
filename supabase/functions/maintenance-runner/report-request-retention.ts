@@ -4,8 +4,9 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 
 /**
  * Deletes the addresses reports were sent to, once they are past the period
- * the privacy policy gives. Scorecard results themselves stay: their links are
- * shared, and they hold nothing about a person. A calculator request has no
+ * the privacy policy gives. Scorecard results themselves stay longer (see
+ * scorecard-result-retention.ts): their links are shared, and they hold nothing
+ * about a person. A calculator request has no
  * shared result, so its figures go with the address.
  */
 export async function deleteOldReportRequests(

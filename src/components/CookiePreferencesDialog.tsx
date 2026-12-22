@@ -70,8 +70,9 @@ const CookiePreferencesDialog = ({
             <div>
               <p className="font-semibold text-foreground">Analytics</p>
               <p className="text-sm text-muted-foreground">
-                Google Analytics and our own visit counts help us understand how the site is used so
-                we can improve it. IP addresses are anonymized.
+                Google Analytics, our own visit counts and a visit log help us understand how the
+                site is used so we can improve it and spot bots. We never store your full IP
+                address.
               </p>
             </div>
           </div>

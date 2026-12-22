@@ -8,6 +8,7 @@ import { createEdgeFunctionLogger, type EdgeFunctionLogger } from '../_shared/pr
 import { deleteOldFunnelEvents } from './funnel-retention.ts';
 import { extractUrls, runPool, selectUrlsToCheck } from './link-check.ts';
 import { deleteOldReportRequests } from './report-request-retention.ts';
+import { deleteOldScorecardResults } from './scorecard-result-retention.ts';
 import { deleteOldQuestions } from './ask-dan-retention.ts';
 
 const baseLogger = createEdgeFunctionLogger('maintenance-runner');
@@ -75,6 +76,8 @@ async function runTask(
         status: 'success',
         result: await deleteOldReportRequests(supabase, 'calculator_report_requests'),
       };
+    case 'Scorecard Result Retention':
+      return { status: 'success', result: await deleteOldScorecardResults(supabase) };
     case 'Ask Dan Question Retention':
       return { status: 'success', result: await deleteOldQuestions(supabase) };
     default:

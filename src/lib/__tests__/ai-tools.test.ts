@@ -80,17 +80,17 @@ it('the table accepts the CRMs the site knows', () => {
   expect(allowed('integrates_with')).toHaveLength(CRM_OPTIONS.length);
 });
 
-describe('the seeded drafts', () => {
-  const seed = sql('20261221001502_ai_tools_crm_drafts.sql');
+describe('the seeded tools', () => {
+  const seed = sql('20261221001502_ai_tools_crm_tools.sql');
 
-  it('are unpublished, sourced, and carry no review', () => {
+  it('are published, sourced, and carry no review', () => {
     const rows = seed
       .split('\nVALUES\n')[1]
       .split(/^ {2}\(/m)
       .slice(1);
     expect(rows).toHaveLength(11);
     for (const text of rows) {
-      expect(text).toContain("'Draft', 0,");
+      expect(text).toContain("'Active', 0,");
       expect(text).toMatch(/'https:\/\/[^']+', '2026-12-22'\)/);
     }
     const columns = seed.split('INSERT INTO public.ai_tools')[1].split('VALUES')[0];

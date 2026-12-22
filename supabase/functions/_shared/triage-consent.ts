@@ -1,8 +1,9 @@
 /**
- * Off until Dan agrees to check every read himself: the box promises that he
- * will. Turning it on shows the box on the scorecard and nothing else.
+ * On since 2026-12-22, when Dan agreed to check every read himself, which is
+ * what the box promises. Set it to false to stop offering new ones; requests
+ * already made stay in the admin.
  */
-export const TRIAGE_OFFERED: boolean = false;
+export const TRIAGE_OFFERED: boolean = true;
 
 /**
  * The box a visitor ticks to get a written read of their scorecard result, in
