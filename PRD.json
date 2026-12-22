@@ -1951,8 +1951,8 @@
         "Typecheck, lint and tests pass"
       ],
       "priority": 1,
-      "passes": false,
-      "notes": "This repo is public: details of any open gap go to the owner directly, not here."
+      "passes": true,
+      "notes": "This repo is public: details of any open gap go to the owner directly, not here. Built 2026-12-22 on claude/charming-pascal-lg5h7j. Migrations 20261221000101 (access) and 20261221000102 (12 CRM articles, insert-only). scripts/generate-schema-manifest.mjs builds the expected schema; rerun it after adding a migration. Owner: run scripts/sql/audit-schema-drift.sql before and after applying. It compares structure, not rows."
     },
     {
       "id": "US-123",
@@ -1968,8 +1968,8 @@
         "Typecheck, lint and tests pass"
       ],
       "priority": 1,
-      "passes": false,
-      "notes": "Naming the current employer on /about conflicts with the voice profile's rule, but a work history is a factual record: owner decision, filed as an on-dj issue, not changed here."
+      "passes": true,
+      "notes": "Naming the current employer on /about conflicts with the voice profile's rule, but a work history is a factual record: owner decision, filed as an on-dj issue, not changed here. Built 2026-12-22 on claude/charming-pascal-lg5h7j. Migration 20261221000201. To draft: 3 case studies, 4 FAQs, 7 achievements; unpublished: 2 broken articles; removed: 5 work-experience highlights; retagged: 66 Amazon links in 9 articles. Reasons and prior values are in claims_cleanup_20261221. Owner: restore any figure that has a source. Not checked: whether the linked ASINs exist."
     },
     {
       "id": "US-124",
@@ -1984,8 +1984,8 @@
         "Typecheck, lint and tests pass"
       ],
       "priority": 1,
-      "passes": false,
-      "notes": "It is expected to fail on its first run, until US-122, US-123 and US-125 are live. Scheduled workflows run only from the default branch, so it starts after the merge to main."
+      "passes": true,
+      "notes": "It is expected to fail on its first run, until US-122, US-123 and US-125 are live. Scheduled workflows run only from the default branch, so it starts after the merge to main. Built 2026-12-22 on claude/charming-pascal-lg5h7j. npm run verify:production and .github/workflows/verify-production.yml, daily at 09:17 UTC once on main. Logs and the issue are public, so --public hides table names there. The workflow has not run on GitHub yet; the issue step was tested against a stub."
     },
     {
       "id": "US-125",
@@ -2013,8 +2013,8 @@
         "Component tests cover the in-band and out-of-band branches; typecheck and tests pass"
       ],
       "priority": 21,
-      "passes": false,
-      "notes": "Critic: kept, sources corrected. INSIDEA's Pipedrive audit page books a 30-minute strategy call with a proposal in 48 hours and no published price (https://insidea.com/pipedrive/audit, checked 2026-11-07), which supports 'agencies let you book without writing an email'. The draft's fillthelobby.pages.dev source does not resolve (DNS ENOTFOUND) and the RevPartners claim had no source; both removed. Owner decision needed: which scheduler (Cal.com, Calendly or similar). Size: M. Success metric: booked audit calls per month from /book-audit, and intake completion rate (submissions / views). Baseline is unmeasured today because nothing is recorded. Update 2026-12-21: scheduler default taken so this can be built: profile_settings.calendly_url (already exists, currently null) opens in a new tab after the intake is stored, which needs no third-party script or CSP change. While it is empty the page says Dan will email times. Built together with LEAP-002."
+      "passes": true,
+      "notes": "Critic: kept, sources corrected. INSIDEA's Pipedrive audit page books a 30-minute strategy call with a proposal in 48 hours and no published price (https://insidea.com/pipedrive/audit, checked 2026-11-07), which supports 'agencies let you book without writing an email'. The draft's fillthelobby.pages.dev source does not resolve (DNS ENOTFOUND) and the RevPartners claim had no source; both removed. Owner decision needed: which scheduler (Cal.com, Calendly or similar). Size: M. Success metric: booked audit calls per month from /book-audit, and intake completion rate (submissions / views). Baseline is unmeasured today because nothing is recorded. Update 2026-12-21: scheduler default taken so this can be built: profile_settings.calendly_url (already exists, currently null) opens in a new tab after the intake is stored, which needs no third-party script or CSP change. While it is empty the page says Dan will email times. Built together with LEAP-002. Built 2026-12-22 on claude/charming-pascal-lg5h7j. /book-audit, submit-audit-request, migration 20261221000301. The scheduler link needs profile_settings.calendly_url (https); until it is set the page says the times will come by email. Every Book an audit button now opens /book-audit."
     },
     {
       "id": "LEAP-002",
@@ -2029,8 +2029,8 @@
         "A Deno test proves a submission writes a row; a component test proves LiveActivityFeed renders a new contact_submissions row; component tests cover each ctaKind; typecheck and tests pass"
       ],
       "priority": 22,
-      "passes": false,
-      "notes": "Critic: the draft's LEAP-006 (article CTA block, size S) was wiring that only matters with attribution behind it, so it is merged here and its slot replaced. Competitive rationale is the site's own thesis more than any competitor: AI_CRM_AUTOMATION_STRATEGY.md section 13 names 'audit inquiries' as 'the only number that pays', and today it cannot be counted. The ColdIQ and superdupr links in the draft were not checked by the critic and are dropped as support. Size: M. Success metric: share of inbound leads with a known source (target 90%+), and leads per month by originating article slug. Update 2026-12-21: confirmed send-contact-email still stores nothing. Articles now end in an audit card, so the ctaKind work extends that block instead of adding a second one."
+      "passes": true,
+      "notes": "Critic: the draft's LEAP-006 (article CTA block, size S) was wiring that only matters with attribution behind it, so it is merged here and its slot replaced. Competitive rationale is the site's own thesis more than any competitor: AI_CRM_AUTOMATION_STRATEGY.md section 13 names 'audit inquiries' as 'the only number that pays', and today it cannot be counted. The ColdIQ and superdupr links in the draft were not checked by the critic and are dropped as support. Size: M. Success metric: share of inbound leads with a known source (target 90%+), and leads per month by originating article slug. Update 2026-12-21: confirmed send-contact-email still stores nothing. Articles now end in an audit card, so the ctaKind work extends that block instead of adding a second one. Built 2026-12-22 on claude/charming-pascal-lg5h7j. Lead is stored before mail; admin Leads tab lists both tables with stage and source. First-touch data survives a reload only with analytics consent, because the privacy policy promises that."
     },
     {
       "id": "LEAP-003",
@@ -2046,8 +2046,8 @@
         "The landing page is prerendered by scripts/prerender.mjs, listed in llms.txt and sitemap.xml, and added to e2e/public/accessibility.spec.ts with zero serious or critical violations; typecheck passes"
       ],
       "priority": 23,
-      "passes": false,
-      "notes": "Critic: route changed from the draft's /crm-audit to the path the strategy doc already fixed. Strategy section 11.1 says gated-first tools do not get cited or linked, so the answer stays ungated. INSIDEA source checked 2026-11-07 (https://insidea.com/pipedrive/audit: call first, no price). The brixongroup conversion benchmark is vendor content and is not relied on. Size: L. Success metric: completions per month, email capture rate on completion, and share of audit_requests carrying a result id. Update 2026-12-21: wave 2: depends on audit_requests (LEAP-001), noindex support (LEAP-004) and the consent columns (LEAP-007)."
+      "passes": true,
+      "notes": "Critic: route changed from the draft's /crm-audit to the path the strategy doc already fixed. Strategy section 11.1 says gated-first tools do not get cited or linked, so the answer stays ungated. INSIDEA source checked 2026-11-07 (https://insidea.com/pipedrive/audit: call first, no price). The brixongroup conversion benchmark is vendor content and is not relied on. Size: L. Success metric: completions per month, email capture rate on completion, and share of audit_requests carrying a result id. Update 2026-12-21: wave 2: depends on audit_requests (LEAP-001), noindex support (LEAP-004) and the consent columns (LEAP-007). Built 2026-12-22 on claude/charming-pascal-lg5h7j. supabase/functions/_shared/scorecard.ts scores on both sides; the server recomputes. Migration 20261221000501. Differs from the AC: the report email is transactional, its address sits in crm_audit_report_requests, and the unticked box starts the normal double opt-in with source scorecard. No retention rule yet for results or report addresses."
     },
     {
       "id": "LEAP-004",
@@ -2064,7 +2064,7 @@
       ],
       "priority": 24,
       "passes": false,
-      "notes": "Critic: kept and widened. The draft treated this as a navigation cleanup (size S); the voice-profile conflict makes it the gate for every copy check in LEAP-005, LEAP-007, LEAP-011 and LEAP-014. AI_CRM_AUTOMATION_STRATEGY.md section 15 says to keep /projects and /ai-tools as secondary surfaces, so /ai-tools goes to LEAP-015 (refocus) rather than removal by default. The Nick Saraev 'commoditized' link was not checked and is dropped as support. Size: M (mostly owner decisions). Success metric: share of indexed pages on CRM topics, and Search Console impressions for 'AI CRM automation consultant' queries. Update 2026-12-21: provisional defaults, for the owner to confirm: audience stays 5-50 seat revenue teams, since the live site already sells to them; nothing is removed or redirected; /ai-tools and /showcase stay as they are until LEAP-015. The live corpus is 12 CRM articles against 155 others, 38 of them with '2024' in the title. The hub voice file is in another repo and is not changed here."
+      "notes": "Critic: kept and widened. The draft treated this as a navigation cleanup (size S); the voice-profile conflict makes it the gate for every copy check in LEAP-005, LEAP-007, LEAP-011 and LEAP-014. AI_CRM_AUTOMATION_STRATEGY.md section 15 says to keep /projects and /ai-tools as secondary surfaces, so /ai-tools goes to LEAP-015 (refocus) rather than removal by default. The Nick Saraev 'commoditized' link was not checked and is dropped as support. Size: M (mostly owner decisions). Success metric: share of indexed pages on CRM topics, and Search Console impressions for 'AI CRM automation consultant' queries. Update 2026-12-21: provisional defaults, for the owner to confirm: audience stays 5-50 seat revenue teams, since the live site already sells to them; nothing is removed or redirected; /ai-tools and /showcase stay as they are until LEAP-015. The live corpus is 12 CRM articles against 155 others, 38 of them with '2024' in the title. The hub voice file is in another repo and is not changed here. Built 2026-12-22 on claude/charming-pascal-lg5h7j. Built except the owner decision in the first AC. Rule: src/lib/indexing.ts (author Dan Pearson, minus the categories the generators write). Sitemap 296 to 59 URLs, 21 articles indexed. Surfaces: /ai-tools and /showcase keep until LEAP-015; affiliate articles noindex; legacy redirects keep; marked remove: none. Suggested: also drop the three 2025 AI pieces under Dan's byline, which alone keep the ai-automation and machine-learning hubs indexed."
     },
     {
       "id": "LEAP-005",
@@ -2112,8 +2112,8 @@
         "Deno tests cover opt-in, unsubscribe and the unknown-basis refusal; typecheck passes"
       ],
       "priority": 27,
-      "passes": false,
-      "notes": "Critic: the '5,000-subscriber' figure for Jeff Ignacio is not on the cited page (https://revengine.substack.com/about, checked 2026-11-07; it states paid membership, the course and coaching, no count) and is removed. Hub rule 29 (a subscriber is a consent record) and rule 30 (lifecycle mail never shares the outreach sender) apply. Copy depends on LEAP-004's voice decision. Size: L. Success metric: confirmed subscribers, issue open rate, and audit bookings with source=newsletter. Update 2026-12-21: double opt-in, confirmed_at and unsubscribed_at already shipped in US-107; what remains is source and consent_basis, issues, the composer and the nurture sequence. Sending is off until the owner turns it on, and no send happens during the build."
+      "passes": true,
+      "notes": "Critic: the '5,000-subscriber' figure for Jeff Ignacio is not on the cited page (https://revengine.substack.com/about, checked 2026-11-07; it states paid membership, the course and coaching, no count) and is removed. Hub rule 29 (a subscriber is a consent record) and rule 30 (lifecycle mail never shares the outreach sender) apply. Copy depends on LEAP-004's voice decision. Size: L. Success metric: confirmed subscribers, issue open rate, and audit bookings with source=newsletter. Update 2026-12-21: double opt-in, confirmed_at and unsubscribed_at already shipped in US-107; what remains is source and consent_basis, issues, the composer and the nurture sequence. Sending is off until the owner turns it on, and no send happens during the build. Built 2026-12-22 on claude/charming-pascal-lg5h7j. Migration 20261221000401, newsletter-send, admin composer, three nurture emails. Off unless NEWSLETTER_SEND_ENABLED is exactly 'true' and NEWSLETTER_POSTAL_ADDRESS is set. Existing single opt-in rows are marked legacy_single_opt_in and left out by default. Cold outreach must never use the noreply@danpearson.net sender. Open rate is not measured. The signup form still promises no more than twice a month, so a weekly issue needs that copy changed."
     },
     {
       "id": "LEAP-008",
@@ -2144,8 +2144,8 @@
         "Deno and Vitest tests pass; typecheck passes"
       ],
       "priority": 29,
-      "passes": false,
-      "notes": "Critic: the 'read-only funnel endpoint the hub can consume' AC was invented and is replaced with an honest statement of the seam (hub rule 8: a seam with no executor). Size: M. Success metric: every funnel step reports a count for the last 30 days, and the hub follow-up is filed. Update 2026-12-21: wave 2. Must also count the built-in CRM articles: increment_article_view updates public.articles by slug and none of the 12 has a row, so every view of the best content is lost."
+      "passes": true,
+      "notes": "Critic: the 'read-only funnel endpoint the hub can consume' AC was invented and is replaced with an honest statement of the seam (hub rule 8: a seam with no executor). Size: M. Success metric: every funnel step reports a count for the last 30 days, and the hub follow-up is filed. Update 2026-12-21: wave 2. Must also count the built-in CRM articles: increment_article_view updates public.articles by slug and none of the 12 has a row, so every view of the best content is lost. Built 2026-12-22 on claude/charming-pascal-lg5h7j. Migration 20261221000601, track-event, admin funnel under the lead list. Only visitors who accept analytics are counted. Vocabulary lives in supabase/functions/_shared/funnel-events.ts because the edge image ships only that folder. Hub follow-up, still open: add posthog-js with ANALYTICS_TOKEN_DANPEARSON and declare activationEvent for danpearson in hub/projects.json, or build a hub reader for funnel_events; until then the hub's danpearson funnel is a named gap."
     },
     {
       "id": "LEAP-010",
