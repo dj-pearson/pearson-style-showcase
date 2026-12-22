@@ -11,6 +11,7 @@ import {
 import { assertEquals } from '../test-asserts.ts';
 
 const CALL = normalizeTranscript(`Ana Ruiz: We could sign on March 3rd if legal is done.
+Sam Lee: So the plan is that we sign on March 5th, all of it.
 Sam Lee: And the price is $42,000 per year, yes?
 Ana Ruiz: The quote says $42,000 per year. I'm Ana Ruiz, head of sales.
 Sam Lee: Let's meet again on February 12th.
@@ -52,13 +53,13 @@ Deno.test('a quote that is not in the transcript never becomes a value', () => {
 
 Deno.test('a real quote gives the value it holds, not one the model adds', () => {
   const record = check({
-    close_date: 'We could sign on March 3rd',
+    close_date: 'we sign on March 5th',
     amount: 'The quote says $42,000 per year',
     objections: ['My concern is the migration.'],
     contacts: [{ name: 'Ana Ruiz', role: 'chief executive', quote: "I'm Ana Ruiz, head of sales" }],
   });
-  assertEquals(record.close_date.value, '2027-03-03');
-  assertEquals(cited(record.close_date), 'We could sign on March 3rd if legal is done.');
+  assertEquals(record.close_date.value, '2027-03-05');
+  assertEquals(cited(record.close_date), 'So the plan is that we sign on March 5th, all of it.');
   assertEquals(record.amount.value, '$42,000 per year');
   assertEquals(record.objections[0].value, 'My concern is the migration.');
   // The person is there; the job title is not.
@@ -70,6 +71,7 @@ Deno.test('a real quote that does not support the field is dropped', () => {
   for (const close_date of [
     "Let's meet again on February 12th", // A meeting.
     'sign the contract by January 15th', // The words before it are "We can't".
+    'We could sign on March 3rd', // On a condition.
     'My concern is the migration.', // No date.
   ]) {
     assertEquals(check({ close_date }).close_date, blank('support'));
