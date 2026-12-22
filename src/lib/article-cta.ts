@@ -1,5 +1,5 @@
 import { CRM_ARTICLE_INDEX, type CtaKind } from '@/content/crm-article-index.generated';
-import { SCORECARD_PATH, SERVICE_TIERS } from '@/lib/crm-automation';
+import { CALCULATOR_PATH, SCORECARD_PATH, SERVICE_TIERS } from '@/lib/crm-automation';
 import type { FunnelCta } from '../../supabase/functions/_shared/funnel-events.ts';
 
 /**
@@ -34,15 +34,18 @@ const SCORECARD: LinkCta = {
   href: SCORECARD_PATH,
 };
 
-/**
- * calculator has no page yet (LEAP-005), so it shows the audit card. Give it
- * its own card here when its page ships.
- */
+const CALCULATOR: LinkCta = {
+  kind: 'link',
+  text: 'What does typing into the CRM cost your team a year? Work it out from your own seats and hours, next to what the AI tiers cost. Free, no email needed.',
+  label: 'Run your numbers',
+  href: CALCULATOR_PATH,
+};
+
 const CTA_BY_KIND: Record<CtaKind, ArticleCtaContent> = {
   'book-audit': BOOK_AUDIT,
   newsletter: { kind: 'newsletter' },
   scorecard: SCORECARD,
-  calculator: BOOK_AUDIT,
+  calculator: CALCULATOR,
 };
 
 /** Database articles have no ctaKind: CRM ones get the audit, the rest the newsletter. */

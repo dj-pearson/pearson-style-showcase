@@ -70,6 +70,18 @@ test.describe('prerendered HTML without JavaScript', () => {
     );
   });
 
+  test('the calculator page has the formula and dated, sourced prices', async ({ page }) => {
+    const response = await page.goto('/tools/crm-automation-roi-calculator');
+    expect(response?.status()).toBe(200);
+    await expect(page.locator('h1')).toHaveText('What does manual CRM entry cost you?');
+    await expect(page.getByText('$220,800 a year')).toBeVisible();
+    await expect(page.locator('main a[href="https://www.gohighlevel.com/pricing"]')).toBeVisible();
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      'href',
+      'https://danpearson.net/tools/crm-automation-roi-calculator'
+    );
+  });
+
   test('an article ends with its call to action', async ({ page }) => {
     await page.goto(`/news/${ARTICLE_SLUG}`);
     await expect(

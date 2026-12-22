@@ -56,6 +56,7 @@ const {
   BookAudit,
   CrmScorecard,
   CrmScorecardResult,
+  CrmCostCalculator,
   AdminLogin,
   AdminDashboard,
   NotFound,
@@ -159,6 +160,10 @@ const App = () => (
                   <Route
                     path="/tools/crm-automation-scorecard/r/:id"
                     element={<CrmScorecardResult />}
+                  />
+                  <Route
+                    path="/tools/crm-automation-roi-calculator"
+                    element={<CrmCostCalculator />}
                   />
                   <Route path="/search" element={<Search />} />
                   {/* Public system status page (no auth required) */}

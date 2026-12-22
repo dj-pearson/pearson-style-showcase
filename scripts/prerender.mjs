@@ -94,6 +94,7 @@ async function loadPrerenderHelpers() {
         "export { articleCta } from '@/lib/article-cta';",
         "export { NEWSLETTER_PITCH } from '@/lib/newsletter-pitch';",
         "export { CHECK_GROUPS, SCORECARD_QUESTIONS, SCORING_RULES } from '@/lib/scorecard';",
+        "export { citedTiers, CRM_AI_PRICES, FORMULA, priceText, UNCONFIRMED_NOTE } from '@/lib/roi-calculator';",
       ].join('\n'),
       resolveDir: process.cwd(),
       loader: 'ts',
@@ -884,6 +885,21 @@ function staticRouteExtras(route, { articlePages, topicHubs }) {
         ${helpers.SCORING_RULES.map(({ rung, needs }) => `<dt>Rung ${rung}: ${escapeHtml(crm.PIPELINE_AUTOMATION_LADDER[rung].name)}</dt><dd>${escapeHtml(needs)}</dd>`).join('\n        ')}
       </dl>
       <p><a href="/ai-crm-automation">The Pipeline Automation Ladder and the full audit</a></p>`;
+    case crm.CALCULATOR_PATH:
+      return `<h2>The formula</h2>
+      <p>${escapeHtml(helpers.FORMULA)}</p>
+      <h2>What the AI tiers cost</h2>
+      <p>Read on each vendor's own page on ${helpers.CRM_AI_PRICES.asOf}. ${escapeHtml(helpers.UNCONFIRMED_NOTE)}</p>
+      <ul>
+        ${helpers
+          .citedTiers()
+          .map(
+            (tier) =>
+              `<li>${escapeHtml(tier.name)}: ${escapeHtml(helpers.priceText(tier))} (${escapeHtml(tier.billing)}). ${escapeHtml(tier.note)} <a href="${tier.price.sourceUrl}">Source for the price</a>${tier.oneOff ? `, <a href="${tier.oneOff.sourceUrl}">source for the one-off fee</a>` : ''}</li>`
+          )
+          .join('\n        ')}
+      </ul>
+      <p><a href="/news/what-crm-automation-costs">What a CRM automation project costs</a></p>`;
     default:
       return '';
   }

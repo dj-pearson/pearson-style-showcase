@@ -8,15 +8,34 @@ import { invokeEdgeFunction } from '@/lib/edge-functions';
 import { logger } from '@/lib/logger';
 import { NEWSLETTER_PITCH } from '@/lib/newsletter-pitch';
 import { validateEmail } from '@/lib/security';
+import type { NewsletterSource } from '../../../supabase/functions/_shared/newsletter-consent.ts';
 import { REPORT_REQUEST_RETENTION_DAYS } from '../../../supabase/functions/_shared/retention.ts';
 
 type Newsletter = 'not asked' | 'confirm' | 'already' | 'failed';
 
+interface ReportFormProps {
+  /** The edge function that sends it, and its body without the address. */
+  endpoint: string;
+  request: Record<string, unknown>;
+  source: NewsletterSource;
+  heading?: string;
+  intro?: string;
+  /** What is kept and why, shown under the button. */
+  consent?: string;
+}
+
 /**
- * Emails the report for a saved result. The newsletter box is a separate
+ * Emails a report the visitor is looking at. The newsletter box is a separate
  * request: it starts the usual double opt-in, and only when it is ticked.
  */
-const ReportForm = ({ resultId }: { resultId: string }) => {
+const ReportForm = ({
+  endpoint,
+  request,
+  source,
+  heading = 'Email yourself the full report',
+  intro = "It has everything on this page, plus what to do about each check that isn't at the top. One email, and it doesn't put you on a list.",
+  consent = `I keep the address and the time for ${REPORT_REQUEST_RETENTION_DAYS} days so the form can't be used to spam people.`,
+}: ReportFormProps) => {
   const id = useId();
   const [email, setEmail] = useState('');
   const [newsletter, setNewsletter] = useState(false);
@@ -39,10 +58,10 @@ const ReportForm = ({ resultId }: { resultId: string }) => {
 
   const subscribe = async (address: string): Promise<Newsletter> => {
     const { data, error } = await invokeEdgeFunction<{ status?: string }>('newsletter-signup', {
-      body: { email: address, source: 'scorecard' },
+      body: { email: address, source },
     });
     if (error) {
-      logger.error('Newsletter signup from the scorecard failed:', error);
+      logger.error('Newsletter signup from the report form failed:', error);
       return 'failed';
     }
     if (data?.status === 'already_subscribed') return 'already';
@@ -60,10 +79,10 @@ const ReportForm = ({ resultId }: { resultId: string }) => {
     }
     setFailed(false);
     setSending(true);
-    const { data, error } = await invokeEdgeFunction<{ status?: string }>('crm-scorecard', {
-      body: { action: 'report', result_id: resultId, email: address },
+    const { data, error } = await invokeEdgeFunction<{ status?: string }>(endpoint, {
+      body: { ...request, email: address },
     });
-    if (error) logger.error('Scorecard report failed:', error);
+    if (error) logger.error('Sending the report failed:', error);
     // A TypeError is fetch losing the connection, perhaps after the request
     // arrived. Any other error is the server saying it did not send.
     if (error && !(error instanceof TypeError)) {
@@ -87,7 +106,7 @@ const ReportForm = ({ resultId }: { resultId: string }) => {
         tabIndex={-1}
         className="text-xl sm:text-2xl font-bold text-foreground focus:outline-none"
       >
-        Email yourself the full report
+        {heading}
       </h2>
       {/* Always in the page, so the change is announced. */}
       <div role="status" className="space-y-2 text-base leading-relaxed empty:hidden">
@@ -129,10 +148,7 @@ const ReportForm = ({ resultId }: { resultId: string }) => {
       )}
       {!sent && (
         <form onSubmit={onSubmit} noValidate className="space-y-4">
-          <p className="text-base leading-relaxed text-muted-foreground">
-            It has everything on this page, plus what to do about each check that isn&apos;t at the
-            top. One email, and it doesn&apos;t put you on a list.
-          </p>
+          <p className="text-base leading-relaxed text-muted-foreground">{intro}</p>
           <div>
             <label htmlFor={`${id}-email`} className="block text-base font-semibold mb-2">
               Email address
@@ -180,8 +196,7 @@ const ReportForm = ({ resultId }: { resultId: string }) => {
             {sending ? 'Sending...' : 'Send the report'}
           </Button>
           <p className="text-sm text-muted-foreground">
-            I keep the address and the time for {REPORT_REQUEST_RETENTION_DAYS} days so the form
-            can&apos;t be used to spam people. See the{' '}
+            {consent} See the{' '}
             <Link to="/privacy" className="text-primary underline underline-offset-2">
               Privacy Policy
             </Link>

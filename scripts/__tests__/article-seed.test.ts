@@ -7,6 +7,14 @@ const GENERATOR = 'scripts/generate-article-seed.mjs';
 const MIGRATIONS_DIR = 'supabase/migrations';
 
 /**
+ * Both seeds checked here have shipped, so they are compared with the articles
+ * as they were then (scripts/data/crm-articles-as-of). What was edited since
+ * reaches the table through the update migrations, which
+ * article-content-update.test.ts compares with content/crm as it is now.
+ */
+const AS_OF = '20261221000102';
+
+/**
  * The newest generated seed migration. Resolved rather than hardcoded: the
  * generator always emits every article in content/crm, so adding an article
  * means writing a new migration, and a pinned filename would fail this test on
@@ -28,10 +36,11 @@ const MIGRATION = join(
  * migration was generated from it. That has silently desynced the two twice
  * already, so the invariant is asserted here rather than remembered.
  *
- * If this fails: `node scripts/generate-article-seed.mjs > <migration>`.
+ * If this fails because an article changed: the seed has shipped, so leave it
+ * and follow "To correct an article again" in generate-article-content-update.mjs.
  */
 describe('article seed migration', () => {
-  const generated = execFileSync('node', [GENERATOR], { encoding: 'utf8' });
+  const generated = execFileSync('node', [GENERATOR, 'seed', AS_OF], { encoding: 'utf8' });
 
   it('matches the committed migration', () => {
     // Compare on normalized newlines: git checks the .sql out as CRLF on
@@ -43,7 +52,7 @@ describe('article seed migration', () => {
   });
 
   it('is idempotent - regenerating produces identical output', () => {
-    expect(execFileSync('node', [GENERATOR], { encoding: 'utf8' })).toBe(generated);
+    expect(execFileSync('node', [GENERATOR, 'seed', AS_OF], { encoding: 'utf8' })).toBe(generated);
   });
 
   it('guards against duplicate rows on re-run', () => {
@@ -69,7 +78,7 @@ describe('article seed migration', () => {
 describe('missing CRM articles migration', () => {
   const NAME = '20261221000102_restore_missing_crm_articles.sql';
   const generate = (mode: string) =>
-    execFileSync('node', [GENERATOR, mode], { encoding: 'utf8' }).replace(/\r\n/g, '\n');
+    execFileSync('node', [GENERATOR, mode, AS_OF], { encoding: 'utf8' }).replace(/\r\n/g, '\n');
   const committed = (...path: string[]) =>
     readFileSync(join(MIGRATIONS_DIR, ...path), 'utf8').replace(/\r\n/g, '\n');
   const frontmatter = readdirSync('content/crm').map((file) =>

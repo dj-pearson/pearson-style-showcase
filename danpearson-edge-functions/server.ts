@@ -101,6 +101,8 @@ const PUBLIC_FUNCTIONS = new Set([
   'submit-audit-request',
   // The free scorecard: saves a result, reads one by its id, emails a report.
   'crm-scorecard',
+  // Emails the cost calculator's figures.
+  'crm-roi-report',
   'receive-email',
   'email-webhook-receiver',
 ]);

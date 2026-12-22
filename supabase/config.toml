@@ -235,6 +235,9 @@ verify_jwt = false
 [functions.crm-scorecard]
 verify_jwt = false
 
+[functions.crm-roi-report]
+verify_jwt = false
+
 [functions.generate-ai-article]
 verify_jwt = true
 

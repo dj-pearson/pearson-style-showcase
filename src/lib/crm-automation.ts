@@ -122,6 +122,9 @@ export interface AuditCheck {
 /** The free self-serve version of the audit below. */
 export const SCORECARD_PATH = '/tools/crm-automation-scorecard';
 
+/** What manual CRM entry costs a year, beside what the AI tiers cost. */
+export const CALCULATOR_PATH = '/tools/crm-automation-roi-calculator';
+
 /**
  * The 12-Point CRM Automation Audit. Published openly on purpose: the scoring
  * and the remediation are the product, the checklist is the marketing.

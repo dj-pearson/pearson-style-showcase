@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { Github, Linkedin, Mail } from 'lucide-react';
 import { useProfileSettings } from '@/hooks/useProfileSettings';
 import { openCookiePreferences } from '@/lib/cookie-preferences';
-import { SCORECARD_PATH } from '@/lib/crm-automation';
+import { CALCULATOR_PATH, SCORECARD_PATH } from '@/lib/crm-automation';
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();
@@ -34,6 +34,7 @@ const Footer = () => {
     { name: 'News', href: '/news' },
     { name: 'AI Tools', href: '/ai-tools' },
     { name: 'CRM Scorecard', href: SCORECARD_PATH },
+    { name: 'CRM Cost Calculator', href: CALCULATOR_PATH },
     { name: 'Connect', href: '/connect' },
     { name: 'FAQ', href: '/faq' },
   ];

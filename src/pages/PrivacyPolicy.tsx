@@ -63,6 +63,13 @@ const PrivacyPolicy = () => {
             {REPORT_REQUEST_RETENTION_DAYS} days.
           </li>
           <li>
+            <strong>CRM cost calculator requests:</strong> the calculator runs in your browser and
+            sends us nothing. If you ask for the figures by email, we store the address you give,
+            the seats, hours, hourly cost, and CRM you entered, the consent text you were shown,
+            when you asked, and whether it was sent. This is deleted after{' '}
+            {REPORT_REQUEST_RETENTION_DAYS} days.
+          </li>
+          <li>
             <strong>Where a request came from:</strong> when you submit the contact or audit form,
             the page and link you used to reach it, the first page of your visit, the website that
             referred you, any campaign tags in the link you followed, and your browser type.
@@ -80,11 +87,11 @@ const PrivacyPolicy = () => {
             <strong>Our own visit counts:</strong> with the same consent, we also record in our own
             database which article you read, which of our main buttons and links you use and the
             page each was on, that you started or finished the CRM scorecard and the rung you got,
-            that you opened the booking calendar, and that you sent the contact, audit, or
-            newsletter form. Each record has the day and a random number that your browser forgets
-            when you close the tab. It has no name, email, or IP address, and we don&apos;t connect
-            it to anything you send us. If the page was a scorecard result, we leave out which
-            result it was.
+            that you used the CRM cost calculator (never what you typed into it), that you opened
+            the booking calendar, and that you sent the contact, audit, or newsletter form. Each
+            record has the day and a random number that your browser forgets when you close the tab.
+            It has no name, email, or IP address, and we don&apos;t connect it to anything you send
+            us. If the page was a scorecard result, we leave out which result it was.
           </li>
           <li>
             <strong>Diagnostic data:</strong> with your consent, error reports and limited
@@ -117,9 +124,9 @@ const PrivacyPolicy = () => {
             your consent and our legitimate interest in replying to you.
           </li>
           <li>
-            <strong>To email the scorecard report</strong> you ask for, once — legal basis: your
-            request. We keep the record to limit misuse of the form, which is our legitimate
-            interest. Asking for a report does not subscribe you to anything.
+            <strong>To email the scorecard report or calculator figures</strong> you ask for, once —
+            legal basis: your request. We keep the record to limit misuse of the form, which is our
+            legitimate interest. Asking for a report does not subscribe you to anything.
           </li>
           <li>
             <strong>To send newsletters</strong> you subscribe to — legal basis: your consent. You
@@ -176,7 +183,7 @@ const PrivacyPolicy = () => {
           </li>
           <li>
             <strong>Email delivery providers</strong> — to send contact replies, scorecard reports,
-            and newsletters.
+            calculator figures, and newsletters.
           </li>
         </ul>
         <p>
@@ -198,10 +205,10 @@ const PrivacyPolicy = () => {
           We keep personal information only as long as necessary for the purposes above: contact
           messages are retained while we correspond and for a reasonable period afterward;
           newsletter data until you unsubscribe; scorecard results until you send us the link and
-          ask us to delete it; scorecard report requests for {REPORT_REQUEST_RETENTION_DAYS} days;
-          our own visit counts for {FUNNEL_RETENTION_MONTHS} months; and other analytics/diagnostic
-          data for a limited period per the provider's default retention. We delete or anonymize
-          data when it is no longer needed.
+          ask us to delete it; scorecard report and calculator requests for{' '}
+          {REPORT_REQUEST_RETENTION_DAYS} days; our own visit counts for {FUNNEL_RETENTION_MONTHS}{' '}
+          months; and other analytics/diagnostic data for a limited period per the provider's
+          default retention. We delete or anonymize data when it is no longer needed.
         </p>
       </LegalSection>
 
