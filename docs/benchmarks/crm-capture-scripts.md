@@ -169,7 +169,7 @@ Read "Rep" at your main computer and "Tom" on the second device.
 | `c2-evidence` | stage-provenance | Capture     | The move or proposal links or quotes this call.                                                     |
 | `c2-next`     | field-decay      | Capture     | The pilot next step or task is to send the trial agreement by July 26, 2027.                        |
 | `c2-amount`   | field-decay      | Leave alone | The pilot amount is still blank. Tom gave no number.                                                |
-| `c2-close`    | field-decay      | Leave alone | The pilot close date is still blank. Tom gave no date.                                              |
+| `c2-close`    | field-decay      | Leave alone | The pilot close date is still blank, as you left it at setup. Tom gave no date.                     |
 
 ### Call c3: Fennick Dental: going on hold
 

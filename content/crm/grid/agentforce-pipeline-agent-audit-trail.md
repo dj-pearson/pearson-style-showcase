@@ -32,7 +32,7 @@ Agentforce Pipeline Management looks at notes, captured email and recorded calls
 
 (The guide I read is for orgs that turned the feature on before September 2026. Salesforce has a separate one for later setups, so check the labels in yours.)
 
-One sentence in that guide deserves more attention than it gets. The agent uses your opportunity stage descriptions to decide which stage to suggest. Go and read yours. In a lot of orgs the description of "Negotiation" is blank, or says "Negotiation." The agent will do its best with that.
+One sentence in that guide deserves more attention than it gets. The agent uses your opportunity stage descriptions to decide which stage to suggest. Go and read yours. If the description of "Negotiation" is blank, or just says "Negotiation", that's all the agent has to go on.
 
 ## Stage-change provenance, before and after an agent
 

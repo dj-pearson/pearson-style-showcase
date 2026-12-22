@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Cookie } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -9,6 +9,7 @@ import {
   getStoredConsent,
   hasStoredConsent,
 } from '@/lib/consent';
+import { toast } from '@/hooks/use-toast';
 import { useDeferredComponent } from '@/hooks/useDeferredComponent';
 import { OPEN_PREFERENCES_EVENT } from '@/lib/cookie-preferences';
 
@@ -43,7 +44,16 @@ const CookieConsentBanner = () => {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [analytics, setAnalytics] = useState(false);
   const [functional, setFunctional] = useState(false);
-  const PreferencesDialog = useDeferredComponent(loadPreferencesDialog, dialogOpen);
+  // Closing it lets the next click try again.
+  const onDialogFailed = useCallback(() => {
+    setDialogOpen(false);
+    toast({
+      title: "Cookie preferences didn't load",
+      description: 'Check your connection, reload the page and try again.',
+      variant: 'destructive',
+    });
+  }, []);
+  const PreferencesDialog = useDeferredComponent(loadPreferencesDialog, dialogOpen, onDialogFailed);
   const bannerRef = useRef<HTMLDivElement>(null);
 
   // Decide initial visibility after mount (avoids SSR/hydration mismatch and

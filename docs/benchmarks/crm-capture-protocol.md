@@ -23,7 +23,7 @@ Files:
 Do this the same way in every one.
 
 1. Start the trial with the rep mailbox. Write the tier's exact name in `tier`, what it costs in `price`, and the pricing page in `pricingUrl`.
-2. Create the four stages, three contacts and four deals from the scripts file. Type them exactly.
+2. Create the four stages, three contacts and four deals from the scripts file. Type them exactly. Then open each deal that has no close date in the scripts file and clear any date the CRM filled in by itself. HubSpot [sets one](https://knowledge.hubspot.com/properties/hubspots-default-deal-properties) on new deals. If it can't be cleared, mark `c2-close` as `notTested` and say why.
 3. Check that Priya, Tom and Lena are three separate contacts. If the CRM ignores the part after the plus and merges them, use a separate free mailbox for each person instead, in every CRM.
 4. Connect the rep mailbox, its calendar and Zoom.
 5. Switch on every capture feature the tier includes: call recording and notes, email sync, field updates, stage suggestions, contact creation. Leave the default wording. Write what you switched on in `setup`.

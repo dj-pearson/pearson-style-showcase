@@ -1,5 +1,5 @@
 ---
-title: 'HubSpot Has a Listings Object. Most Agents Are Still Typing Addresses'
+title: 'HubSpot Has a Listings Object. Stop Making Agents Type Addresses'
 slug: hubspot-listings-object-real-estate
 category: CRM
 ctaKind: book-audit
@@ -22,9 +22,9 @@ published_at: 2026-12-22
 author: Dan Pearson
 ---
 
-**You can learn what a buyer wants by making an agent fill in eleven fields, or by recording which six houses they asked to see. HubSpot is set up for the second, and most real estate teams build the first.** The property details already exist. Typing them onto the person is wasted work.
+**You can learn what a buyer wants by making an agent fill in eleven fields, or by recording which six houses they asked to see. HubSpot is set up for the second, so don't build the first.** The property details already exist. Typing them onto the person is wasted work.
 
-## The object most real estate accounts never turn on
+## The object that ships switched off
 
 HubSpot's object list includes Listings, [described as information about a particular property or unit to be bought, sold or rented](https://knowledge.hubspot.com/records/understand-objects). It's off by default. A Super Admin activates it in the data model tool, and HubSpot's page on the object library says that's open to all products and plans.
 

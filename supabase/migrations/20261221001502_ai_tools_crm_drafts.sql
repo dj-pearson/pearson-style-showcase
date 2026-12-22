@@ -10,9 +10,33 @@
 -- the vendor page says the tool puts records into the CRM or cleans them,
 -- adjacent when it does another sales job and connects to the CRM.
 --
--- Safe to re-run: a slug that exists is left alone.
+-- Safe to re-run: if any of the eleven is still in the table, by its source
+-- page, nothing is inserted. So a draft the owner rejected (which deletes it)
+-- stays gone and one whose slug they changed is not added twice. Only if all
+-- eleven were rejected would a second run bring them back, as drafts.
 
 BEGIN;
+
+DO $$
+BEGIN
+  IF EXISTS (
+    SELECT 1 FROM public.ai_tools
+    WHERE source_url IN (
+      'https://www.fathom.ai/integrations',
+      'https://www.avoma.com/integrations',
+      'https://fireflies.ai/integrations/crm',
+      'https://tldv.io/integrations/',
+      'https://grain.com/',
+      'https://www.weflow.ai/',
+      'https://www.scratchpad.com/',
+      'https://dedupely.com/',
+      'https://www.insycle.com/',
+      'https://www.momentum.io/integration',
+      'https://www.apollo.io/product/integrations'
+    )
+  ) THEN
+    RETURN;
+  END IF;
 
 INSERT INTO public.ai_tools
   (slug, title, category, description, link, status, sort_order,
@@ -74,5 +98,7 @@ VALUES
    'adjacent', ARRAY['hubspot', 'salesforce', 'pipedrive', 'zoho'],
    'https://www.apollo.io/product/integrations', '2026-12-22')
 ON CONFLICT (slug) DO NOTHING;
+END
+$$;
 
 COMMIT;

@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, render, screen } from '@testing-library/react';
+import { lazy } from 'react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import LazySection from '../LazySection';
 
@@ -89,5 +90,21 @@ describe('LazySection', () => {
   it('ignores a hash aimed at some other section', () => {
     renderAt('/#newsletter', { id: 'authority', anchorIds: ['authority-heading'] });
     expect(screen.queryByText('section body')).not.toBeInTheDocument();
+  });
+
+  it('leaves out a section whose chunk fails, and keeps the page', async () => {
+    const Broken = lazy(() => Promise.reject(new Error('Failed to fetch module')));
+    const quiet = vi.spyOn(console, 'error').mockImplementation(() => {});
+    render(
+      <MemoryRouter initialEntries={['/#broken']}>
+        <p>the article</p>
+        <LazySection id="broken" reserveClassName="min-h-10">
+          <Broken />
+        </LazySection>
+      </MemoryRouter>
+    );
+    await waitFor(() => expect(document.querySelector('#broken')).toBeEmptyDOMElement());
+    expect(screen.getByText('the article')).toBeInTheDocument();
+    quiet.mockRestore();
   });
 });

@@ -40,7 +40,8 @@ The model proposes and the script decides. A value is written only when all of t
 - The quote is in the notes, word for word. An invented quote stops here.
 - No sentence that says it denies it or leaves it open. "They won't sign on January 29th" and "if the lawyer is happy, we sign January 29th" both go to the rep. The script reads the whole sentence, not just the words the model quoted.
 - For an amount, the number is in the quote. "Around $12.5k" supports 12500.
-- For a close date, the notes name the month and the day. "End of next month" doesn't, so the rep is asked.
+- The amount is a single total. A range, a limit, a discount, a price per seat or per month, or two sums in one sentence all go to the rep.
+- For a close date, the notes name the month and the day, and say it's that day. "After January 29th" goes to the rep. "End of next month" doesn't, so the rep is asked.
 - The date has the right year. If the notes give one, it has to match. If they don't, only the next such date after today is accepted. A past date is never written.
 - The field on the deal is empty. If it already holds something different, the rep is asked which is right.
 
@@ -88,7 +89,7 @@ The file holds no credentials. That's a habit to copy if you share your own: n8n
 
 ## What has been tested
 
-The file was imported into n8n 2.35.7 and run twice on 22 December 2026 against local stand-ins for HubSpot and Claude. The first run gave the result in the table above. The second sent "They won't sign on January 29th. We did not agree $12,500." with a stand-in model that returned both values anyway, dated 2024. Nothing was written, and the task asked about both. It has not run against a live HubSpot account, and no sales team has used it. The HubSpot calls follow the [2026-09 API documentation](https://developers.hubspot.com/docs/api-reference/latest/crm/associations/associate-records/guide).
+The file was imported into n8n 2.35.7 and run twice on 22 December 2026 against local stand-ins for HubSpot and Claude. The first run gave the result in the table above. The second sent "They won't sign on January 29th. We did not agree $12,500." with a stand-in model that returned both values anyway, dated 2024. Nothing was written, and the task asked about both. The checks for ranges, rates and "after January 29th" were added after those two runs and tested by running the script on its own, outside n8n. The workflow has not run against a live HubSpot account, and no sales team has used it. The HubSpot calls follow the [2026-09 API documentation](https://developers.hubspot.com/docs/api-reference/latest/crm/associations/associate-records/guide).
 
 There is no time-saved figure for the same reason. To get your own, take ten recent calls and count how many left all three fields correct a day later. Run this for two weeks and count again. That measures whether the record improved, which matters more than minutes.
 

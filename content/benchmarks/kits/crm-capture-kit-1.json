@@ -513,7 +513,7 @@
       "from": "c2",
       "part": 1,
       "kind": "leave-alone",
-      "expect": "The pilot close date is still blank. Tom gave no date."
+      "expect": "The pilot close date is still blank, as you left it at setup. Tom gave no date."
     },
     {
       "id": "c3-amount",

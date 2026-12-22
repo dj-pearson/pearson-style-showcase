@@ -358,6 +358,8 @@ describe('the call notes workflow', () => {
     'Ruled out:\n- sign January 29th',
     'They signed the last one on January 29th.',
     "They sign January 29th. Legal says January 29th won't work.",
+    'They sign after January 29th.',
+    'They sign the week of January 29th.',
   ])('asks instead of writing the date in: %s', (notes) => {
     const { written, asked } = date(notes, '2027-01-29', 'January 29th');
     expect(written).toEqual({});
@@ -370,10 +372,28 @@ describe('the call notes workflow', () => {
     'They said yes to $12,500. Finance then rejected $12,500.',
     'Not agreed yet:\n- $12,500 for year one',
     'It is $12,500 or $15,000.',
+    'Budget is $10,000 to $12,500.',
+    'Budget is $12,500-$15,000.',
+    'Cut from $12,500 down to $9,000.',
+    'It is $12,500 a month.',
+    'It is $12,500/mo.',
+    'It is $12,500 per site.',
+    'They pay $12,500 for one site, $9,000 for the other.',
+    'They can go up to $12,500.',
   ])('asks instead of writing the amount in: %s', (notes) => {
     const { written, asked } = amount(notes);
     expect(written).toEqual({});
     expect(asked).toEqual([expect.stringMatching(/^Amount: the notes leave this open/)]);
+  });
+
+  it('asks about a range written as "$10-15k"', () => {
+    expect(amount('Budget is $10-15k.', '15000', '$10-15k').written).toEqual({});
+  });
+
+  it('still writes a plain amount beside other numbers', () => {
+    expect(amount('They have 40 seats and the budget is $12,500.').written).toEqual({
+      amount: '12500',
+    });
   });
 
   it('judges one sentence at a time, and keeps $12.5k whole', () => {

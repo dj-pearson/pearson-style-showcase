@@ -20,9 +20,9 @@ author: Dan Pearson
 
 ## The six-week pattern
 
-The AI add-on that got switched off goes the same way almost everywhere. You paid for the tier, used it for six weeks, and quietly stopped. Nobody held a meeting about it. The deal suggestions were vague, somebody spotted a summary that was wrong, and the team went back to typing.
+"The AI add-on that got switched off" is one of the five failure modes on [my CRM page](/ai-crm-automation). See if it sounds like your team. You paid for the AI tier, used it for six weeks, and quietly stopped. Nobody held a meeting about it. The deal suggestions were vague, somebody spotted a summary that was wrong, and everyone went back to typing.
 
-The cause is seldom the model. Summarisation and scoring need dense, recent, structured history. On sparse records they produce plausible nonsense, and one piece of plausible nonsense in front of a sales manager is enough to end a rollout. In HubSpot, "sparse" usually means the calls aren't there.
+If so, I'd check the inputs before blaming the model. Summarisation and scoring need dense, recent, structured history. On sparse records they produce plausible nonsense, and one piece of plausible nonsense in front of a sales manager is enough to end a rollout. In HubSpot, "sparse" usually means the calls aren't there.
 
 ## What has to be true before HubSpot can suggest anything
 

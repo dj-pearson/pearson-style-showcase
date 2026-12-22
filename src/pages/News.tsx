@@ -86,6 +86,11 @@ const FilterSelect = ({ label, value, onChange, options, className }: FilterSele
       className
     )}
   >
+    {/* A remembered category may not be in the list, yet or any more. Without
+        its own option the select would read "All" while still filtering. */}
+    {!options.some(([optionValue]) => optionValue === value) && (
+      <option value={value}>{value}</option>
+    )}
     {options.map(([optionValue, text]) => (
       <option key={optionValue} value={optionValue}>
         {text}
