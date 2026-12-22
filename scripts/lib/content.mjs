@@ -11,7 +11,16 @@
 
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { basename, join } from 'node:path';
-import { checkExport, checkImages, checkTimeSaved, teardownFacts } from './series-checks.mjs';
+import { checkClientNames, checkDenyTerms } from './private-names.mjs';
+import {
+  checkExport,
+  checkFailureOrRung,
+  checkImages,
+  checkStory,
+  checkTimeSaved,
+  fieldNoteFacts,
+  teardownFacts,
+} from './series-checks.mjs';
 
 export const CONTENT_DIR = 'content/crm';
 
@@ -80,8 +89,24 @@ export const COLLECTIONS = {
       provenance: ['reference-build', 'in-use'],
       time_saved_basis: ['measured', 'unmeasured'],
     },
-    checks: [checkSlug, checkPublished, checkTimeSaved, checkExport, checkImages],
+    checks: [checkSlug, checkPublished, checkTimeSaved, checkExport, checkImages, checkDenyTerms],
     facts: teardownFacts,
+  },
+  'field-notes': {
+    dir: 'content/field-notes',
+    // `rung` or `failure_mode` is required as well: checkFailureOrRung.
+    required: [...SERIES_FIELDS, 'story', 'client_named'],
+    values: { ctaKind: CTA_KINDS },
+    checks: [
+      checkSlug,
+      checkPublished,
+      checkStory,
+      checkFailureOrRung,
+      checkImages,
+      checkDenyTerms,
+      checkClientNames,
+    ],
+    facts: fieldNoteFacts,
   },
 };
 

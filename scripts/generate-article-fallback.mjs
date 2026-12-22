@@ -25,6 +25,7 @@
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { CTA_KINDS, readArticles, readSeries, SERIES_COLLECTIONS } from './lib/content.mjs';
+import { nameListWarnings } from './lib/private-names.mjs';
 
 const OUT = join('src', 'content', 'crm-articles.generated.ts');
 const INDEX_OUT = join('src', 'content', 'crm-article-index.generated.ts');
@@ -205,6 +206,7 @@ if (process.argv[1] && process.argv[1].endsWith('generate-article-fallback.mjs')
   writeFileSync(OUT, renderModule(articles));
   writeFileSync(INDEX_OUT, renderIndexModule(articles));
   const series = readSeries();
+  for (const warning of nameListWarnings()) console.warn(`generate:fallback: ${warning}`);
   writeFileSync(SERIES_OUT, renderSeriesModule(series));
   writeFileSync(SERIES_INDEX_OUT, renderSeriesIndexModule(series));
   console.log(

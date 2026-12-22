@@ -127,6 +127,45 @@ export function checkImages(entry, { dir }) {
   return problems;
 }
 
+// --- field notes -----------------------------------------------------------
+
+const UUID = '[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}';
+
+/**
+ * `story` names the Story Bank note, either in the vault or in the admin
+ * table. The compile can read neither, so it checks the form only. The value
+ * is never published.
+ */
+export function checkStory({ meta }) {
+  return new RegExp(`^(?:vault:\\S.*\\.md|voice_stories:${UUID})$`).test(meta.story)
+    ? []
+    : ['story must be vault:<path to the note>.md or voice_stories:<id>'];
+}
+
+/** A note illustrates one rung of the Ladder or one of the named failure modes. */
+export function checkFailureOrRung({ meta }) {
+  const { rung, failure_mode: mode } = meta;
+  if ((rung === undefined) === (mode === undefined)) {
+    return ['missing rung or failure_mode: name exactly one'];
+  }
+  const { PIPELINE_AUTOMATION_LADDER, FAILURE_MODES } = crm();
+  if (rung !== undefined) {
+    return PIPELINE_AUTOMATION_LADDER.some((entry) => String(entry.rung) === rung)
+      ? []
+      : [`rung must be a rung of the Ladder, got "${rung}"`];
+  }
+  const names = FAILURE_MODES.map(({ name }) => name);
+  return names.includes(mode) ? [] : [`failure_mode must be one of: ${names.join('; ')}`];
+}
+
+export function fieldNoteFacts({ meta }) {
+  return [
+    meta.rung !== undefined
+      ? { label: 'Ladder rung', value: rungLabel(meta.rung) }
+      : { label: 'Failure mode', value: meta.failure_mode },
+  ];
+}
+
 // --- page facts ------------------------------------------------------------
 
 const PROVENANCE = {

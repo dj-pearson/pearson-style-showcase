@@ -42,6 +42,7 @@ import {
   spaShellHtml,
   buildFeed,
 } from './lib/html.mjs';
+import { nameListWarnings } from './lib/private-names.mjs';
 import { seriesFiles, seriesLinksHtml, seriesPages } from './lib/series-pages.mjs';
 import { buildSitemap, buildNewsSitemap, buildLlmsTxt } from './lib/index-files.mjs';
 
@@ -1028,6 +1029,7 @@ const helpers = await loadPrerenderHelpers();
 const articles = readArticles().filter(({ meta }) => meta.published);
 const seriesConfig = await loadTsModule('src/lib/series.ts');
 const seriesEntries = readSeries();
+for (const warning of nameListWarnings()) console.warn(`prerender: ${warning}`);
 
 // The article page queries `select('*')`, so the rows embedded for it must
 // carry every column, not the subset fetchDbArticles asks for. Widening the

@@ -113,7 +113,9 @@ describe('a series with nothing published', () => {
       Object.values(series.SERIES).map(({ path }) => path)
     );
     for (const page of pages) expect(page.noIndex).toBe(true);
-    for (const text of [sitemap, feed, llms, topics]) expect(text).not.toContain('/teardowns');
+    for (const text of [sitemap, feed, llms, topics]) {
+      expect(text).not.toMatch(/\/(teardowns|field-notes)/);
+    }
   });
 });
 

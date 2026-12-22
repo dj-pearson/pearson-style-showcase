@@ -6,7 +6,7 @@
 import type { CtaKind } from './crm-article-index.generated';
 
 export interface SeriesEntrySummary {
-  series: 'teardowns';
+  series: 'teardowns' | 'field-notes';
   slug: string;
   title: string;
   excerpt: string;

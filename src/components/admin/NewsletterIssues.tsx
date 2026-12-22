@@ -20,6 +20,7 @@ import {
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { invokeEdgeFunction } from '@/lib/edge-functions';
+import { FIELD_NOTES, fieldNoteIssue, type IssueDraft } from '@/lib/field-note-issue';
 import { logger } from '@/lib/logger';
 
 interface Issue {
@@ -151,12 +152,14 @@ function batchToast(result: BatchResult | null, scheduled: boolean) {
 
 interface EditorProps {
   issue: Issue | null;
+  /** Text to start a new issue from. */
+  start?: IssueDraft;
   onDone: (issue: Issue | null) => void;
 }
 
-const IssueEditor = ({ issue, onDone }: EditorProps) => {
-  const [subject, setSubject] = useState(issue?.subject ?? '');
-  const [body, setBody] = useState(issue?.body_markdown ?? '');
+const IssueEditor = ({ issue, start, onDone }: EditorProps) => {
+  const [subject, setSubject] = useState(issue?.subject ?? start?.subject ?? '');
+  const [body, setBody] = useState(issue?.body_markdown ?? start?.body_markdown ?? '');
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -352,6 +355,7 @@ const SendDialog = ({ issue, overview, onClose }: SendDialogProps) => {
 
 const NewsletterIssues = () => {
   const [editing, setEditing] = useState<Issue | 'new' | null>(null);
+  const [start, setStart] = useState<IssueDraft>();
   const [confirming, setConfirming] = useState<Issue | null>(null);
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -410,6 +414,18 @@ const NewsletterIssues = () => {
     },
   });
 
+  const startFrom = useMutation({
+    mutationFn: fieldNoteIssue,
+    onSuccess: (draft) => {
+      setStart(draft);
+      setEditing('new');
+    },
+    onError: (error) => {
+      logger.error('Loading a field note failed:', error);
+      toast({ title: 'Field note not loaded', variant: 'destructive' });
+    },
+  });
+
   const nurture = overview?.counts.filter((c) => c.nurture_step) ?? [];
   const anyUnknown = overview?.counts.some((c) => c.status === 'unknown');
 
@@ -423,7 +439,34 @@ const NewsletterIssues = () => {
               Write a draft, send yourself a test, then send it to the list.
             </CardDescription>
           </div>
-          {!editing && <Button onClick={() => setEditing('new')}>New issue</Button>}
+          {!editing && (
+            <div className="flex flex-wrap items-center gap-2">
+              {FIELD_NOTES.length > 0 && (
+                <select
+                  aria-label="Start from a field note"
+                  className="h-10 max-w-full rounded-md border border-input bg-background px-3 text-sm"
+                  value=""
+                  onChange={(e) => startFrom.mutate(e.target.value)}
+                  disabled={startFrom.isPending}
+                >
+                  <option value="">Start from a field note</option>
+                  {FIELD_NOTES.map(({ slug, title }) => (
+                    <option key={slug} value={slug}>
+                      {title}
+                    </option>
+                  ))}
+                </select>
+              )}
+              <Button
+                onClick={() => {
+                  setStart(undefined);
+                  setEditing('new');
+                }}
+              >
+                New issue
+              </Button>
+            </div>
+          )}
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -455,6 +498,7 @@ const NewsletterIssues = () => {
           <IssueEditor
             key={editing === 'new' ? 'new' : editing.id}
             issue={editing === 'new' ? null : editing}
+            start={start}
             onDone={() => setEditing(null)}
           />
         ) : issuesQuery.isError ? (

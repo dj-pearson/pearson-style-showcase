@@ -41,6 +41,20 @@ export const SERIES = {
     empty: 'The first teardown is not published yet.',
     back: 'All teardowns',
   },
+  'field-notes': {
+    id: 'field-notes',
+    path: '/field-notes',
+    name: 'Field notes',
+    section: 'Field Note',
+    title: 'Sales Field Notes from a Quota Carrier | Dan Pearson',
+    description:
+      'Short accounts from fifteen years of carrying a quota, each tied to the CRM automation problem it explains: what reps will do in a CRM, and what they will not.',
+    h1: 'Field notes',
+    intro:
+      'Short accounts from fifteen years of carrying a quota, each tied to the CRM automation problem it explains.',
+    empty: 'No field notes are published yet.',
+    back: 'All field notes',
+  },
 } as const satisfies Record<string, SeriesConfig>;
 
 export type SeriesId = keyof typeof SERIES;
