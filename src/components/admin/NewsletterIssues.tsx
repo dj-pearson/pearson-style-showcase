@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { formatDistanceToNow } from 'date-fns';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -43,10 +44,29 @@ interface DeliveryCount {
   count: number;
 }
 
+interface Scheduler {
+  /** null when no scheduled run has ever arrived. */
+  last_tick_at: string | null;
+  stale: boolean;
+  /** The most one run will send. */
+  batch_size: number;
+}
+
 interface Overview {
   enabled: boolean;
   missing: string[];
   counts: DeliveryCount[];
+  /** Absent until the newsletter-send that reports it is deployed. */
+  scheduler?: Scheduler;
+}
+
+/** What one run of an issue did; BatchResult in _shared/newsletter-delivery.ts. */
+interface BatchResult {
+  sent: number;
+  failed: number;
+  unknown: number;
+  end: 'drained' | 'paused' | 'halted';
+  error: string | null;
 }
 
 interface Audience {
@@ -82,6 +102,51 @@ function deliveryText(counts: DeliveryCount[]): string {
   if (of('unknown')) parts.push(`${of('unknown')} unknown`);
   if (of('claimed')) parts.push(`${of('claimed')} in progress`);
   return parts.join(', ');
+}
+
+const schedulerRuns = (overview?: Overview) =>
+  Boolean(overview?.scheduler && !overview.scheduler.stale);
+
+/** Why the scheduler can't be relied on, or null when it has run lately. */
+function schedulerProblem({ scheduler }: Overview): string | null {
+  if (scheduler && !scheduler.stale) return null;
+  const last = scheduler?.last_tick_at;
+  return `Unavailable - scheduler has not run (${
+    last
+      ? `last run ${formatDistanceToNow(new Date(last), { addSuffix: true })}`
+      : 'no run recorded'
+  }).`;
+}
+
+/** The outcome of a run in words. A 200 only means the run finished. */
+function batchToast(result: BatchResult | null, scheduled: boolean) {
+  // The issue was stopped before the run picked anyone up.
+  if (!result) return { title: 'Nothing was sent', description: 'The issue is no longer sending.' };
+  const parts = [`${result.sent} sent`];
+  if (result.failed) parts.push(`${result.failed} refused`);
+  if (result.unknown) parts.push(`${result.unknown} unknown`);
+  const tally = parts.join(', ');
+
+  if (result.end === 'halted') {
+    return {
+      title: 'Sending stopped',
+      description: `${tally}. ${result.error ?? 'No reason was given.'}`,
+      variant: 'destructive' as const,
+    };
+  }
+  const next =
+    result.end === 'drained'
+      ? 'Nobody is left to send to.'
+      : scheduled
+        ? 'The rest goes out in batches every five minutes.'
+        : 'The scheduler has not run, so the rest waits until you press "Send next batch now".';
+  return {
+    title: result.end === 'drained' ? 'Batch finished' : 'Sending started',
+    description: [`${tally}.`, result.error && `Last problem: ${result.error}.`, next]
+      .filter(Boolean)
+      .join(' '),
+    ...(result.error && { variant: 'destructive' as const }),
+  };
 }
 
 interface EditorProps {
@@ -166,10 +231,11 @@ const IssueEditor = ({ issue, onDone }: EditorProps) => {
 
 interface SendDialogProps {
   issue: Issue;
+  overview: Overview;
   onClose: () => void;
 }
 
-const SendDialog = ({ issue, onClose }: SendDialogProps) => {
+const SendDialog = ({ issue, overview, onClose }: SendDialogProps) => {
   const [includeLegacy, setIncludeLegacy] = useState(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -185,20 +251,21 @@ const SendDialog = ({ issue, onClose }: SendDialogProps) => {
     ? audience.data.double_opt_in + (includeLegacy ? audience.data.legacy : 0)
     : null;
 
+  const scheduled = schedulerRuns(overview);
+  const batchSize = overview.scheduler?.batch_size;
+  const needsMore = count !== null && batchSize !== undefined && count > batchSize;
+
   const start = useMutation({
     mutationFn: () =>
-      newsletterSend({
+      newsletterSend<BatchResult | null>({
         action: 'start',
         issue_id: issue.id,
         content_hash: issue.content_hash,
         confirmed_count: count,
         include_legacy: includeLegacy,
       }),
-    onSuccess: () => {
-      toast({
-        title: 'Sending started',
-        description: 'The rest goes out in batches every five minutes.',
-      });
+    onSuccess: (result) => {
+      toast(batchToast(result, scheduled));
       onClose();
     },
     onError: () => audience.refetch(),
@@ -247,6 +314,21 @@ const SendDialog = ({ issue, onClose }: SendDialogProps) => {
             )}
           </div>
         )}
+
+        {scheduled
+          ? needsMore && (
+              <p className="text-sm text-muted-foreground">
+                This takes more than one batch. Up to {batchSize} go out now and the rest every five
+                minutes.
+              </p>
+            )
+          : Boolean(count) && (
+              <p role="alert" className="text-sm text-destructive">
+                {schedulerProblem(overview)} Only the first batch goes out now
+                {batchSize !== undefined && ` (up to ${batchSize})`}. Anyone left waits until you
+                press &quot;Send next batch now&quot;.
+              </p>
+            )}
 
         {start.isError && (
           <p role="alert" className="text-sm text-destructive">
@@ -300,9 +382,13 @@ const NewsletterIssues = () => {
 
   const act = useMutation({
     mutationFn: ({ issue, action }: { issue: Issue; action: 'test' | 'stop' | 'continue' }) =>
-      newsletterSend<{ to?: string }>({ action, issue_id: issue.id }),
+      newsletterSend<unknown>({ action, issue_id: issue.id }),
     onSuccess: (data, { action }) => {
-      if (action === 'test') toast({ title: 'Test sent', description: `Check ${data.to}.` });
+      if (action === 'test') {
+        toast({ title: 'Test sent', description: `Check ${(data as { to: string }).to}.` });
+      } else if (action === 'continue') {
+        toast(batchToast(data as BatchResult | null, schedulerRuns(overview)));
+      }
     },
     onError: (error) => toast({ title: error.message, variant: 'destructive' }),
     onSettled: () => {
@@ -355,6 +441,14 @@ const NewsletterIssues = () => {
               {overview.missing.length > 0 && ` Still to be set: ${overview.missing.join(', ')}.`}
             </p>
           )
+        )}
+
+        {overview && !schedulerRuns(overview) && (
+          <p role="status" className="rounded-lg border p-3 text-sm">
+            {schedulerProblem(overview)} Large issues stop after one batch and nurture emails wait
+            until it does. Check that pg_cron and pg_net are installed and
+            app.settings.functions_url and service_role_key are set on the database.
+          </p>
         )}
 
         {editing ? (
@@ -482,7 +576,9 @@ const NewsletterIssues = () => {
           </p>
         )}
       </CardContent>
-      {confirming && <SendDialog issue={confirming} onClose={() => setConfirming(null)} />}
+      {confirming && overview && (
+        <SendDialog issue={confirming} overview={overview} onClose={() => setConfirming(null)} />
+      )}
     </Card>
   );
 };

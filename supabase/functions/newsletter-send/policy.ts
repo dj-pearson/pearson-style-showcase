@@ -1,5 +1,5 @@
 /**
- * May this issue start sending? (LEAP-007). Pure, for unit tests; index.ts
+ * May this issue start sending? (LEAP-007). Pure, for unit tests; handler.ts
  * reads the row and the audience, and the update it then makes repeats the
  * status and content checks in its WHERE clause.
  */

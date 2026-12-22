@@ -93,7 +93,7 @@ const handler = async (req: Request): Promise<Response> => {
 
     const { data: row, error: lookupError } = await supabase
       .from('newsletter_subscribers')
-      .select('id, email, active, confirmed_at, confirmation_sent_at')
+      .select('id, email, active, confirmed_at, confirmation_sent_at, consent_basis')
       .eq('confirmation_token_hash', await hashToken(token))
       .maybeSingle();
 
@@ -102,9 +102,17 @@ const handler = async (req: Request): Promise<Response> => {
       return json({ error: 'Internal server error' }, 500, corsHeaders);
     }
     const action = decideConfirmAction(row);
-    if (action === 'invalid') return json({ status: 'invalid' }, 200, corsHeaders);
-    // A second click on the same link: already done, nothing to send.
-    if (action === 'already_confirmed') return json({ status: 'confirmed' }, 200, corsHeaders);
+    if (!row || action === 'invalid') return json({ status: 'invalid' }, 200, corsHeaders);
+    // A second click on the same link: already done, nothing to send. The first
+    // may have gone through the version of this function that kept no consent
+    // record; the database fills that in where the dates prove the click.
+    if (action === 'already_confirmed') {
+      if (!row.consent_basis) {
+        const { error } = await supabase.rpc('record_newsletter_click_consent');
+        if (error) console.error('Recording consent for a confirmed row failed:', error);
+      }
+      return json({ status: 'confirmed' }, 200, corsHeaders);
+    }
     if (action === 'expired') return json({ status: 'expired' }, 200, corsHeaders);
 
     const now = new Date().toISOString();

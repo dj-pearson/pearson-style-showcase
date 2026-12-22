@@ -1,11 +1,12 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor } from '@/test/test-utils';
+import { render, screen, waitFor, within } from '@/test/test-utils';
 import userEvent from '@testing-library/user-event';
 
 const h = vi.hoisted(() => ({
   issues: [] as Record<string, unknown>[],
   writes: [] as unknown[][],
   invoke: vi.fn(),
+  toast: vi.fn(),
 }));
 
 vi.mock('@/integrations/supabase/client', () => ({
@@ -25,6 +26,7 @@ vi.mock('@/integrations/supabase/client', () => ({
     },
   },
 }));
+vi.mock('@/hooks/use-toast', () => ({ useToast: () => ({ toast: h.toast }) }));
 vi.mock('@/lib/edge-functions', () => ({ invokeEdgeFunction: h.invoke }));
 
 import NewsletterIssues from '../NewsletterIssues';
@@ -43,6 +45,21 @@ const issue = (extra: Record<string, unknown> = {}) => ({
   ...extra,
 });
 
+const scheduler = (extra: Record<string, unknown> = {}) => ({
+  last_tick_at: new Date().toISOString(),
+  stale: false,
+  batch_size: 50,
+  ...extra,
+});
+const batch = (extra: Record<string, unknown> = {}) => ({
+  sent: 12,
+  failed: 0,
+  unknown: 0,
+  end: 'drained',
+  error: null,
+  ...extra,
+});
+
 type Body = { action: string } & Record<string, unknown>;
 let replies: Record<string, (body: Body) => unknown>;
 const sentBodies = (action: string) =>
@@ -52,9 +69,12 @@ beforeEach(() => {
   h.issues = [issue()];
   h.writes = [];
   replies = {
-    overview: () => ({ enabled: true, missing: [], counts: [] }),
+    overview: () => ({ enabled: true, missing: [], counts: [], scheduler: scheduler() }),
+    start: () => batch(),
+    continue: () => batch(),
     audience: () => ({ double_opt_in: 12, legacy: 5 }),
   };
+  h.toast.mockReset();
   h.invoke.mockReset();
   h.invoke.mockImplementation(async (_fn: string, { body }: { body: Body }) => {
     try {
@@ -154,6 +174,80 @@ describe('NewsletterIssues', () => {
     // Stopping works even with sending off.
     await user.click(screen.getByRole('button', { name: 'Stop' }));
     await waitFor(() => expect(sentBodies('stop')).toHaveLength(1));
+  });
+
+  const openDialog = async () => {
+    const user = userEvent.setup();
+    render(<NewsletterIssues />);
+    const open = await screen.findByRole('button', { name: 'Send to list' });
+    await waitFor(() => expect(open).toBeEnabled());
+    await user.click(open);
+    return user;
+  };
+  const lastToast = async () => {
+    await waitFor(() => expect(h.toast).toHaveBeenCalledTimes(1));
+    return h.toast.mock.calls[0][0] as { title: string; description: string; variant?: string };
+  };
+
+  it('does not call a halted first batch a started send', async () => {
+    replies.start = () => batch({ sent: 3, end: 'halted', error: 'Resend 401: bad key' });
+    const user = await openDialog();
+    await user.click(await screen.findByRole('button', { name: 'Send to 12 people' }));
+    const toast = await lastToast();
+    expect(toast.title).toBe('Sending stopped');
+    expect(toast.description).toContain('3 sent');
+    expect(toast.description).toContain('Resend 401: bad key');
+    expect(toast.variant).toBe('destructive');
+  });
+
+  it('says a send started when there is more to come', async () => {
+    replies.start = () => batch({ sent: 50, end: 'paused' });
+    const user = await openDialog();
+    await user.click(await screen.findByRole('button', { name: 'Send to 12 people' }));
+    const toast = await lastToast();
+    expect(toast.title).toBe('Sending started');
+    expect(toast.variant).toBeUndefined();
+  });
+
+  it('reports a halt from "Send next batch now" too', async () => {
+    const user = userEvent.setup();
+    h.issues = [issue({ status: 'sending', approved_at: '2026-12-21T11:00:00Z' })];
+    replies.continue = () => batch({ sent: 0, end: 'halted', error: 'Resend 403: no domain' });
+    render(<NewsletterIssues />);
+    const next = await screen.findByRole('button', { name: 'Send next batch now' });
+    await waitFor(() => expect(next).toBeEnabled());
+    await user.click(next);
+    const toast = await lastToast();
+    expect(toast.title).toBe('Sending stopped');
+    expect(toast.description).toContain('Resend 403: no domain');
+  });
+
+  it.each([
+    ['never', { last_tick_at: null, stale: true }, /no run recorded/],
+    [
+      'three hours ago',
+      { last_tick_at: new Date(Date.now() - 3 * 3600_000).toISOString(), stale: true },
+      /last run about 3 hours ago/,
+    ],
+  ])('warns on the page and before a send when the scheduler last ran %s', async (_, s, age) => {
+    replies.overview = () => ({ enabled: true, missing: [], counts: [], scheduler: scheduler(s) });
+    await openDialog();
+    const dialog = within(await screen.findByRole('alertdialog'));
+    const warning = await dialog.findByText(/Unavailable - scheduler has not run/);
+    expect(warning).toHaveTextContent('Unavailable - scheduler has not run');
+    expect(warning).toHaveTextContent(age);
+    expect(warning).toHaveTextContent('up to 50');
+    expect(screen.getAllByText(/Unavailable - scheduler has not run/)).toHaveLength(2);
+  });
+
+  it('says so before a send that needs more than one batch, and only then', async () => {
+    replies.audience = () => ({ double_opt_in: 50, legacy: 1 });
+    const user = await openDialog();
+    await screen.findByRole('button', { name: 'Send to 50 people' });
+    expect(screen.queryByText(/more than one batch/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/scheduler has not run/)).not.toBeInTheDocument();
+    await user.click(screen.getByRole('checkbox'));
+    expect(screen.getByText(/more than one batch/)).toHaveTextContent('Up to 50 go out now');
   });
 
   it('saves a new draft without touching status or test columns', async () => {

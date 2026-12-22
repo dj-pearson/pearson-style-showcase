@@ -12,6 +12,7 @@
  * The token is `<subscriber id>.<HMAC>` (see _shared/newsletter-tokens.ts).
  * A valid token marks the row inactive and unsubscribed and drops any pending
  * confirmation token, so an old confirm link can't re-add the address.
+ * A link for a row that was merged into another unsubscribes that one.
  * Unsubscribing twice, or a subscriber row that's since been deleted, still
  * answers 200.
  *
@@ -21,6 +22,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.51.0';
 import { getCorsHeaders } from '../_shared/cors.ts';
 import { checkRateLimit, getClientIdentifier } from '../_shared/rate-limiter.ts';
 import { verifyUnsubscribeToken } from '../_shared/newsletter-tokens.ts';
+import { unsubscribe } from './unsubscribe.ts';
 
 // One-click POSTs come from the mail provider's servers, so many subscribers
 // can share an IP. Generous, but still a ceiling.
@@ -83,21 +85,7 @@ const handler = async (req: Request): Promise<Response> => {
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
     );
 
-    const { error: updateError } = await supabase
-      .from('newsletter_subscribers')
-      .update({
-        active: false,
-        unsubscribed_at: new Date().toISOString(),
-        confirmation_token_hash: null,
-        confirmation_sent_at: null,
-      })
-      .eq('id', subscriberId);
-
-    if (updateError) {
-      console.error('Newsletter unsubscribe failed:', updateError);
-      return json({ error: 'Internal server error' }, 500, corsHeaders);
-    }
-
+    await unsubscribe(supabase, subscriberId);
     return json({ status: 'unsubscribed' }, 200, corsHeaders);
   } catch (error) {
     console.error('Error in newsletter unsubscribe:', error);
