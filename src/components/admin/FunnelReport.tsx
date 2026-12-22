@@ -43,6 +43,7 @@ const LABELS: Record<FunnelEventName, string> = {
   cta_clicked: 'Any other button clicked',
   contact_sent: 'Contact message sent',
   newsletter_requested: 'Newsletter signup sent',
+  export_downloaded: 'Workflow export downloaded',
 };
 
 /** `chained` steps show the share of the step above that reached them. */
@@ -62,7 +63,13 @@ const GROUPS: Array<{ title: string; chained: boolean; steps: FunnelEventName[] 
   {
     title: 'Everything else',
     chained: false,
-    steps: ['roi_calculated', 'contact_sent', 'newsletter_requested', 'cta_clicked'],
+    steps: [
+      'roi_calculated',
+      'contact_sent',
+      'newsletter_requested',
+      'export_downloaded',
+      'cta_clicked',
+    ],
   },
 ];
 

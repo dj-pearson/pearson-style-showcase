@@ -2,6 +2,8 @@ import {
   CRM_ARTICLE_INDEX,
   type StaticArticleSummary,
 } from '@/content/crm-article-index.generated';
+import { SERIES_ENTRIES } from '@/content/series-index.generated';
+import { SERIES, seriesEntryPath } from '@/lib/series';
 import { publicDb } from '@/integrations/supabase/public-client';
 import { logger } from '@/lib/logger';
 
@@ -23,6 +25,8 @@ export interface ArticleListing {
   view_count: number | null;
   featured: boolean | null;
   author: string | null;
+  /** Where it lives, when that is not /news/<slug>. */
+  href?: string;
 }
 
 /**
@@ -107,8 +111,25 @@ export async function fetchSeededStaticSlugs(): Promise<Set<string>> {
   return new Set((data ?? []).map((row) => row.slug));
 }
 
+/** Series entries in the listing shape. Only search uses it: they have no /news page. */
+const seriesListings: ArticleListing[] = SERIES_ENTRIES.map((entry) => ({
+  id: `${entry.series}-${entry.slug}`,
+  slug: entry.slug,
+  title: entry.title,
+  excerpt: entry.excerpt,
+  category: SERIES[entry.series].section,
+  tags: entry.tags,
+  image_url: null,
+  created_at: `${entry.published_at}T12:00:00.000Z`,
+  read_time: entry.read_time,
+  view_count: null,
+  featured: false,
+  author: entry.author,
+  href: seriesEntryPath(entry.series, entry.slug),
+}));
+
 /**
- * Finds built-in articles matching a search term.
+ * Finds built-in articles and series entries matching a search term.
  *
  * Site search queries the database only, so an article that is prerendered but
  * has no row yet is unfindable by title even though its page is live and linked
@@ -124,15 +145,12 @@ export function searchStaticArticles(
   if (needle.length < 2) return [];
 
   const excluded = new Set(options.excludeSlugs ?? []);
-  const matches = CRM_ARTICLE_INDEX.filter((article) => {
+  const matches = [...CRM_ARTICLE_INDEX.map(toListing), ...seriesListings].filter((article) => {
     if (excluded.has(article.slug)) return false;
-    return (
-      article.title.toLowerCase().includes(needle) ||
-      article.excerpt.toLowerCase().includes(needle) ||
-      article.category.toLowerCase().includes(needle) ||
-      article.tags.some((tag) => tag.toLowerCase().includes(needle))
+    return [article.title, article.excerpt, article.category, ...(article.tags ?? [])].some(
+      (text) => text?.toLowerCase().includes(needle)
     );
-  }).map(toListing);
+  });
 
   return options.limit === undefined ? matches : matches.slice(0, options.limit);
 }

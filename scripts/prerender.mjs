@@ -19,11 +19,11 @@
  *   node scripts/prerender.mjs        # after `vite build`
  */
 
-import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync, copyFileSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { marked } from 'marked';
 import { transformSync, build } from 'esbuild';
-import { readArticles, extractFaqs } from './lib/content.mjs';
+import { readArticles, readSeries, extractFaqs } from './lib/content.mjs';
 import {
   fetchDbArticles,
   sanitizeArticleHtml,
@@ -42,6 +42,7 @@ import {
   spaShellHtml,
   buildFeed,
 } from './lib/html.mjs';
+import { seriesFiles, seriesLinksHtml, seriesPages } from './lib/series-pages.mjs';
 import { buildSitemap, buildNewsSitemap, buildLlmsTxt } from './lib/index-files.mjs';
 
 const DIST = 'dist';
@@ -298,9 +299,16 @@ function articleCtaHtml(slug, category) {
  * header classes, filled from the row React's first render reads (the
  * embedded query data), so the title and lead paint where React draws them.
  * Below the header it is the rendered body; React's image, takeaways and
- * table of contents are not reproduced.
+ * table of contents are not reproduced. `parent` is the listing it sits under
+ * and `intro` goes between the header and the body.
  */
-function articleShell(meta, row, html, related) {
+function articleShell(
+  meta,
+  row,
+  html,
+  related,
+  { parent = { label: 'News', path: '/news' }, intro = '' } = {}
+) {
   const A = UI.ARTICLE_LAYOUT;
   const H = UI.ARTICLE_HEADER;
   const B = UI.ARTICLE_BADGES;
@@ -312,8 +320,8 @@ function articleShell(meta, row, html, related) {
   const tags = (row ? row.tags : meta.tags) || [];
   const crumbs = [
     { label: 'Home', path: '/' },
-    { label: 'News', path: '/news' },
-    { label: title, path: `/news/${meta.slug}` },
+    parent,
+    { label: title, path: `${parent.path}/${meta.slug}` },
   ];
 
   const crumbItems = crumbs
@@ -362,6 +370,7 @@ function articleShell(meta, row, html, related) {
                   : ''
               }
             </header>
+            ${intro}
             <div class="${A.body}">
               ${html}
             </div>
@@ -746,6 +755,7 @@ function hubPage(articles) {
           )
           .join('\n        ')}
       </ul>
+      ${seriesLinksHtml(seriesEntries, { series: seriesConfig })}
       <p><a href="/ai-crm-automation">CRM automation services and the 12-point audit</a></p>
     </main>`;
 
@@ -851,7 +861,8 @@ function staticRouteExtras(route, { articlePages, topicHubs }) {
               `<li><h2><a href="/topics/${slug}">${escapeHtml(hub.title)}</a></h2><p>${escapeHtml(hub.description)}</p></li>`
           )
           .join('\n        ')}
-      </ul>`;
+      </ul>
+      ${seriesLinksHtml(seriesEntries, { series: seriesConfig })}`;
     case '/about':
       return `<p>${escapeHtml(PERSON.description)}</p>
       <ul>
@@ -997,6 +1008,7 @@ function writeLlmsTxt(crm, crmArticles, dbArticles, pages) {
       dbArticles,
       newsCategory: NEWS_CATEGORY,
       pages,
+      series: seriesConfig.listedSeries(seriesEntries),
     })
   );
 }
@@ -1014,6 +1026,8 @@ const seo = await loadTsModule('src/lib/seo.ts');
 const crm = await loadCrmData();
 const helpers = await loadPrerenderHelpers();
 const articles = readArticles().filter(({ meta }) => meta.published);
+const seriesConfig = await loadTsModule('src/lib/series.ts');
+const seriesEntries = readSeries();
 
 // The article page queries `select('*')`, so the rows embedded for it must
 // carry every column, not the subset fetchDbArticles asks for. Widening the
@@ -1111,7 +1125,31 @@ const pages = [
     staticPage(route, { articlePages, topicHubs: helpers.TOPIC_HUBS })
   ),
   ...articlePages,
+  ...seriesPages(seriesEntries, {
+    series: seriesConfig,
+    dataKey: helpers.seriesPrerenderKey,
+    // The size after the # is for React; the static copy takes it as attributes.
+    render: (body) =>
+      marked
+        .parse(body)
+        .replace(
+          /<img src="([^"#]+)#(\d+)x(\d+)"/g,
+          '<img loading="lazy" width="$2" height="$3" src="$1"'
+        ),
+    shell: (meta, html, { related, ...options }) =>
+      articleShell(meta, null, html, related, options),
+    breadcrumb,
+    person: PERSON,
+    site: SITE,
+    image: OG_IMAGE,
+    author: AUTHOR,
+  }),
 ];
+
+for (const { from, to } of seriesFiles(seriesEntries)) {
+  mkdirSync(dirname(join(DIST, to)), { recursive: true });
+  copyFileSync(from, join(DIST, to));
+}
 
 // Written from the untouched template before index.html is overwritten below.
 writeNotFound(template);

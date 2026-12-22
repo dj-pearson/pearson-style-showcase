@@ -38,6 +38,7 @@ export interface PrerenderPayload<T = unknown> {
 }
 
 export const articlePrerenderKey = (slug: string) => `article:${slug}`;
+export const seriesPrerenderKey = (series: string, slug: string) => `series:${series}/${slug}`;
 export const topicPrerenderKey = (topic: string) => `topic:${topic}`;
 
 let cached: PrerenderPayload | null | undefined;

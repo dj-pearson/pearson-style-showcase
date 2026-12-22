@@ -6,6 +6,7 @@ import StructuredData from '../components/SEO/StructuredData';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { ArrowRight, Layers, Sparkles, TrendingUp, Cpu, RefreshCw, Workflow } from 'lucide-react';
+import SeriesSections from '@/components/series/SeriesList';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import { SEO_CONFIG, getCanonicalUrl } from '@/lib/seo';
 import { TOPIC_HUBS } from './TopicHub';
@@ -112,6 +113,8 @@ const Topics = () => {
               </Link>
             ))}
           </div>
+
+          <SeriesSections />
 
           {/* Quick Links */}
           <section className="py-12 border-t border-border">

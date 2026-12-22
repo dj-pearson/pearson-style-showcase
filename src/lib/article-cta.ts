@@ -1,4 +1,5 @@
 import { CRM_ARTICLE_INDEX, type CtaKind } from '@/content/crm-article-index.generated';
+import { SERIES_ENTRIES } from '@/content/series-index.generated';
 import { SCORECARD_PATH, SERVICE_TIERS } from '@/lib/crm-automation';
 import type { FunnelCta } from '../../supabase/functions/_shared/funnel-events.ts';
 
@@ -50,6 +51,8 @@ const defaultKind = (category?: string | null): CtaKind =>
   /\bcrm\b/i.test(category ?? '') ? 'book-audit' : 'newsletter';
 
 export function articleCta(slug: string, category?: string | null): ArticleCtaContent {
-  const declared = CRM_ARTICLE_INDEX.find((article) => article.slug === slug)?.ctaKind;
+  const declared = [...CRM_ARTICLE_INDEX, ...SERIES_ENTRIES].find(
+    (entry) => entry.slug === slug
+  )?.ctaKind;
   return CTA_BY_KIND[declared ?? defaultKind(category)];
 }

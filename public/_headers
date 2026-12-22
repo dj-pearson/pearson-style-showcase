@@ -88,6 +88,11 @@
 /*.ttf
   Cache-Control: public, max-age=31536000, immutable
 
+# Workflow exports attached to teardowns: a file to save, not a page to index
+/teardowns/exports/*
+  Content-Disposition: attachment
+  X-Robots-Tag: noindex
+
 # Cache manifest and other static files
 /*.json
   Cache-Control: public, max-age=86400

@@ -1,5 +1,7 @@
 /**
- * Shared reader for the markdown articles in content/.
+ * Shared reader for the markdown in content/. Each folder is a collection, and
+ * COLLECTIONS below says what its frontmatter must hold and what else is
+ * checked. Add a rule there, not in the code that reads the files.
  *
  * Extracted from generate-article-seed.mjs so the seed generator and the
  * prerenderer parse the files identically. If these two ever disagreed, the
@@ -7,8 +9,9 @@
  * the one failure mode this whole content pipeline exists to avoid.
  */
 
-import { readFileSync, readdirSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { basename, join } from 'node:path';
+import { checkExport, checkImages, checkTimeSaved, teardownFacts } from './series-checks.mjs';
 
 export const CONTENT_DIR = 'content/crm';
 
@@ -35,6 +38,68 @@ const REQUIRED_FIELDS = [
   'target_keyword',
   'ctaKind',
 ];
+
+/** The page around an entry in a series needs these; category and featured are for /news. */
+const SERIES_FIELDS = REQUIRED_FIELDS.filter(
+  (field) => !['category', 'featured', 'target_keyword'].includes(field)
+);
+
+/**
+ * What each collection requires, checked when the files are read, so the
+ * generator, the prerenderer and the tests all fail on the same faults.
+ *
+ *   dir       the folder, relative to the repository root
+ *   required  frontmatter fields that must be present
+ *   values    fields limited to a list
+ *   checks    functions (entry, { dir }) returning a list of problems. They
+ *             may also set entry.file (a download) or rewrite entry.body
+ *   facts     what a series page lists under its title: [{ label, value }]
+ */
+export const COLLECTIONS = {
+  crm: {
+    dir: CONTENT_DIR,
+    required: REQUIRED_FIELDS,
+    values: { ctaKind: CTA_KINDS },
+    checks: [],
+  },
+  teardowns: {
+    dir: 'content/teardowns',
+    required: [
+      ...SERIES_FIELDS,
+      'crm',
+      'tool',
+      'rung',
+      'provenance',
+      'time_saved',
+      'time_saved_basis',
+    ],
+    values: {
+      ctaKind: CTA_KINDS,
+      tool: ['Zapier', 'Make', 'n8n', 'native'],
+      rung: ['0', '1', '2', '3', '4'],
+      provenance: ['reference-build', 'in-use'],
+      time_saved_basis: ['measured', 'unmeasured'],
+    },
+    checks: [checkSlug, checkPublished, checkTimeSaved, checkExport, checkImages],
+    facts: teardownFacts,
+  },
+};
+
+/** The collections with pages of their own, by name. The rest is under /news. */
+export const SERIES_COLLECTIONS = Object.keys(COLLECTIONS).filter((name) => name !== 'crm');
+
+/** The file is named after its slug, and the slug is a plain URL segment. */
+function checkSlug({ meta, file }) {
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(meta.slug)) {
+    return [`slug must be lowercase words joined by hyphens, got "${meta.slug}"`];
+  }
+  return `${meta.slug}.md` === file ? [] : [`slug "${meta.slug}" must match the file name`];
+}
+
+/** "yes" or a typo must not read as unpublished, or as published. */
+function checkPublished({ meta }) {
+  return typeof meta.published === 'boolean' ? [] : ['published must be true or false'];
+}
 
 /**
  * Splits a frontmatter block into logical entries, keeping bracketed arrays
@@ -102,7 +167,7 @@ function parseArray(value) {
  * here is `key: value` with inline arrays, and a real parser would be more
  * surface area than the job needs.
  */
-export function parseFrontmatter(raw, file) {
+export function parseFrontmatter(raw, file, rules = COLLECTIONS.crm) {
   // Git checks these files out with CRLF on Windows, so match on normalized
   // input. Without this the parser reports every file as missing frontmatter,
   // and the generated SQL would carry \r into the article bodies.
@@ -127,17 +192,19 @@ export function parseFrontmatter(raw, file) {
     }
   }
 
-  const missing = REQUIRED_FIELDS.filter((field) => meta[field] === undefined);
+  const missing = rules.required.filter((field) => meta[field] === undefined || meta[field] === '');
   if (missing.length) {
     throw new Error(`${file}: missing frontmatter fields: ${missing.join(', ')}`);
   }
   if (!body.trim()) {
     throw new Error(`${file}: empty body`);
   }
-  if (!CTA_KINDS.includes(meta.ctaKind)) {
-    throw new Error(
-      `${file}: ctaKind must be one of ${CTA_KINDS.join(', ')}, got "${meta.ctaKind}"`
-    );
+  for (const [field, allowed] of Object.entries(rules.values)) {
+    if (!allowed.includes(meta[field])) {
+      throw new Error(
+        `${file}: ${field} must be one of ${allowed.join(', ')}, got "${meta[field]}"`
+      );
+    }
   }
   // published_at feeds datePublished in the Article schema, <lastmod> in the
   // sitemap and <pubDate> in the RSS feed, all of which are date-typed. A
@@ -152,12 +219,50 @@ export function parseFrontmatter(raw, file) {
   return { meta, body: body.trim() };
 }
 
-/** Every article in content/crm, parsed and sorted by slug for stable output. */
-export function readArticles() {
-  return readdirSync(CONTENT_DIR)
-    .filter((name) => name.endsWith('.md'))
+/**
+ * Every entry of a collection, parsed, checked and sorted by file name for
+ * stable output. Unpublished entries are included and checked like the rest;
+ * callers filter on meta.published. `dir` is for tests. A folder that does not
+ * exist yet is an empty collection.
+ */
+export function readCollection(name, { dir = COLLECTIONS[name].dir } = {}) {
+  const rules = COLLECTIONS[name];
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir)
+    .filter((file) => file.endsWith('.md'))
     .sort()
-    .map((file) => parseFrontmatter(readFileSync(join(CONTENT_DIR, file), 'utf8'), file));
+    .map((file) => {
+      const parsed = parseFrontmatter(readFileSync(join(dir, file), 'utf8'), file, rules);
+      const entry = { ...parsed, file: basename(file) };
+      const problems = rules.checks.flatMap((check) => check(entry, { dir }) ?? []);
+      if (problems.length) throw new Error(`${join(dir, file)}:\n  ${problems.join('\n  ')}`);
+      return entry;
+    });
+}
+
+/** Every article in content/crm. */
+export function readArticles() {
+  return readCollection('crm').map(({ meta, body }) => ({ meta, body }));
+}
+
+/**
+ * The published entries of every series, as [{ series, meta, body, download }].
+ * Slugs are unique across the whole site: the call to action and the funnel
+ * events both look an entry up by slug alone.
+ */
+export function readSeries({ dirs = {} } = {}) {
+  const taken = new Map(readArticles().map(({ meta }) => [meta.slug, 'crm']));
+  return SERIES_COLLECTIONS.flatMap((series) =>
+    readCollection(series, { dir: dirs[series] })
+      .filter(({ meta, file }) => {
+        if (taken.has(meta.slug)) {
+          throw new Error(`${series}/${file}: slug is already used in ${taken.get(meta.slug)}`);
+        }
+        taken.set(meta.slug, series);
+        return meta.published;
+      })
+      .map((entry) => ({ series, ...entry, facts: COLLECTIONS[series].facts(entry) }))
+  );
 }
 
 /**
@@ -173,7 +278,9 @@ export function extractFaqs(body) {
   // every line, so the lazy captures would stop at the first newline and every
   // article would silently yield zero FAQs. Line anchoring is done with an
   // explicit (?:^|\n) instead.
-  const section = body.match(/(?:^|\n)##\s+Frequently asked[^\n]*\n([\s\S]*?)(?=\n##\s|\n---\s*\n|$)/i);
+  const section = body.match(
+    /(?:^|\n)##\s+Frequently asked[^\n]*\n([\s\S]*?)(?=\n##\s|\n---\s*\n|$)/i
+  );
   if (!section) return [];
 
   const faqs = [];
