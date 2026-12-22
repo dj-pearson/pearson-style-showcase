@@ -143,8 +143,9 @@ export const caseStudyLinks = (studies, articleSlug, lib) =>
     )
     .join('\n        ');
 
-/** /automation-stack. A noindexed draft while `published` is false. */
-export function automationStackPage(ctx, published = ctx.lib.AUTOMATION_STACK_PUBLISHED) {
+/** /automation-stack, or nothing until it is published (the route is then a 404). */
+export function automationStackPages(ctx, published = ctx.lib.AUTOMATION_STACK_PUBLISHED) {
+  if (!published) return [];
   const { lib } = ctx;
   const meta = lib.AUTOMATION_STACK_META;
   const entries = lib.AUTOMATION_STACK.map(
@@ -155,31 +156,31 @@ export function automationStackPage(ctx, published = ctx.lib.AUTOMATION_STACK_PU
       ${entry.broke ? `<p>What broke: ${escapeHtml(entry.broke)}</p>` : ''}`
   ).join('\n      ');
 
-  return {
-    path: lib.AUTOMATION_STACK_PATH,
-    noIndex: !published,
-    title: meta.title,
-    description: meta.description,
-    type: 'article',
-    schemas: [
-      articleNode(lib.automationStackArticle(ctx.site), ctx),
-      ctx.person,
-      ctx.breadcrumb([
-        { name: 'Home', path: '/' },
-        { name: meta.heading, path: lib.AUTOMATION_STACK_PATH },
-      ]),
-    ],
-    content: `
+  return [
+    {
+      path: lib.AUTOMATION_STACK_PATH,
+      title: meta.title,
+      description: meta.description,
+      type: 'article',
+      schemas: [
+        articleNode(lib.automationStackArticle(ctx.site), ctx),
+        ctx.person,
+        ctx.breadcrumb([
+          { name: 'Home', path: '/' },
+          { name: meta.heading, path: lib.AUTOMATION_STACK_PATH },
+        ]),
+      ],
+      content: `
     <main>
-      ${published ? '' : '<p>Draft. Not listed or indexed, and not yet checked by Dan.</p>'}
       <h1>${escapeHtml(meta.heading)}</h1>
       <p>${escapeHtml(meta.intro)}</p>
       ${entries}
       <p><a href="/book-audit?cta=automation-stack">Book an audit</a></p>
     </main>`,
-    lastmod: meta.written,
-    sitemap: { priority: '0.6', changefreq: 'monthly' },
-  };
+      lastmod: meta.written,
+      sitemap: { priority: '0.6', changefreq: 'monthly' },
+    },
+  ];
 }
 
 /** /agent-supervision, or nothing while the offer is off (the route is then a 404). */

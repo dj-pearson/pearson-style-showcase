@@ -1,5 +1,5 @@
 import { existsSync, readFileSync } from 'node:fs';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@/test/test-utils';
 import { AUTOMATION_STACK, AUTOMATION_STACK_PUBLISHED, STACK_STATUS } from '@/lib/automation-stack';
 import AutomationStack from '../AutomationStack';
@@ -11,8 +11,20 @@ beforeEach(() => {
   document.head.innerHTML = '';
 });
 
+afterEach(() => vi.unstubAllEnvs());
+
 describe('AutomationStack', () => {
-  it('is a labelled, noindexed draft until Dan turns it on', () => {
+  it('is a 404 on the live site until it is published', () => {
+    vi.stubEnv('DEV', false);
+    const { unmount } = render(<AutomationStack />);
+    expect(screen.queryByText(entry('voice').name)).not.toBeInTheDocument();
+    expect(screen.getByText('404')).toBeInTheDocument();
+    unmount();
+    render(<AutomationStack published />);
+    expect(screen.getByText(entry('voice').name)).toBeInTheDocument();
+  });
+
+  it('is a labelled, noindexed draft on the development server until Dan turns it on', () => {
     expect(AUTOMATION_STACK_PUBLISHED).toBe(false);
     render(<AutomationStack />);
     expect(screen.getByRole('note')).toHaveTextContent('Draft');

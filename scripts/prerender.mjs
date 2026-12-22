@@ -44,7 +44,7 @@ import {
 } from './lib/html.mjs';
 import {
   agentSupervisionPages,
-  automationStackPage,
+  automationStackPages,
   caseStudyLinks,
   caseStudyPage,
   CaseStudiesError,
@@ -1176,7 +1176,7 @@ const pages = [
   ),
   ...articlePages,
   ...caseStudies.map((study) => caseStudyPage(study, proofContext)),
-  automationStackPage(proofContext),
+  ...automationStackPages(proofContext),
   ...agentSupervisionPages(proofContext, crm),
   ...seriesPages(seriesEntries, {
     series: seriesConfig,

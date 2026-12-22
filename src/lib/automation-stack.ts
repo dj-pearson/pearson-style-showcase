@@ -12,9 +12,8 @@
 
 /**
  * Off until Dan has read the page and agrees with what it says about his
- * business. While false the page is reachable by URL for that read, but it is
- * noindex, unlinked and out of sitemap.xml and llms.txt. Turning it on indexes
- * and lists it; then check that every status below is still true.
+ * business. While false the live site answers 404 and no page is written; only
+ * the development server shows the draft. Turning it on publishes and lists it; then check that every status below is still true.
  */
 export const AUTOMATION_STACK_PUBLISHED: boolean = false;
 

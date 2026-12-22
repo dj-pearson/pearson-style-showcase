@@ -93,7 +93,7 @@ describe('caseStudyPage', () => {
   });
 });
 
-describe('automationStackPage and the index files', () => {
+describe('automationStackPages and the index files', () => {
   const files = (list: unknown[]) => {
     const llms = buildLlmsTxt({
       site,
@@ -108,17 +108,14 @@ describe('automationStackPage and the index files', () => {
     return `${buildSitemap(list, { site }).xml}\n${llms}`;
   };
 
-  it('keeps the draft noindexed and out of the sitemap', () => {
-    const page = pages.automationStackPage(ctx);
-    expect(page.noIndex).toBe(true);
-    expect(page.content).toContain('Draft.');
-    expect(files([page])).not.toContain('automation-stack');
+  it('writes no page for the draft', () => {
+    expect(pages.automationStackPages(ctx)).toEqual([]);
   });
 
   it('indexes and lists it once published', () => {
-    const page = pages.automationStackPage(ctx, true);
-    expect(page.noIndex).toBe(false);
-    expect(page.content).not.toContain('Draft.');
+    const [page] = pages.automationStackPages(ctx, true);
+    expect(page.noIndex).toBeFalsy();
+    expect(page.content).toContain('<h1>');
     expect(files([page])).toContain(`${site}/automation-stack`);
   });
 

@@ -13,13 +13,13 @@ import {
   stackGaps,
 } from '@/lib/automation-stack';
 import { bookAuditPath } from '@/lib/crm-paths';
+import NotFound from './NotFound';
 
 interface AutomationStackProps {
   published?: boolean;
 }
 
-/** The automation behind Pearson Media. A noindexed draft until `published`. */
-const AutomationStack = ({ published = AUTOMATION_STACK_PUBLISHED }: AutomationStackProps) => (
+const StackPage = ({ published }: Required<AutomationStackProps>) => (
   <div className="min-h-screen flex flex-col">
     <SEO
       title={AUTOMATION_STACK_META.title}
@@ -99,5 +99,12 @@ const Detail = ({ term, children }: { term: string; children: string }) => (
     <dd className="mt-1 text-base leading-relaxed text-muted-foreground">{children}</dd>
   </div>
 );
+
+/**
+ * The automation behind Pearson Media. Until it is `published` this is a 404,
+ * except on the development server, which shows the draft for Dan to read.
+ */
+const AutomationStack = ({ published = AUTOMATION_STACK_PUBLISHED }: AutomationStackProps) =>
+  published || import.meta.env.DEV ? <StackPage published={published} /> : <NotFound />;
 
 export default AutomationStack;
