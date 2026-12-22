@@ -38,9 +38,13 @@ This workflow does the copying. The part worth stealing is what it does when it 
 The model proposes and the script decides. A value is written only when all of this is true:
 
 - The quote is in the notes, word for word. An invented quote stops here.
+- No sentence that says it denies it or leaves it open. "They won't sign on January 29th" and "if the lawyer is happy, we sign January 29th" both go to the rep. The script reads the whole sentence, not just the words the model quoted.
 - For an amount, the number is in the quote. "Around $12.5k" supports 12500.
-- For a close date, the quote names the month and the day. "End of next month" doesn't, so the rep is asked.
+- For a close date, the notes name the month and the day. "End of next month" doesn't, so the rep is asked.
+- The date has the right year. If the notes give one, it has to match. If they don't, only the next such date after today is accepted. A past date is never written.
 - The field on the deal is empty. If it already holds something different, the rep is asked which is right.
+
+The doubt check is a word list ("not", "won't", "if", "unless", "might", "or" and dozens more), and it is wide on purpose. It will sometimes ask about a sentence that was perfectly clear. That costs the rep a few seconds; a wrong date on the forecast costs more.
 
 Next step has no value to interpret. The rep's own sentence is what gets written.
 
@@ -67,20 +71,24 @@ If your team never touches that default, you could treat it as blank. Change tha
 3. Create a HubSpot Service Key credential and select it on the three HubSpot nodes. It needs the scopes `crm.objects.deals.read`, `crm.objects.deals.write` and `crm.objects.contacts.write`; the last is the one HubSpot [lists for creating tasks](https://developers.hubspot.com/docs/api-reference/latest/crm/activities/tasks/guide).
 4. Create an Anthropic credential on the **Claude** node and choose a model. Another chat model node will fit in its place.
 5. In HubSpot's property settings, check the internal names `hs_next_step`, `amount` and `closedate`. If your team uses a custom field, change the name in **Read the deal** and in the script.
-6. Post a test note to a deal you don't mind changing, and read the output of **Keep what the notes support** before you turn the workflow on.
+6. In the workflow's settings, set the time zone your team works in. It decides what "today" is.
+7. Post a test note to a deal you don't mind changing, and read the output of **Keep what the notes support** before you turn the workflow on.
 
 The file holds no credentials. That's a habit to copy if you share your own: n8n [says its exports](https://docs.n8n.io/build/manage-workflows/export-and-import) include credential names and ids, and can include authentication headers pasted into an HTTP node.
 
 ## What it won't catch
 
 - **A true quote about the wrong thing.** "They paid $40k for the last system" has a number and is in the notes. The model is supposed to skip it. The script can't tell.
+- **A change of mind in a different sentence.** "Budget is $12,500. That fell through on Friday." The second sentence doesn't repeat the number, so the script never connects the two.
+- **Doubt the word list doesn't know.** "Sign January 29th, pigs permitting" would be written.
+- **Old notes.** "Today" is the day the notes arrive, not the day of the call. Post them the same day.
 - **The wrong deal.** The workflow trusts the deal id it is given. Matching a call to a deal is a separate problem.
 - **The same notes twice.** A second post writes nothing new to the filled fields, but it can create a second task.
 - **Your data policy.** The full notes go to the model provider. Check that your customers' contracts allow it.
 
 ## What has been tested
 
-The file was imported into n8n 2.35.7 and run on 22 December 2026 against local stand-ins for HubSpot and Claude, which gave the result in the table above. It has not run against a live HubSpot account, and no sales team has used it. The HubSpot calls follow the [2026-09 API documentation](https://developers.hubspot.com/docs/api-reference/latest/crm/associations/associate-records/guide).
+The file was imported into n8n 2.35.7 and run twice on 22 December 2026 against local stand-ins for HubSpot and Claude. The first run gave the result in the table above. The second sent "They won't sign on January 29th. We did not agree $12,500." with a stand-in model that returned both values anyway, dated 2024. Nothing was written, and the task asked about both. It has not run against a live HubSpot account, and no sales team has used it. The HubSpot calls follow the [2026-09 API documentation](https://developers.hubspot.com/docs/api-reference/latest/crm/associations/associate-records/guide).
 
 There is no time-saved figure for the same reason. To get your own, take ten recent calls and count how many left all three fields correct a day later. Run this for two weeks and count again. That measures whether the record improved, which matters more than minutes.
 
