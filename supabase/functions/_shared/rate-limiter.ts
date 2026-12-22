@@ -76,6 +76,8 @@ interface RateLimitEntry {
   count: number;
   windowStart: number;
   burstUsed: number;
+  /** The caller's own window. The entry means nothing once it has passed. */
+  windowMs: number;
 }
 
 // In-memory store for rate limits (per function instance)
@@ -99,17 +101,14 @@ export function initRateLimiter(): void {
 }
 
 /**
- * Clean up expired rate limit entries
+ * Clean up expired rate limit entries. Each one goes by its own window: a
+ * shared cutoff of 30 minutes used to reset the hourly limits early.
  */
-function cleanupExpiredEntries(): void {
-  const now = Date.now();
+export function cleanupExpiredEntries(now = Date.now()): void {
   let cleaned = 0;
 
   for (const [key, entry] of rateLimitStore.entries()) {
-    // Find the max window from presets
-    const maxWindow = Math.max(...Object.values(RATE_LIMIT_PRESETS).map((p) => p.windowMs));
-
-    if (now - entry.windowStart > maxWindow * 2) {
+    if (now - entry.windowStart >= entry.windowMs) {
       rateLimitStore.delete(key);
       cleaned++;
     }
@@ -166,6 +165,29 @@ export function getClientIdentifier(req: Request): string {
 }
 
 /**
+ * The part of an address that belongs to one customer: all of an IPv4 address,
+ * the first 64 bits of an IPv6 one. A single IPv6 connection usually gets a
+ * whole /64, so a limit on the full address is a limit on nothing. Anything
+ * that isn't IPv6 comes back unchanged.
+ */
+export function clientNetwork(ip: string): string {
+  const address = ip.toLowerCase().split('%')[0];
+  if (!/^[0-9a-f:.]+$/.test(address) || !address.includes(':')) return ip;
+
+  const [head, tail] = address.split('::');
+  const groups = head ? head.split(':') : [];
+  if (tail !== undefined) {
+    const after = tail ? tail.split(':') : [];
+    while (groups.length + after.length < 8) groups.push('0');
+    groups.push(...after);
+  }
+  const network = groups.slice(0, 4).map((group) => group.replace(/^0+(?=.)/, ''));
+  // ::ffff:203.0.113.7 is an IPv4 client, and its /64 holds every other one.
+  if (network.every((group) => group === '0')) return ip;
+  return `${network.join(':')}::/64`;
+}
+
+/**
  * Rate limit result
  */
 export interface RateLimitResult {
@@ -195,6 +217,7 @@ export function checkRateLimit(
       count: 0,
       windowStart: now,
       burstUsed: 0,
+      windowMs: config.windowMs,
     };
     rateLimitStore.set(key, entry);
   }

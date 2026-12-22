@@ -2,6 +2,7 @@ import { useCallback, useRef } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import { z } from 'zod';
 import { getAttribution } from '@/lib/attribution';
+import { redactIds } from '@/lib/redact-ids';
 import { validateUrlParam } from '@/lib/security';
 
 /** What the contact form and the /book-audit intake have in common. */
@@ -68,15 +69,18 @@ function newId(): string {
   return hex.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, '$1-$2-$3-$4-$5');
 }
 
-/** The page on this site that linked here, if it is known. */
+/**
+ * The page on this site that linked here, if it is known. A scorecard result
+ * loses its id: /book-audit sends the one the visitor chose in its own field.
+ */
 function referringPage(state: unknown): string | null {
   const from = (state as { from?: unknown } | null)?.from;
-  if (typeof from === 'string' && from.startsWith('/')) return from;
+  if (typeof from === 'string' && from.startsWith('/')) return redactIds(from);
   // A link opened in a new tab, or clicked before the app had loaded.
   const { origin, pathname } = window.location;
   if (!document.referrer.startsWith(`${origin}/`)) return null;
   const previous = new URL(document.referrer).pathname;
-  return previous === pathname ? null : previous;
+  return previous === pathname ? null : redactIds(previous);
 }
 
 /**

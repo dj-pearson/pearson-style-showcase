@@ -1,5 +1,5 @@
 import { assert, assertEquals } from '../_shared/test-asserts.ts';
-import type { LeadDeps, OutgoingEmail } from '../_shared/leads.ts';
+import { EmailRefused, type LeadDeps, type OutgoingEmail } from '../_shared/leads.ts';
 import { SCORECARD_CHECKS } from '../_shared/scorecard.ts';
 import { createScorecardHandler, REPORTS_PER_ADDRESS, REPORTS_TOTAL } from './handler.ts';
 
@@ -10,7 +10,7 @@ function fakeDeps() {
   const tables: Record<string, Row[]> = { crm_audit_results: [], crm_audit_report_requests: [] };
   const read: string[] = [];
   const emails: OutgoingEmail[] = [];
-  const fail = { db: false, email: false, count: false };
+  const fail = { db: false, email: '' as '' | 'refused' | 'silent' | 'dropped', count: false };
 
   const from = (table: string) => {
     const filters: Array<(row: Row) => boolean> = [];
@@ -54,12 +54,14 @@ function fakeDeps() {
     db: { from },
     ownerEmail: 'owner@example.com',
     sendEmail(email) {
-      if (fail.email) return Promise.reject(new Error('provider is down'));
+      if (fail.email === 'refused') return Promise.reject(new EmailRefused('not allowed'));
+      if (fail.email === 'dropped') return Promise.reject(new Error('connection reset'));
+      if (fail.email === 'silent') return new Promise(() => {});
       emails.push(email);
       return Promise.resolve();
     },
   };
-  const handler = createScorecardHandler(() => deps);
+  const handler = createScorecardHandler(() => deps, 5);
   const post = async (body: unknown, ip = nextIp()) => {
     const response = await handler(
       new Request('http://localhost/crm-scorecard', {
@@ -226,10 +228,68 @@ Deno.test('no email goes out when the limit cannot be checked', async () => {
   assertEquals(fake.emails.length, 0);
 });
 
+Deno.test('a report that may have gone out is unknown, and counts towards the limit', async () => {
+  for (const failure of ['silent', 'dropped'] as const) {
+    const fake = fakeDeps();
+    const { id } = (await fake.post({ action: 'save', answers })).body;
+    const report = () => fake.post({ action: 'report', result_id: id, email: 'j@example.com' });
+    fake.fail.email = failure;
+    for (let i = 0; i < REPORTS_PER_ADDRESS; i++) {
+      assertEquals(await report(), { status: 202, body: { status: 'unknown' } });
+    }
+    assertEquals(
+      fake.tables.crm_audit_report_requests.map((row) => row.status),
+      Array(REPORTS_PER_ADDRESS).fill('unknown')
+    );
+    fake.fail.email = '';
+    assertEquals((await report()).status, 429);
+    assertEquals(fake.emails.length, 0);
+  }
+});
+
+Deno.test('unknown reports count towards the site-wide limit too', async () => {
+  const fake = fakeDeps();
+  const { id } = (await fake.post({ action: 'save', answers })).body;
+  const created_at = new Date().toISOString();
+  for (let i = 0; i < REPORTS_TOTAL; i++) {
+    fake.tables.crm_audit_report_requests.push({
+      id: crypto.randomUUID(),
+      email: `p${i}@example.com`,
+      status: 'unknown',
+      created_at,
+    });
+  }
+  const report = () => fake.post({ action: 'report', result_id: id, email: 'last@example.com' });
+  assertEquals((await report()).status, 429);
+  // The same rows as certain failures leave room, so the filter is what decides.
+  fake.tables.crm_audit_report_requests.forEach((row) => (row.status = 'failed'));
+  assertEquals((await report()).status, 200);
+});
+
+Deno.test('a refused report does not use up the limit', async () => {
+  const fake = fakeDeps();
+  const { id } = (await fake.post({ action: 'save', answers })).body;
+  const report = () => fake.post({ action: 'report', result_id: id, email: 'j@example.com' });
+  fake.fail.email = 'refused';
+  for (let i = 0; i < REPORTS_PER_ADDRESS + 1; i++) assertEquals((await report()).status, 502);
+  fake.fail.email = '';
+  assertEquals((await report()).status, 200);
+});
+
+Deno.test('one IPv6 network shares the limit however many addresses it uses', async () => {
+  const fake = fakeDeps();
+  const { id } = (await fake.post({ action: 'save', answers })).body;
+  const from = (ip: string, n: number) =>
+    fake.post({ action: 'report', result_id: id, email: `v6-${n}@example.com` }, ip);
+  for (let i = 0; i < 5; i++) assertEquals((await from(`2001:db8:9:9::${i + 1}`, i)).status, 200);
+  assertEquals((await from('2001:db8:9:9:ffff::1', 5)).status, 429);
+  assertEquals((await from('2001:db8:9:a::1', 6)).status, 200);
+});
+
 Deno.test('a mail failure says so and is recorded', async () => {
   const fake = fakeDeps();
   const { id } = (await fake.post({ action: 'save', answers })).body;
-  fake.fail.email = true;
+  fake.fail.email = 'refused';
   const { status } = await fake.post({ action: 'report', result_id: id, email: 'j@example.com' });
   assertEquals(status, 502);
   assertEquals(fake.tables.crm_audit_report_requests[0].status, 'failed');

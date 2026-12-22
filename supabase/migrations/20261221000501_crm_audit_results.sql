@@ -12,7 +12,7 @@
 -- both. audit_requests.scorecard_result_id holds a result id as text and stays
 -- without a foreign key: a bad id in a link must not lose an audit request.
 --
--- Apply this BEFORE deploying crm-scorecard. Safe to re-run.
+-- Apply this BEFORE deploying crm-scorecard and maintenance-runner. Safe to re-run.
 
 BEGIN;
 
@@ -41,12 +41,14 @@ CREATE TABLE IF NOT EXISTS public.crm_audit_report_requests (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   result_id UUID NOT NULL REFERENCES public.crm_audit_results (id) ON DELETE CASCADE,
   email TEXT NOT NULL,
-  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'sent', 'failed')),
+  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'sent', 'failed', 'unknown')),
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
 COMMENT ON TABLE public.crm_audit_report_requests IS
-  'A request for one report email. Not newsletter consent: do not mail these addresses anything else.';
+  'A request for one report email. Not newsletter consent: do not mail these addresses anything else. Kept 90 days.';
+COMMENT ON COLUMN public.crm_audit_report_requests.status IS
+  'failed: certainly not sent. unknown: the mail provider did not say. All but failed count towards the daily limits.';
 
 CREATE INDEX IF NOT EXISTS idx_crm_audit_report_requests_created
   ON public.crm_audit_report_requests (created_at DESC);
@@ -89,5 +91,17 @@ BEGIN
   END LOOP;
 END
 $$;
+
+-- Retention: only the addresses. How long to keep crm_audit_results is
+-- undecided, because deleting a row breaks a link somebody shared.
+INSERT INTO public.maintenance_tasks (task_name, task_type, description, schedule_cron, enabled)
+VALUES (
+  'Scorecard Report Request Retention',
+  'db_cleanup',
+  'Delete the addresses scorecard reports went to after 90 days, as the privacy policy says.',
+  '25 3 * * *',
+  true
+)
+ON CONFLICT (task_name) DO NOTHING;
 
 COMMIT;

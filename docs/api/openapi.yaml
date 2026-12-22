@@ -815,7 +815,7 @@ paths:
             example: { action: read, id: 4fa85f64-5717-4562-b3fc-2c963f66afa6 }
       responses:
         '200':
-          description: save returns the id, read the answers and date, report `success`.
+          description: save returns the id, read the answers and date, report `status` sent.
           content:
             application/json:
               schema:
@@ -826,7 +826,15 @@ paths:
                     type: object
                     additionalProperties: { type: integer }
                   created_at: { type: string, format: date-time }
-                  success: { type: boolean }
+                  status: { type: string, enum: [sent] }
+        '202':
+          description: The mail provider did not answer, so the report may or may not arrive.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string, enum: [unknown] }
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':

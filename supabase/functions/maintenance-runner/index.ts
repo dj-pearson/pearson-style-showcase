@@ -7,6 +7,7 @@ import { safeFetch, UrlGuardError } from '../_shared/url-guard.ts';
 import { createEdgeFunctionLogger, type EdgeFunctionLogger } from '../_shared/production-logger.ts';
 import { deleteOldFunnelEvents } from './funnel-retention.ts';
 import { extractUrls, runPool, selectUrlsToCheck } from './link-check.ts';
+import { deleteOldReportRequests } from './report-request-retention.ts';
 
 const baseLogger = createEdgeFunctionLogger('maintenance-runner');
 
@@ -63,6 +64,8 @@ async function runTask(
       return { status: 'success', result: await cleanupOldSessions(supabase) };
     case 'Funnel Event Retention':
       return { status: 'success', result: await deleteOldFunnelEvents(supabase) };
+    case 'Scorecard Report Request Retention':
+      return { status: 'success', result: await deleteOldReportRequests(supabase) };
     default:
       throw new Error(`Unknown task: ${taskName}`);
   }

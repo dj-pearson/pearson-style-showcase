@@ -1,5 +1,6 @@
 import { CRM_ARTICLE_INDEX, type CtaKind } from '@/content/crm-article-index.generated';
 import { SCORECARD_PATH, SERVICE_TIERS } from '@/lib/crm-automation';
+import type { FunnelCta } from '../../supabase/functions/_shared/funnel-events.ts';
 
 /**
  * What an article offers when it ends. The React page (ArticleCta) and the
@@ -10,7 +11,7 @@ import { SCORECARD_PATH, SERVICE_TIERS } from '@/lib/crm-automation';
 export interface LinkCta {
   kind: 'link';
   text: string;
-  label: string;
+  label: FunnelCta;
   /** The page, without the article's slug; the caller adds it as the CTA id. */
   href: string;
 }

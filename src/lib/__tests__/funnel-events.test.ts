@@ -1,5 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { parseFunnelEvent } from '../../../supabase/functions/_shared/funnel-events.ts';
+import {
+  FUNNEL_CTAS,
+  FUNNEL_LOCATIONS,
+  parseFunnelEvent,
+} from '../../../supabase/functions/_shared/funnel-events.ts';
+import { CRM_ARTICLE_INDEX } from '@/content/crm-article-index.generated';
+import { articleCta } from '../article-cta';
 import { acceptAll, rejectAll } from '../consent';
 import {
   FUNNEL_EVENTS,
@@ -8,8 +14,17 @@ import {
   recordFunnelEventOnConsent,
   resetFunnelSession,
 } from '../funnel-events';
+import { HERO_COPY } from '../prerender-classes';
 
 initFunnelEvents();
+
+/** The label an article of this kind shows. */
+function labelFor(kind: string): string {
+  const article = CRM_ARTICLE_INDEX.find(({ ctaKind }) => ctaKind === kind);
+  const cta = article && articleCta(article.slug);
+  if (cta?.kind !== 'link') throw new Error(`No article with a ${kind} card`);
+  return cta.label;
+}
 
 /** The site's own source, without the tests. */
 const sources = Object.entries(
@@ -55,19 +70,29 @@ describe('vocabulary', () => {
     }
   });
 
-  it('accepts every CTA label written in the site', () => {
+  it('lists exactly the buttons and places the site names', () => {
     const calls = sources.flatMap((source) => [
-      ...source.matchAll(/trackCTA\(\s*'([^']+)',\s*'([^']+)'/g),
+      ...source.matchAll(/trackCTA\(\s*('[^']+'|[\w.]+),\s*'([^']+)'/g),
     ]);
-    expect(calls.length).toBeGreaterThan(10);
-    for (const [, cta, location] of calls) {
-      const result = parseFunnelEvent({
-        event: 'cta_clicked',
-        session_id: crypto.randomUUID(),
-        properties: { cta, location, page: '/' },
-      });
-      expect(result, `${cta} / ${location}`).toMatchObject({ ok: true });
-    }
+    // Every call is one of these; the definition and the hook don't match.
+    const written = sources.flatMap((source) => source.match(/(?<!function )trackCTA\(/g) ?? []);
+    expect(calls).toHaveLength(written.length);
+
+    // Calls that take the label from a constant. The type check covers these
+    // too, but only where nobody casts.
+    const constants: Record<string, string[]> = {
+      'HERO_COPY.ctaPrimary.label': [HERO_COPY.ctaPrimary.label],
+      'HERO_COPY.ctaSecondary.label': [HERO_COPY.ctaSecondary.label],
+      'cta.label': ['book-audit', 'scorecard'].map((kind) => labelFor(kind)),
+      'ctaItem.name': ['Book an audit'],
+    };
+    const ctas = calls.flatMap(([, cta]) =>
+      cta.startsWith("'") ? [cta.slice(1, -1)] : (constants[cta] ?? [`unknown: ${cta}`])
+    );
+    expect([...new Set(ctas)].sort()).toEqual([...FUNNEL_CTAS].sort());
+    expect([...new Set(calls.map(([, , place]) => place))].sort()).toEqual(
+      [...FUNNEL_LOCATIONS].sort()
+    );
   });
 });
 

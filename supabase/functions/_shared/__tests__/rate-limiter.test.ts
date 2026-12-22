@@ -1,7 +1,9 @@
 import { assertEquals, assert } from '../test-asserts.ts';
 import {
   checkRateLimit,
+  cleanupExpiredEntries,
   clearRateLimits,
+  clientNetwork,
   getClientIdentifier,
   getRateLimitStats,
   RATE_LIMIT_PRESETS,
@@ -115,4 +117,34 @@ Deno.test('getClientIdentifier ignores empty x-forwarded-for entries', () => {
 
 Deno.test('getClientIdentifier returns unknown with no IP headers', () => {
   assertEquals(getClientIdentifier(reqWith({})), 'unknown');
+});
+
+Deno.test('cleanup keeps an entry for its own window and no longer', () => {
+  const HOUR = 60 * 60 * 1000;
+  const start = Date.now();
+  const hourly = cfg({ windowMs: HOUR, maxRequests: 1, keyPrefix: 'cleanup-hourly' });
+  const short = cfg({ keyPrefix: 'cleanup-short' });
+  checkRateLimit('cleanup-client', hourly);
+  checkRateLimit('cleanup-client', short);
+  const count = (prefix: string) => getRateLimitStats().keysByPrefix[prefix] ?? 0;
+
+  cleanupExpiredEntries(start + 59 * 60 * 1000);
+  assertEquals(count('cleanup-hourly'), 1);
+  assertEquals(count('cleanup-short'), 0);
+  assertEquals(checkRateLimit('cleanup-client', hourly).allowed, false);
+
+  cleanupExpiredEntries(start + HOUR + 1000);
+  assertEquals(count('cleanup-hourly'), 0);
+});
+
+Deno.test('clientNetwork is the /64 of an IPv6 address and leaves the rest alone', () => {
+  for (const ip of ['2001:db8:1:2::1', '2001:0DB8:1:2:ffff:0:0:9', '2001:db8:1:2:a:b:c:d%eth0']) {
+    assertEquals(clientNetwork(ip), '2001:db8:1:2::/64');
+  }
+  assertEquals(clientNetwork('2001:db8:1:3::1'), '2001:db8:1:3::/64');
+  assertEquals(clientNetwork('2001:db8::1'), '2001:db8:0:0::/64');
+  // An IPv4 client in IPv6 clothing must not share a limit with all the others.
+  for (const ip of ['203.0.113.7', '::ffff:203.0.113.7', '::ffff:cb00:7107', '::1', 'unknown']) {
+    assertEquals(clientNetwork(ip), ip);
+  }
 });

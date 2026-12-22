@@ -35,9 +35,16 @@ export interface LeadDeps {
   db: LeadDb;
   /** Where owner notifications go. */
   ownerEmail: string;
-  /** Resolves once the provider accepted the message; rejects otherwise. */
+  /**
+   * Resolves once the provider accepted the message. Rejects with
+   * EmailRefused when it certainly did not go out, and with anything else when
+   * that can't be known.
+   */
   sendEmail(email: OutgoingEmail): Promise<void>;
 }
+
+/** The message was not sent: refused by the provider, or never offered to it. */
+export class EmailRefused extends Error {}
 
 interface LeadLog {
   error(message: string, error?: unknown): void;

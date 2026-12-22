@@ -1,4 +1,5 @@
 import { hasConsent, onConsentChange } from '@/lib/consent';
+import { redactIds } from '@/lib/redact-ids';
 
 /**
  * First touch of the visit: the page they landed on, the site that sent them,
@@ -43,8 +44,9 @@ function fromPage(): Attribution {
   const params = new URLSearchParams(window.location.search);
   const external = document.referrer && !document.referrer.startsWith(window.location.origin);
   const attribution: Attribution = {
-    landing_page: window.location.pathname,
-    referrer: external ? withoutQuery(document.referrer) : '',
+    // Whoever shared a scorecard result is not this lead.
+    landing_page: redactIds(window.location.pathname),
+    referrer: external ? redactIds(withoutQuery(document.referrer)) : '',
   };
   for (const key of UTM_KEYS) {
     const value = params.get(key)?.trim();

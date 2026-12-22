@@ -20,15 +20,23 @@
 import {
   FUNNEL_EVENTS,
   FUNNEL_RETENTION_MONTHS,
+  type FunnelCta,
   type FunnelEventName,
   type FunnelEventRow,
+  type FunnelLocation,
   type FunnelProperties,
 } from '../../supabase/functions/_shared/funnel-events.ts';
 import { hasConsent, onConsentChange } from '@/lib/consent';
 import { logger } from '@/lib/logger';
 import { shouldSuppressForOddTraffic } from '@/lib/traffic-detection';
 
-export { FUNNEL_EVENTS, FUNNEL_RETENTION_MONTHS, type FunnelEventName };
+export {
+  FUNNEL_EVENTS,
+  FUNNEL_RETENTION_MONTHS,
+  type FunnelCta,
+  type FunnelEventName,
+  type FunnelLocation,
+};
 
 const FUNCTIONS_URL = import.meta.env.VITE_FUNCTIONS_URL || 'https://functions.danpearson.net';
 const SESSION_KEY = 'funnel-session';

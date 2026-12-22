@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { Route, Routes } from 'react-router-dom';
-import { fireEvent, render, screen, waitFor, within } from '@/test/test-utils';
+import { Link, Route, Routes } from 'react-router-dom';
+import { act, fireEvent, render, screen, waitFor, within } from '@/test/test-utils';
 import userEvent from '@testing-library/user-event';
 
 vi.mock('@/integrations/supabase/public-client', () => import('@/test/mocks/public-client'));
@@ -40,7 +40,9 @@ const auditLink = () =>
 beforeEach(() => {
   invokeEdgeFunction.mockReset();
   recordFunnelEvent.mockReset();
-  invokeEdgeFunction.mockResolvedValue({ data: { id: ID }, error: null });
+  // `status` is what a report answers, `id` what a save does.
+  invokeEdgeFunction.mockResolvedValue({ data: { id: ID, status: 'sent' }, error: null });
+  window.history.replaceState(null, '', SCORECARD_PATH);
   window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
 });
 
@@ -123,6 +125,82 @@ describe('CrmScorecard', () => {
   });
 });
 
+describe('coming back to a result', () => {
+  const Site = () => (
+    <Routes>
+      <Route path={SCORECARD_PATH} element={<CrmScorecard />} />
+      <Route path="*" element={<Link to={SCORECARD_PATH}>A fresh start</Link>} />
+    </Routes>
+  );
+  const leave = async () => {
+    await userEvent.click(auditLink());
+    expect(await screen.findByText('A fresh start')).toBeInTheDocument();
+  };
+  const back = () => act(() => window.history.back());
+  const completions = () =>
+    recordFunnelEvent.mock.calls.filter(([name]) => name === 'scorecard_completed');
+
+  it('shows it again with its link, saving and counting nothing twice', async () => {
+    render(<Site />);
+    answerAll();
+    await submit();
+    await screen.findByLabelText('Link to this result');
+    await leave();
+    back();
+    expect(await screen.findByLabelText('Link to this result')).toHaveValue(
+      `${window.location.origin}${SCORECARD_PATH}/r/${ID}`
+    );
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('rung 0');
+    expect(bodies('crm-scorecard', 'save')).toHaveLength(1);
+    expect(completions()).toHaveLength(1);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Change my answers' }));
+    expect(document.querySelectorAll('input:checked')).toHaveLength(12);
+    fireEvent.click(document.querySelector('input[name="duplicates"][value="0"]')!);
+    const starts = recordFunnelEvent.mock.calls.filter(([name]) => name === 'scorecard_started');
+    expect(starts).toHaveLength(1);
+  });
+
+  it('joins a save that was still running, which never touches the page it left for', async () => {
+    let release: (value: unknown) => void = () => {};
+    invokeEdgeFunction.mockReturnValue(new Promise((resolve) => (release = resolve)));
+    render(<Site />);
+    answerAll();
+    await submit();
+    await leave();
+    await act(async () => release({ data: { id: ID }, error: null }));
+    expect(window.location.pathname).toBe('/book-audit');
+    back();
+    expect(await screen.findByLabelText('Link to this result')).toBeInTheDocument();
+    expect(bodies('crm-scorecard', 'save')).toHaveLength(1);
+    expect(completions()).toHaveLength(1);
+  });
+
+  it('survives a reload', async () => {
+    const page = render(<Site />);
+    answerAll();
+    await submit();
+    await screen.findByLabelText('Link to this result');
+    page.unmount();
+    render(<Site />);
+    expect(screen.getByLabelText('Link to this result')).toBeInTheDocument();
+    expect(bodies('crm-scorecard', 'save')).toHaveLength(1);
+  });
+
+  it('starts empty from a link, and ignores a state it did not write', async () => {
+    window.history.replaceState({ usr: { scorecard: { answers: { duplicates: 9 } } } }, '');
+    render(<Site />);
+    expect(document.querySelector('input:checked')).toBeNull();
+    answerAll();
+    await submit();
+    await screen.findByLabelText('Link to this result');
+    await leave();
+    await userEvent.click(screen.getByText('A fresh start'));
+    expect(await screen.findByRole('button', { name: 'Show my rung' })).toBeInTheDocument();
+    expect(document.querySelector('input:checked')).toBeNull();
+  });
+});
+
 describe('the emailed report', () => {
   const openForm = async () => {
     render(<CrmScorecard />);
@@ -151,6 +229,19 @@ describe('the emailed report', () => {
     expect(bodies('newsletter-signup')).toEqual([
       { email: 'jane@example.com', source: 'scorecard' },
     ]);
+  });
+
+  it.each([
+    ['the mail provider never answered', { data: { status: 'unknown' }, error: null }],
+    ['the connection dropped', { data: null, error: new TypeError('Failed to fetch') }],
+  ])('claims neither success nor failure when %s', async (_case, answer) => {
+    await openForm();
+    invokeEdgeFunction.mockResolvedValue(answer);
+    await send();
+    expect(await screen.findByText(/can't tell whether the report went to/)).toBeInTheDocument();
+    expect(screen.queryByText(/on its way|wasn't sent/)).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: 'Ask for it again' }));
+    expect(screen.getByLabelText('Email address')).toHaveValue('jane@example.com');
   });
 
   it('says so when the report fails, and signs nobody up', async () => {

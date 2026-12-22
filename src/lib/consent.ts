@@ -28,8 +28,11 @@ export interface ConsentState {
   updatedAt: string;
 }
 
-/** Bump when the set of categories or the privacy policy materially changes. */
-export const CONSENT_VERSION = 1;
+/**
+ * Bump when the set of categories or the privacy policy materially changes.
+ * 2: analytics consent also covers our own visit counts (funnel_events).
+ */
+export const CONSENT_VERSION = 2;
 
 const STORAGE_KEY = 'cookie-consent-v1';
 

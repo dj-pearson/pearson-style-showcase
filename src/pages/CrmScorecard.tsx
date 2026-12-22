@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import Navigation from '@/components/Navigation';
 import Footer from '@/components/Footer';
 import SEO from '@/components/SEO';
@@ -72,39 +72,93 @@ const Question = ({ question, value, missing, onAnswer }: QuestionProps) => (
   </fieldset>
 );
 
+interface Finished {
+  answers: ScorecardAnswers;
+  /** Missing until the save has answered. */
+  id?: string;
+}
+
+/**
+ * The result this history entry was left showing. It is kept in the entry's
+ * own state, so Back and a reload bring it back and a fresh link starts empty.
+ */
+function finishedFrom(state: unknown): Finished | null {
+  const { answers, id } = (state as { scorecard?: Partial<Finished> } | null)?.scorecard ?? {};
+  const parsed = parseAnswers(answers);
+  return parsed && { answers: parsed, id: typeof id === 'string' ? id : undefined };
+}
+
+/**
+ * The last save, kept outside the page. Someone who leaves before it answers
+ * and comes back joins it instead of storing the result twice.
+ */
+let lastSave: { answers: string; request: Promise<string | null> } | null = null;
+
+function requestSave(answers: ScorecardAnswers): Promise<string | null> {
+  const request = invokeEdgeFunction<{ id?: string }>('crm-scorecard', {
+    body: { action: 'save', answers },
+  }).then(({ data, error }) => {
+    if (!error && data?.id) return data.id;
+    logger.error('Saving the scorecard failed:', error);
+    return null;
+  });
+  lastSave = { answers: JSON.stringify(answers), request };
+  return request;
+}
+
 const CrmScorecard = () => {
-  const [answers, setAnswers] = useState<ScorecardAnswers>({});
+  const { pathname, search, state } = useLocation();
+  const navigate = useNavigate();
+  const [restored] = useState(() => finishedFrom(state));
+  const [answers, setAnswers] = useState<ScorecardAnswers>(restored?.answers ?? {});
   const [showMissing, setShowMissing] = useState(false);
-  const [completed, setCompleted] = useState<ScorecardAnswers | null>(null);
-  const [save, setSave] = useState<SaveState>('saving');
+  const [completed, setCompleted] = useState<ScorecardAnswers | null>(restored?.answers ?? null);
+  const [save, setSave] = useState<SaveState>(restored?.id ? { id: restored.id } : 'saving');
   const attempt = useRef(0);
-  const sentStarted = useRef(false);
+  const sentStarted = useRef(restored !== null);
+  const pagePath = useRef(window.location.pathname);
   const headingRef = useRef<HTMLHeadingElement>(null);
 
   const answered = Object.keys(answers).length;
 
   // The form that had focus is gone, and it was much taller than the result.
   useEffect(() => {
-    if (!completed) return;
+    // Coming back is not a new result: the browser restores the scroll itself.
+    if (!completed || completed === restored?.answers) return;
     window.scrollTo({ top: 0 });
     headingRef.current?.focus({ preventScroll: true });
-  }, [completed]);
+  }, [completed, restored]);
 
-  const saveResult = async (final: ScorecardAnswers) => {
+  const remember = (scorecard: Finished) =>
+    navigate({ pathname, search }, { replace: true, state: { scorecard } });
+
+  const showSave = async (final: ScorecardAnswers, request: Promise<string | null>) => {
     const mine = ++attempt.current;
     setSave('saving');
-    const { data, error } = await invokeEdgeFunction<{ id?: string }>('crm-scorecard', {
-      body: { action: 'save', answers: final },
-    });
-    // The answers may have been changed and scored again in the meantime.
+    const id = await request;
+    // The answers may have been changed and scored again, or the page left.
     if (mine !== attempt.current) return;
-    if (error || !data?.id) {
-      logger.error('Saving the scorecard failed:', error);
-      setSave('failed');
-      return;
-    }
-    setSave({ id: data.id });
+    setSave(id ? { id } : 'failed');
+    // While the next page is loading this one is still here, but the history
+    // entry is already the next page's.
+    if (id && window.location.pathname === pagePath.current) remember({ answers: final, id });
   };
+
+  const saveResult = (final: ScorecardAnswers) => showSave(final, requestSave(final));
+
+  useEffect(() => {
+    if (restored && !restored.id) {
+      const pending =
+        lastSave?.answers === JSON.stringify(restored.answers) ? lastSave.request : null;
+      void showSave(restored.answers, pending ?? Promise.resolve(null));
+    }
+    const current = attempt;
+    return () => {
+      current.current++;
+    };
+    // Once, for the entry the page was opened on.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const onAnswer = (id: string, position: number) => {
     if (!sentStarted.current) {
@@ -125,6 +179,7 @@ const CrmScorecard = () => {
     }
     // Shown from the browser's own score, whether or not the save works.
     setCompleted(final);
+    remember({ answers: final });
     recordFunnelEvent('scorecard_completed', { rung: String(scoreAnswers(final).rung) });
     void saveResult(final);
   };

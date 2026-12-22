@@ -1,6 +1,6 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.51.0';
 import { Resend } from 'npm:resend@2.0.0';
-import type { LeadDeps } from './leads.ts';
+import { EmailRefused, type LeadDeps } from './leads.ts';
 
 /**
  * The live database client and mailer for the lead functions. Built per
@@ -21,7 +21,7 @@ export function liveLeadDeps(): LeadDeps {
       // A missing key fails the email, not the request: the lead is stored
       // first and flagged as not notified.
       const resendKey = Deno.env.get('RESEND_API');
-      if (!resendKey) throw new Error('RESEND_API is not set');
+      if (!resendKey) throw new EmailRefused('RESEND_API is not set');
       const { error } = await new Resend(resendKey).emails.send({
         // Verified sending identity. resend.dev senders only deliver to the
         // Resend account owner, which silently drops mail to anyone else.
@@ -35,7 +35,13 @@ export function liveLeadDeps(): LeadDeps {
         html,
         ...(text ? { text } : {}),
       });
-      if (error) throw new Error(`Resend rejected the email: ${error.message}`);
+      if (error) {
+        // Resend's error body has statusCode, which this version doesn't type.
+        // A 4xx is a refusal; after a 5xx the message may still have gone out.
+        const status = Number((error as { statusCode?: unknown }).statusCode);
+        const message = `Resend rejected the email: ${error.message}`;
+        throw status >= 400 && status < 500 ? new EmailRefused(message) : new Error(message);
+      }
     },
   };
 }
