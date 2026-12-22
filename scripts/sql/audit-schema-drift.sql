@@ -149,7 +149,8 @@ WITH doc(m) AS (SELECT $schema_manifest${
 "20261221001301_audit_triage_drafts.sql",
 "20261221001401_ai_citation_checks.sql",
 "20261221001501_ai_tools_crm_directory.sql",
-"20261221001502_ai_tools_crm_drafts.sql"
+"20261221001502_ai_tools_crm_drafts.sql",
+"20261221001701_refresh_crm_vendor_prices.sql"
 ],
 "olderTables": [
 "admin_sessions",
