@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { ArrowRight, Check, Minus, Plus } from 'lucide-react';
 import Navigation from '@/components/Navigation';
 import Footer from '@/components/Footer';
@@ -10,14 +10,17 @@ import { useAnalytics } from '@/components/Analytics';
 import { bookAuditPath } from '@/lib/lead-form';
 import { getCanonicalUrl } from '@/lib/seo';
 import {
+  AGENT_SUPERVISION_OFFERED,
+  AGENT_SUPERVISION_PATH,
   AUDIT_CHECKS,
   AUDIT_SEAT_BAND,
   CRM_FAQS,
+  failureModeId,
   FAILURE_MODES,
   METHOD_ARTICLES,
   PIPELINE_AUTOMATION_LADDER,
   SCORECARD_PATH,
-  SERVICE_TIERS,
+  serviceTiers,
   THESIS,
   type AuditCheck,
 } from '@/lib/crm-automation';
@@ -26,9 +29,22 @@ const PAGE_URL = getCanonicalUrl('/ai-crm-automation');
 
 const AUDIT_GROUPS: AuditCheck['group'][] = ['Capture', 'Data', 'Flow', 'Trust'];
 
-const AICrmAutomation = () => {
+interface AICrmAutomationProps {
+  supervisionOffered?: boolean;
+}
+
+const AICrmAutomation = ({
+  supervisionOffered = AGENT_SUPERVISION_OFFERED,
+}: AICrmAutomationProps) => {
   const { trackCTA } = useAnalytics();
+  const { hash } = useLocation();
   const [openFaq, setOpenFaq] = useState<number | null>(null);
+  const tiers = serviceTiers(supervisionOffered);
+
+  // The router does not scroll to a #fragment, and /agent-supervision links one.
+  useEffect(() => {
+    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
+  }, [hash]);
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
@@ -55,7 +71,7 @@ const AICrmAutomation = () => {
             name: `Sales-led revenue teams of ${AUDIT_SEAT_BAND.min}-${AUDIT_SEAT_BAND.max} seats`,
           },
           offerCatalogName: 'AI CRM Automation Services',
-          offers: SERVICE_TIERS.map((tier) => ({
+          offers: tiers.map((tier) => ({
             name: tier.name,
             description: tier.description,
             priceMin: tier.priceMin,
@@ -249,7 +265,11 @@ const AICrmAutomation = () => {
 
             <div className="space-y-10">
               {FAILURE_MODES.map((mode, index) => (
-                <article key={mode.name} className="max-w-[68ch]">
+                <article
+                  key={mode.name}
+                  id={failureModeId(mode.name)}
+                  className="max-w-[68ch] scroll-mt-24"
+                >
                   <h3 className="text-lg sm:text-xl font-semibold text-foreground mb-3">
                     <span className="text-primary tabular-nums mr-3">
                       {String(index + 1).padStart(2, '0')}
@@ -340,7 +360,7 @@ const AICrmAutomation = () => {
                 under the description instead of off the right edge of a table
                 the reader has to scroll sideways to find. */}
             <ul className="sm:hidden divide-y divide-border border-y border-border">
-              {SERVICE_TIERS.map((tier) => (
+              {tiers.map((tier) => (
                 <li key={tier.name} className="py-6">
                   <h3 className="font-semibold text-foreground">{tier.name}</h3>
                   <p className="mt-1 text-xs text-primary">{tier.tier}</p>
@@ -389,7 +409,7 @@ const AICrmAutomation = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  {SERVICE_TIERS.map((tier) => (
+                  {tiers.map((tier) => (
                     <tr key={tier.name} className="border-b border-border align-top">
                       <th scope="row" className="py-6 pr-6 font-semibold text-foreground">
                         {tier.name}
@@ -416,6 +436,16 @@ const AICrmAutomation = () => {
               Platform and API costs sit on top and are usually modest by comparison. The expensive
               part of CRM automation has always been the thinking, not the tokens.
             </p>
+            {supervisionOffered && (
+              <p className="mt-4">
+                <Link
+                  to={AGENT_SUPERVISION_PATH}
+                  className="text-primary underline underline-offset-4"
+                >
+                  What agent supervision covers, with a sample report
+                </Link>
+              </p>
+            )}
           </section>
 
           {/* Fit --------------------------------------------------------------- */}

@@ -1,5 +1,5 @@
 /**
- * Page builders for the case studies and /automation-stack.
+ * Page builders for the case studies, /automation-stack and /agent-supervision.
  *
  * Case studies come from the public API, so a draft is never seen here. Every
  * row goes through publicCaseStudy() in src/lib/case-studies.ts before it
@@ -180,4 +180,58 @@ export function automationStackPage(ctx, published = ctx.lib.AUTOMATION_STACK_PU
     lastmod: meta.written,
     sitemap: { priority: '0.6', changefreq: 'monthly' },
   };
+}
+
+/** /agent-supervision, or nothing while the offer is off (the route is then a 404). */
+export function agentSupervisionPages(ctx, crm, offered = crm.AGENT_SUPERVISION_OFFERED) {
+  if (!offered) return [];
+  const { lib } = ctx;
+  const meta = lib.SUPERVISION_META;
+  const path = crm.AGENT_SUPERVISION_PATH;
+  const url = `${ctx.site}${path}`;
+  const mode = crm.UNSUPERVISED_AGENT;
+  const report = lib.SAMPLE_DRIFT_REPORT;
+  return [
+    {
+      path,
+      title: meta.title,
+      description: meta.description,
+      schemas: [
+        {
+          '@type': 'WebPage',
+          '@id': `${url}#webpage`,
+          url,
+          name: meta.title,
+          description: meta.description,
+          isPartOf: { '@id': `${ctx.site}/#website` },
+          about: { '@id': `${ctx.site}/#dan-pearson` },
+          inLanguage: 'en',
+        },
+        ctx.person,
+        ctx.breadcrumb([
+          { name: 'Home', path: '/' },
+          { name: 'Agent supervision', path },
+        ]),
+      ],
+      content: `
+    <main>
+      <h1>${escapeHtml(meta.heading)}</h1>
+      <p>${escapeHtml(meta.intro)}</p>
+      <h2>The problem it answers</h2>
+      <p>${escapeHtml(`${mode.symptom} ${mode.cause}`)}</p>
+      <p><a href="/ai-crm-automation#${crm.failureModeId(mode.name)}">${escapeHtml(mode.name)}</a></p>
+      <h2>What the work is</h2>
+      <ol>${lib.SUPERVISION_STEPS.map((step) => `<li><h3>${escapeHtml(step.name)}</h3><p>${escapeHtml(step.text)}</p></li>`).join('')}</ol>
+      <p>${escapeHtml(lib.SUPERVISION_LIMITS)}</p>
+      <h2>What the report looks like</h2>
+      <p>Sample report. Every number and record in it is made up.</p>
+      <dl>${lib
+        .driftMetrics(report)
+        .map(({ label, display }) => `<dt>${escapeHtml(label)}</dt><dd>${escapeHtml(display)}</dd>`)
+        .join('')}</dl>
+      <p><a href="${escapeHtml(lib.SUPERVISION_BOOKING_PATH)}">Book an audit</a></p>
+    </main>`,
+      sitemap: { priority: '0.7', changefreq: 'monthly' },
+    },
+  ];
 }

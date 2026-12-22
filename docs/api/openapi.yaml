@@ -755,6 +755,12 @@ paths:
                 ladder_rung: { type: integer, minimum: 0 }
                 biggest_complaint: { type: string, minLength: 10, maxLength: 2000 }
                 scorecard_result_id: { type: string, nullable: true }
+                intent:
+                  type: string
+                  nullable: true
+                  description: >-
+                    `supervision` when the form was reached from /agent-supervision. Any other
+                    value is ignored.
                 submission_id:
                   type: string
                   format: uuid

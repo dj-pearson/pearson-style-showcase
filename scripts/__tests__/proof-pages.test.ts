@@ -1,13 +1,16 @@
 import { describe, expect, it, vi } from 'vitest';
+import * as driftReport from '@/lib/agent-drift-report';
+import * as supervision from '@/lib/agent-supervision';
 import * as automationStack from '@/lib/automation-stack';
 import * as caseStudies from '@/lib/case-studies';
+import * as crm from '@/lib/crm-automation';
 // @ts-expect-error - plain .mjs helper shared with the build scripts, no types
 import * as pages from '../lib/proof-pages.mjs';
 // @ts-expect-error - plain .mjs helper shared with the build scripts, no types
 import { buildLlmsTxt, buildSitemap } from '../lib/index-files.mjs';
 
 const site = 'https://danpearson.net';
-const lib = { ...caseStudies, ...automationStack };
+const lib = { ...caseStudies, ...automationStack, ...supervision, ...driftReport };
 const ctx = {
   site,
   image: { url: `${site}/og-default.png` },
@@ -124,5 +127,20 @@ describe('automationStackPage and the index files', () => {
     const listed = files([pages.caseStudyPage(caseStudies.publicCaseStudy(row), ctx)]);
     expect(listed).toContain('## Case studies');
     expect(listed.match(/\/case-studies\/call-capture/g)).toHaveLength(2);
+  });
+});
+
+describe('agentSupervisionPages', () => {
+  it('writes nothing while the offer is off', () => {
+    expect(crm.AGENT_SUPERVISION_OFFERED).toBe(false);
+    expect(pages.agentSupervisionPages(ctx, crm)).toEqual([]);
+  });
+
+  it('writes the page, its labelled sample and the intent link once offered', () => {
+    const [page] = pages.agentSupervisionPages(ctx, crm, true);
+    expect(page.path).toBe('/agent-supervision');
+    expect(page.content).toContain('Every number and record in it is made up.');
+    expect(page.content).toContain('5.0% (6 of 120)');
+    expect(page.content).toContain('/book-audit?cta=agent-supervision&amp;intent=supervision');
   });
 });

@@ -43,6 +43,7 @@ import {
   buildFeed,
 } from './lib/html.mjs';
 import {
+  agentSupervisionPages,
   automationStackPage,
   caseStudyLinks,
   caseStudyPage,
@@ -103,6 +104,8 @@ async function loadPrerenderHelpers() {
         "export { CHECK_GROUPS, SCORECARD_QUESTIONS, SCORING_RULES } from '@/lib/scorecard';",
         "export * from '@/lib/case-studies';",
         "export * from '@/lib/automation-stack';",
+        "export * from '@/lib/agent-supervision';",
+        "export { driftMetrics, SAMPLE_DRIFT_REPORT } from '@/lib/agent-drift-report';",
       ].join('\n'),
       resolveDir: process.cwd(),
       loader: 'ts',
@@ -1141,6 +1144,7 @@ const pages = [
   ...articlePages,
   ...caseStudies.map((study) => caseStudyPage(study, proofContext)),
   automationStackPage(proofContext),
+  ...agentSupervisionPages(proofContext, crm),
 ];
 
 // Written from the untouched template before index.html is overwritten below.

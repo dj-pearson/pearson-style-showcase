@@ -81,6 +81,7 @@ export const createAuditRequestHandler =
       if (notifyId) {
         const facts: Array<[string, string]> = [
           ['From', `${input.name} (${input.email})`],
+          ...(input.intent ? [['Asked about', input.intent] as [string, string]] : []),
           ['Seats', String(input.seat_count)],
           ['CRM', input.crm],
           ['Ladder rung', String(input.ladder_rung)],

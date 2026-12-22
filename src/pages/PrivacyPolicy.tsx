@@ -47,8 +47,9 @@ const PrivacyPolicy = () => {
             you submit our contact form.
           </li>
           <li>
-            <strong>Audit request data:</strong> your name, email address, team size, CRM, and your
-            answers about your sales pipeline when you submit the audit form.
+            <strong>Audit request data:</strong> your name, email address, team size, CRM, your
+            answers about your sales pipeline, and which service you came to ask about, when you
+            submit the audit form.
           </li>
           <li>
             <strong>CRM scorecard answers:</strong> your twelve answers, the result and the date. We

@@ -41,6 +41,7 @@ export const routeComponents = {
   NewsletterConfirm: lazyWithPreload(() => import('@/pages/NewsletterConfirm')),
   NewsletterUnsubscribe: lazyWithPreload(() => import('@/pages/NewsletterUnsubscribe')),
   CaseStudy: lazyWithPreload(() => import('@/pages/CaseStudy')),
+  AgentSupervision: lazyWithPreload(() => import('@/pages/AgentSupervision')),
   AutomationStack: lazyWithPreload(() => import('@/pages/AutomationStack')),
 };
 
@@ -79,6 +80,7 @@ const PRERENDERED_ROUTES: Array<[RegExp, RouteComponentName]> = [
   [/^\/status\/?$/, 'Status'],
   [/^\/case-studies\/[^/]+\/?$/, 'CaseStudy'],
   [/^\/automation-stack\/?$/, 'AutomationStack'],
+  [/^\/agent-supervision\/?$/, 'AgentSupervision'],
 ];
 
 export function prerenderedRouteFor(pathname: string): RouteComponentName | undefined {

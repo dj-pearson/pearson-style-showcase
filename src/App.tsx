@@ -80,6 +80,7 @@ const {
   NewsletterUnsubscribe,
   CaseStudy,
   AutomationStack,
+  AgentSupervision,
 } = routeComponents;
 
 // Configure QueryClient with optimized defaults for better caching
@@ -164,6 +165,7 @@ const App = () => (
                   />
                   <Route path="/case-studies/:slug" element={<CaseStudy />} />
                   <Route path="/automation-stack" element={<AutomationStack />} />
+                  <Route path="/agent-supervision" element={<AgentSupervision />} />
                   <Route path="/search" element={<Search />} />
                   {/* Public system status page (no auth required) */}
                   <Route path="/status" element={<Status />} />
