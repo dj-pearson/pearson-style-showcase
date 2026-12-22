@@ -81,9 +81,9 @@ describe('missing CRM articles migration', () => {
     execFileSync('node', [GENERATOR, mode, AS_OF], { encoding: 'utf8' }).replace(/\r\n/g, '\n');
   const committed = (...path: string[]) =>
     readFileSync(join(MIGRATIONS_DIR, ...path), 'utf8').replace(/\r\n/g, '\n');
-  const frontmatter = readdirSync('content/crm').map((file) =>
-    readFileSync(join('content/crm', file), 'utf8')
-  );
+  const frontmatter = readdirSync('content/crm')
+    .filter((file) => file.endsWith('.md'))
+    .map((file) => readFileSync(join('content/crm', file), 'utf8'));
 
   it('matches content/crm, and so does its rollback', () => {
     expect(generate('restore')).toBe(committed(NAME));

@@ -919,27 +919,31 @@ export const ASK_DAN_CORPUS: CorpusSource[] = [
       },
       {
         "heading": "HubSpot",
-        "text": "Sales Hub runs $15/seat (Starter), $90/seat (Professional) and $150/seat (Enterprise). The Prospecting Agent, the one most sales teams want, requires Professional."
+        "text": "Sales Hub lists at $20/seat a month on Starter, $150/seat on Enterprise, and two prices on Professional: $90/seat a month paid annually, or $100/seat paid monthly on an annual commitment. (Starter also shows a $7 rate for new customers who pay for the year up front.) The Prospecting Agent, the one most sales teams want, is now listed from Starter up. What Professional adds is workflows you can fully customise, sequences, forecasting and conversation intelligence."
       },
       {
         "heading": "HubSpot",
-        "text": "On top of that, agent usage is outcome-priced, which is genuinely unusual and worth understanding: the Customer Agent bills $0.50 per resolution, the Prospecting Agent $1.00 per qualified lead, and the Data Agent $0.10 per answer. Credits run $10 per 1,000 per month, with the Professional Customer Platform including 5,000 and Enterprise 10,000. Unused credits expire monthly rather than rolling over."
+        "text": "At 20 seats on Professional, paid annually: $1,800/month, or $21,600/year. Paid monthly, it is $2,000/month, or $24,000/year."
       },
       {
         "heading": "HubSpot",
-        "text": "Then the part that surprises people: onboarding is mandatory and separately billed, at roughly $1,500–$3,000 on Professional, $3,600–$7,000 on Enterprise."
+        "text": "On top of that, agent usage is outcome-priced, which is genuinely unusual and worth understanding: the Customer Agent bills $0.50 per resolution, the Prospecting Agent $1.00 per lead it recommends for outreach, and the Data Agent $0.10 per answer. Those are paid in HubSpot Credits at $10 per 1,000. Sales Hub includes 3,000 credits a month on Professional and 5,000 on Enterprise; the full Customer Platform includes 5,000 and 10,000. Unused credits expire monthly rather than rolling over."
       },
       {
         "heading": "HubSpot",
-        "text": "Year one, 20 seats, Professional, moderate agent usage: roughly $24,000–$28,000."
+        "text": "Then the part that surprises people: onboarding is mandatory and separately billed, at $1,500 on Sales Hub Professional and $3,500 on Enterprise."
+      },
+      {
+        "heading": "HubSpot",
+        "text": "Year one, 20 seats, Professional, paid annually: $23,100 before any credits beyond the included 3,000 a month. Paid monthly, it is $25,500. An extra 10,000 credits a month would add $1,200 over the year."
       },
       {
         "heading": "Salesforce",
-        "text": "Agentforce sits on top of your Sales Cloud licence rather than replacing it, so the AI layer is an addition to whatever you already pay per seat."
+        "text": "Agentforce sits on top of your Sales Cloud licence rather than replacing it. Salesforce says AI can be added to Core and above. Core is the edition that replaced Enterprise, and it lists at $195/user a month, billed annually. At 20 seats that is $3,900/month, or $46,800 a year, before any add-on."
       },
       {
         "heading": "Salesforce",
-        "text": "The AI layer itself offers three routes: $2 per conversation for customer-facing agents, Flex Credits at $500 per 100,000 credits (about $0.10 per standard action, $0.15 for voice), or add-ons from $125/user/month. Customers on Enterprise Edition and above can get 100,000 Flex Credits at no cost through Salesforce Foundations, which materially changes the maths. But Enterprise Edition is itself the expensive tier."
+        "text": "The AI layer itself offers three routes: $2 per conversation for customer-facing agents, Flex Credits at $500 per 100,000 credits (about $0.10 per standard action, $0.15 for voice), or the Agentforce for Sales add-on, from $150/user/month. Salesforce's pricing page says Core comes with 500,000 Flex Credits, which materially changes the maths. The page doesn't say whether that is per year or how long they last, so ask. And a team on Starter Suite ($25) or Pro Suite ($100) has to move up to Core first."
       },
       {
         "heading": "Salesforce",
@@ -947,7 +951,7 @@ export const ASK_DAN_CORPUS: CorpusSource[] = [
       },
       {
         "heading": "Salesforce",
-        "text": "The honest read at 20 seats: the per-conversation model is the sane starting point, the add-on model is hard to justify, and the free Foundations credits are only available at a licence tier most 20-seat teams are not on."
+        "text": "The honest read at 20 seats: if you are already on Core, spend the included credits before you buy anything. The add-on is hard to justify: 20 seats at $150 is another $36,000 a year, which takes the list price to $82,800. If you are below Core, the upgrade is the real cost of the AI."
       },
       {
         "heading": "The comparison that matters",
@@ -955,7 +959,7 @@ export const ASK_DAN_CORPUS: CorpusSource[] = [
       },
       {
         "heading": "HubSpot Breeze wins on",
-        "text": "- Floor, not ceiling. You can get real value without an administrator, which at 20 seats is usually the binding constraint rather than budget.\n- Outcome pricing. Paying $1.00 per qualified lead rather than a flat platform fee is genuinely aligned, and rare.\n- Coherence. Marketing, sales and service sharing one data model removes an entire category of integration work.\n- Speed. Days to first value, not a quarter."
+        "text": "- Floor, not ceiling. You can get real value without an administrator, which at 20 seats is usually the binding constraint rather than budget.\n- Outcome pricing. Paying $1.00 per recommended lead rather than a flat platform fee is genuinely aligned, and rare.\n- Coherence. Marketing, sales and service sharing one data model removes an entire category of integration work.\n- Speed. Days to first value, not a quarter."
       },
       {
         "heading": "Salesforce Agentforce wins on",
@@ -999,7 +1003,7 @@ export const ASK_DAN_CORPUS: CorpusSource[] = [
       },
       {
         "heading": "Do I need Enterprise for either?",
-        "text": "For HubSpot, the Prospecting Agent requires Sales Hub Professional. For Salesforce, the free 100,000 Foundations Flex Credits require Enterprise Edition or above, which is a significant qualifier for smaller teams."
+        "text": "For HubSpot, no: the Prospecting Agent is listed from Starter up, though each lead it recommends uses 100 credits and Starter includes 500 a month. For Salesforce, the edition to ask about is Core, which replaced Enterprise: Salesforce says AI can be added to Core and above, which is a significant qualifier for smaller teams."
       },
       {
         "heading": "Which is better for AI lead scoring specifically?",
@@ -1265,7 +1269,7 @@ export const ASK_DAN_CORPUS: CorpusSource[] = [
       },
       {
         "heading": "Is AI CRM automation worth it for a 10-person team?",
-        "text": "Often more clearly than for a large one, because small teams have no operations staff absorbing the manual work; it comes straight out of selling time. At 10 seats, 4 hours a week and $60 loaded, manual capture costs $110,400 a year. A first year at the $16,000 to $56,500 totalled above has to win back between 15% and 52% of that time to pay for itself, so ask what share is realistic before you sign."
+        "text": "Often more clearly than for a large one, because small teams have no operations staff absorbing the manual work; it comes straight out of selling time. At 10 seats, 4 hours a week and $60 loaded, manual capture costs $110,400 a year. A first year at the $16,000 to $56,500 totalled above for 20 seats has to win back between 15% and 52% of that time to pay for itself. At 10 seats the platform part of that total is lower, because it is priced per seat, and the build costs about the same. Ask what share is realistic before you sign."
       },
       {
         "heading": "Why will nobody quote CRM automation up front?",

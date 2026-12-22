@@ -24,7 +24,7 @@
  */
 
 import { createHash } from 'node:crypto';
-import { readArticles } from './lib/content.mjs';
+import { readPillars } from './lib/content.mjs';
 
 const sqlString = (value) => `'${String(value).replace(/'/g, "''")}'`;
 const sqlArray = (values) => `ARRAY[${values.map(sqlString).join(', ')}]::text[]`;
@@ -47,7 +47,7 @@ const sqlValues = ({ meta, body }) => `    ${sqlString(meta.slug)},
     ${sqlArray(meta.seo_keywords)},
     ${sqlString(meta.target_keyword)}`;
 
-const articles = readArticles(process.argv[3]);
+const articles = readPillars(process.argv[3]);
 const rows = articles.map((article) => `  (\n${sqlValues(article)}\n  )`);
 
 const seed = () => `-- Seed the AI CRM automation articles.
