@@ -1488,7 +1488,7 @@
 ["constraint","content_automation_runs.content_automation_runs_status_check","content_automation_runs",{"definition":["CHECK ((status = ANY (ARRAY['running'::text, 'published'::text, 'draft'::text, 'skipped'::text, 'failed'::text])))",71]}],
 ["constraint","crm_audit_report_requests.crm_audit_report_requests_pkey","crm_audit_report_requests",{"definition":["PRIMARY KEY (id)",92]}],
 ["constraint","crm_audit_report_requests.crm_audit_report_requests_result_id_fkey","crm_audit_report_requests",{"definition":["FOREIGN KEY (result_id) REFERENCES public.crm_audit_results(id) ON DELETE CASCADE",92]}],
-["constraint","crm_audit_report_requests.crm_audit_report_requests_status_check","crm_audit_report_requests",{"definition":["CHECK ((status = ANY (ARRAY['pending'::text, 'sent'::text, 'failed'::text])))",92]}],
+["constraint","crm_audit_report_requests.crm_audit_report_requests_status_check","crm_audit_report_requests",{"definition":["CHECK ((status = ANY (ARRAY['pending'::text, 'sent'::text, 'failed'::text, 'unknown'::text])))",92]}],
 ["constraint","crm_audit_results.crm_audit_results_answers_check","crm_audit_results",{"definition":["CHECK ((jsonb_typeof(answers) = 'object'::text))",92]}],
 ["constraint","crm_audit_results.crm_audit_results_pkey","crm_audit_results",{"definition":["PRIMARY KEY (id)",92]}],
 ["constraint","crm_audit_results.crm_audit_results_rung_check","crm_audit_results",{"definition":["CHECK (((rung >= 0) AND (rung <= 4)))",92]}],
