@@ -136,6 +136,7 @@ The runtime and the function source sit side by side under the repository root:
     ├── coolify-proxy/           # Coolify API proxy
     ├── create-invoice-from-document/ # Invoice from parsed document
     ├── crm-scorecard/           # Free CRM scorecard results and report
+    ├── demo-extract/            # Call-to-CRM demo, model call per paste
     ├── email-webhook-receiver/  # Email webhook handler
     ├── extract-from-url/        # URL content extraction
     ├── generate-ai-article/     # AI article generation

@@ -20,6 +20,7 @@ const PUBLIC_PAGES = [
   '/connect',
   '/book-audit',
   '/tools/crm-automation-scorecard',
+  '/tools/call-to-crm-demo',
   '/search',
   '/ai-crm-automation',
   '/topics/ai-crm-automation',

@@ -56,6 +56,7 @@ const {
   BookAudit,
   CrmScorecard,
   CrmScorecardResult,
+  CallToCrmDemo,
   AdminLogin,
   AdminDashboard,
   NotFound,
@@ -160,6 +161,7 @@ const App = () => (
                     path="/tools/crm-automation-scorecard/r/:id"
                     element={<CrmScorecardResult />}
                   />
+                  <Route path="/tools/call-to-crm-demo" element={<CallToCrmDemo />} />
                   <Route path="/search" element={<Search />} />
                   {/* Public system status page (no auth required) */}
                   <Route path="/status" element={<Status />} />

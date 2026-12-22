@@ -376,6 +376,7 @@ that set is rejected with 401 before it loads.
 - `send-contact-email` - Contact form handler
 - `submit-audit-request` - Audit intake from /book-audit
 - `crm-scorecard` - Free CRM scorecard: save, read and email a result
+- `demo-extract` - Call-to-CRM demo: a pasted call to a CRM record
 - `track-affiliate-click` - Affiliate tracking
 - `track-event` - First-party funnel events
 

@@ -97,6 +97,19 @@ export const STATIC_ROUTES = [
     sitemap: { priority: '0.8', changefreq: 'monthly' },
   },
   {
+    path: '/tools/call-to-crm-demo',
+    source: 'src/pages/CallToCrmDemo.tsx',
+    title: 'Call to CRM Demo: Every Field Shows Its Source | Dan Pearson',
+    description:
+      'Watch a sales call turn into a CRM record. Every filled field points at the sentence it came from, and what nobody said stays blank. No sign-up.',
+    h1: 'Watch a call become a CRM record',
+    intro:
+      'Every filled field points at the sentence it came from. If nobody said it, the field stays blank.',
+    schemaType: 'WebPage',
+    crumb: 'Call to CRM Demo',
+    sitemap: { priority: '0.7', changefreq: 'monthly' },
+  },
+  {
     path: '/ai-tools',
     source: 'src/pages/AITools.tsx',
     title: 'AI Tools Directory: Pricing and Skill Level | Dan Pearson',

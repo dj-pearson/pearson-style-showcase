@@ -122,6 +122,9 @@ export interface AuditCheck {
 /** The free self-serve version of the audit below. */
 export const SCORECARD_PATH = '/tools/crm-automation-scorecard';
 
+/** A sample sales call turned into a CRM record, with its sources. */
+export const CALL_DEMO_PATH = '/tools/call-to-crm-demo';
+
 /**
  * The 12-Point CRM Automation Audit. Published openly on purpose: the scoring
  * and the remediation are the product, the checklist is the marketing.

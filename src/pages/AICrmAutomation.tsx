@@ -12,6 +12,7 @@ import { getCanonicalUrl } from '@/lib/seo';
 import {
   AUDIT_CHECKS,
   AUDIT_SEAT_BAND,
+  CALL_DEMO_PATH,
   CRM_FAQS,
   FAILURE_MODES,
   METHOD_ARTICLES,
@@ -231,6 +232,19 @@ const AICrmAutomation = () => {
                   </li>
                 ))}
               </ul>
+              <p className="mt-6 text-base text-muted-foreground">
+                Rung 2 is easier to see than to describe:{' '}
+                <Link
+                  to={CALL_DEMO_PATH}
+                  onClick={() =>
+                    trackCTA('See a call become a record', 'CRM money page ladder', CALL_DEMO_PATH)
+                  }
+                  className="text-primary underline underline-offset-2"
+                >
+                  watch a sample call become a CRM record
+                </Link>
+                .
+              </p>
             </div>
           </section>
 

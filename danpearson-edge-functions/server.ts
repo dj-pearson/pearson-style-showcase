@@ -101,6 +101,8 @@ const PUBLIC_FUNCTIONS = new Set([
   'submit-audit-request',
   // The free scorecard: saves a result, reads one by its id, emails a report.
   'crm-scorecard',
+  // Reads a pasted sales call for /tools/call-to-crm-demo. Capped per day.
+  'demo-extract',
   'receive-email',
   'email-webhook-receiver',
 ]);

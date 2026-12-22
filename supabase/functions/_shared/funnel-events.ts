@@ -28,6 +28,7 @@ export const FUNNEL_CTAS = [
   'Email Dan',
   'Read the full argument',
   'Score your CRM',
+  'See a call become a record',
   'See how it works',
   'See pricing',
   'View Case Studies',
@@ -40,11 +41,13 @@ export const FUNNEL_LOCATIONS = [
   'AI Tools',
   'Article end',
   'Author byline',
+  'Call demo',
   'Case Studies',
   'Connect page',
   'CRM money page audit',
   'CRM money page footer',
   'CRM money page hero',
+  'CRM money page ladder',
   'Hero',
   'Homepage CTA',
   'Homepage thesis',
@@ -73,6 +76,8 @@ export const FUNNEL_EVENTS = {
   audit_cta_clicked: { live: true, properties: CTA },
   scorecard_started: { live: true, properties: {} },
   scorecard_completed: { live: true, properties: { rung: /^[0-9]$/ } },
+  /** A record was shown on /tools/call-to-crm-demo. */
+  call_demo_run: { live: true, properties: { call: ['sample', 'pasted'] } },
   // LEAP-005.
   roi_calculated: { live: false, properties: {} },
   /** The /book-audit answers were stored. */

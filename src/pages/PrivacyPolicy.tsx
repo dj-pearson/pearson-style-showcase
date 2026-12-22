@@ -63,6 +63,11 @@ const PrivacyPolicy = () => {
             {REPORT_REQUEST_RETENTION_DAYS} days.
           </li>
           <li>
+            <strong>Calls you paste into the call-to-CRM demo:</strong> the text is sent to an AI
+            model provider to be read, and we don&apos;t store or log it. We keep only how many
+            calls were read each day. The sample calls are made up and stay in your browser.
+          </li>
+          <li>
             <strong>Where a request came from:</strong> when you submit the contact or audit form,
             the page and link you used to reach it, the first page of your visit, the website that
             referred you, any campaign tags in the link you followed, and your browser type.
@@ -80,11 +85,11 @@ const PrivacyPolicy = () => {
             <strong>Our own visit counts:</strong> with the same consent, we also record in our own
             database which article you read, which of our main buttons and links you use and the
             page each was on, that you started or finished the CRM scorecard and the rung you got,
-            that you opened the booking calendar, and that you sent the contact, audit, or
-            newsletter form. Each record has the day and a random number that your browser forgets
-            when you close the tab. It has no name, email, or IP address, and we don&apos;t connect
-            it to anything you send us. If the page was a scorecard result, we leave out which
-            result it was.
+            that you ran the call-to-CRM demo and whether on a sample or your own text, that you
+            opened the booking calendar, and that you sent the contact, audit, or newsletter form.
+            Each record has the day and a random number that your browser forgets when you close the
+            tab. It has no name, email, or IP address, and we don&apos;t connect it to anything you
+            send us. If the page was a scorecard result, we leave out which result it was.
           </li>
           <li>
             <strong>Diagnostic data:</strong> with your consent, error reports and limited
@@ -173,6 +178,10 @@ const PrivacyPolicy = () => {
           </li>
           <li>
             <strong>Cloudflare</strong> — website hosting, content delivery, and security.
+          </li>
+          <li>
+            <strong>AI model providers</strong> — to read a call you paste into the call-to-CRM
+            demo.
           </li>
           <li>
             <strong>Email delivery providers</strong> — to send contact replies, scorecard reports,
