@@ -4,6 +4,8 @@
  *   save    {answers}           -> {id}. Stores the answers, scored here.
  *   read    {id}                -> {answers, created_at}, or 404.
  *   report  {result_id, email}  -> emails the scored report for a saved result.
+ *                                  {status: 'sent'}, or 'unknown' (202) when the
+ *                                  mail provider never said.
  *
  * A saved result is public to anyone holding its random id, so its row has no
  * personal data and `read` touches no other table. The address a report went
@@ -15,11 +17,18 @@
 import { getCorsHeaders, handleCors } from '../_shared/cors.ts';
 import {
   checkRateLimit,
+  clientNetwork,
   getClientIdentifier,
   createRateLimitResponse,
   type RateLimitConfig,
 } from '../_shared/rate-limiter.ts';
-import { SEND_TIMEOUT_MS, withTimeout, type LeadDb, type LeadDeps } from '../_shared/leads.ts';
+import {
+  EmailRefused,
+  SEND_TIMEOUT_MS,
+  withTimeout,
+  type LeadDb,
+  type LeadDeps,
+} from '../_shared/leads.ts';
 import { postalAddress } from '../_shared/newsletter-config.ts';
 import { createEdgeFunctionLogger } from '../_shared/production-logger.ts';
 import { parseAnswers, scoreAnswers } from '../_shared/scorecard.ts';
@@ -31,7 +40,7 @@ const baseLogger = createEdgeFunctionLogger('crm-scorecard');
 const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;
 
-/** Per client address, held in memory. */
+/** Per client network (see clientNetwork), held in memory. */
 const RATE_LIMITS: Record<string, RateLimitConfig> = {
   save: { windowMs: HOUR, maxRequests: 20, burstAllowance: 0, keyPrefix: 'scorecard-save' },
   read: { windowMs: 60_000, maxRequests: 60, burstAllowance: 0, keyPrefix: 'scorecard-read' },
@@ -66,7 +75,11 @@ async function findResult(db: LeadDb, id: unknown) {
   return answers ? { answers, created_at: data.created_at as string } : null;
 }
 
-/** Report emails sent or being sent since yesterday, for one address or all. */
+/**
+ * Report emails that went out, may have, or are going out since yesterday, for
+ * one address or all. Only a certain failure is left out: if a timeout were,
+ * a slow mail provider would switch both limits off.
+ */
 async function recentReports(db: LeadDb, email?: string): Promise<number> {
   let query = db
     .from(REPORTS)
@@ -81,7 +94,7 @@ async function recentReports(db: LeadDb, email?: string): Promise<number> {
 }
 
 export const createScorecardHandler =
-  (getDeps: () => LeadDeps) =>
+  (getDeps: () => LeadDeps, sendTimeoutMs = SEND_TIMEOUT_MS) =>
   async (req: Request): Promise<Response> => {
     const corsHeaders = getCorsHeaders(req.headers.get('origin'));
 
@@ -107,7 +120,10 @@ export const createScorecardHandler =
         return json({ error: 'Invalid request' }, 400);
       }
 
-      const rateLimit = checkRateLimit(getClientIdentifier(req), RATE_LIMITS[action]);
+      const rateLimit = checkRateLimit(
+        clientNetwork(getClientIdentifier(req)),
+        RATE_LIMITS[action]
+      );
       if (!rateLimit.allowed) {
         log.warn('Scorecard rate limit exceeded', { action });
         return createRateLimitResponse(rateLimit, corsHeaders);
@@ -139,6 +155,9 @@ export const createScorecardHandler =
       const result = await findResult(deps.db, body.result_id);
       if (!result) return json({ error: 'No such result' }, 404);
 
+      // Built first, so that a fault in it can't be taken for a doubtful send.
+      const report = reportEmail(String(body.result_id), result.answers, postalAddress());
+
       // Claim a place first and count after, so simultaneous requests see each
       // other: they can be refused one too many, never sent one too many.
       const { data: claimed, error: claimError } = await deps.db
@@ -159,26 +178,27 @@ export const createScorecardHandler =
         return json({ error: 'Too many reports requested. Try again tomorrow.' }, 429);
       }
 
-      let sent = false;
+      let status: 'sent' | 'failed' | 'unknown';
       try {
-        const report = reportEmail(String(body.result_id), result.answers, postalAddress());
         await withTimeout(
           deps.sendEmail({ to: email, replyTo: 'dan@danpearson.net', ...report }),
-          SEND_TIMEOUT_MS
+          sendTimeoutMs
         );
-        sent = true;
+        status = 'sent';
       } catch (error) {
-        log.error(`Scorecard report ${claimed.id} was not sent`, error);
+        status = error instanceof EmailRefused ? 'failed' : 'unknown';
+        log.error(`Scorecard report ${claimed.id}: ${status}`, error);
       }
 
       const { error: statusError } = await deps.db
         .from(REPORTS)
-        .update({ status: sent ? 'sent' : 'failed' })
+        .update({ status })
         .eq('id', claimed.id);
       if (statusError)
         log.error(`Could not record the status of report ${claimed.id}`, statusError);
 
-      return sent ? json({ success: true }) : json({ error: 'The report was not sent' }, 502);
+      if (status === 'failed') return json({ error: 'The report was not sent' }, 502);
+      return json({ status }, status === 'sent' ? 200 : 202);
     } catch (error) {
       log.error('crm-scorecard failed', error);
       return json({ error: 'Something went wrong. Please try again.' }, 500);

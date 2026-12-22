@@ -8,6 +8,7 @@ import { invokeEdgeFunction } from '@/lib/edge-functions';
 import { logger } from '@/lib/logger';
 import { NEWSLETTER_PITCH } from '@/lib/newsletter-pitch';
 import { validateEmail } from '@/lib/security';
+import { REPORT_REQUEST_RETENTION_DAYS } from '../../../supabase/functions/_shared/retention.ts';
 
 type Newsletter = 'not asked' | 'confirm' | 'already' | 'failed';
 
@@ -22,7 +23,12 @@ const ReportForm = ({ resultId }: { resultId: string }) => {
   const [invalid, setInvalid] = useState(false);
   const [failed, setFailed] = useState(false);
   const [sending, setSending] = useState(false);
-  const [sent, setSent] = useState<{ email: string; newsletter: Newsletter } | null>(null);
+  const [sent, setSent] = useState<{
+    email: string;
+    /** False when nobody can say whether the report went out. */
+    certain: boolean;
+    newsletter: Newsletter;
+  } | null>(null);
 
   const headingRef = useRef<HTMLHeadingElement>(null);
 
@@ -54,14 +60,21 @@ const ReportForm = ({ resultId }: { resultId: string }) => {
     }
     setFailed(false);
     setSending(true);
-    const { error } = await invokeEdgeFunction('crm-scorecard', {
+    const { data, error } = await invokeEdgeFunction<{ status?: string }>('crm-scorecard', {
       body: { action: 'report', result_id: resultId, email: address },
     });
-    if (error) {
-      logger.error('Scorecard report failed:', error);
+    if (error) logger.error('Scorecard report failed:', error);
+    // A TypeError is fetch losing the connection, perhaps after the request
+    // arrived. Any other error is the server saying it did not send.
+    if (error && !(error instanceof TypeError)) {
       setFailed(true);
     } else {
-      setSent({ email: address, newsletter: newsletter ? await subscribe(address) : 'not asked' });
+      setSent({
+        email: address,
+        certain: data?.status === 'sent',
+        newsletter: newsletter ? await subscribe(address) : 'not asked',
+      });
+      setNewsletter(false);
     }
     setSending(false);
   };
@@ -80,11 +93,19 @@ const ReportForm = ({ resultId }: { resultId: string }) => {
       <div role="status" className="space-y-2 text-base leading-relaxed empty:hidden">
         {sent && (
           <>
-            <p>
-              The report is on its way to{' '}
-              <span className="font-medium text-foreground">{sent.email}</span>. Check spam if it
-              isn&apos;t there in a few minutes.
-            </p>
+            {sent.certain ? (
+              <p>
+                The report is on its way to{' '}
+                <span className="font-medium text-foreground">{sent.email}</span>. Check spam if it
+                isn&apos;t there in a few minutes.
+              </p>
+            ) : (
+              <p>
+                I didn&apos;t get an answer, so I can&apos;t tell whether the report went to{' '}
+                <span className="font-medium text-foreground">{sent.email}</span>. Give it ten
+                minutes and check spam. If it isn&apos;t there, ask for it again.
+              </p>
+            )}
             {sent.newsletter === 'confirm' && (
               <p>
                 The newsletter needs one more step: a second email has a link to confirm. You
@@ -101,6 +122,11 @@ const ReportForm = ({ resultId }: { resultId: string }) => {
           </>
         )}
       </div>
+      {sent && !sent.certain && (
+        <Button variant="outline" size="lg" onClick={() => setSent(null)} className="text-base">
+          Ask for it again
+        </Button>
+      )}
       {!sent && (
         <form onSubmit={onSubmit} noValidate className="space-y-4">
           <p className="text-base leading-relaxed text-muted-foreground">
@@ -154,8 +180,8 @@ const ReportForm = ({ resultId }: { resultId: string }) => {
             {sending ? 'Sending...' : 'Send the report'}
           </Button>
           <p className="text-sm text-muted-foreground">
-            I keep a record of the address and the time so the form can&apos;t be used to spam
-            people. See the{' '}
+            I keep the address and the time for {REPORT_REQUEST_RETENTION_DAYS} days so the form
+            can&apos;t be used to spam people. See the{' '}
             <Link to="/privacy" className="text-primary underline underline-offset-2">
               Privacy Policy
             </Link>

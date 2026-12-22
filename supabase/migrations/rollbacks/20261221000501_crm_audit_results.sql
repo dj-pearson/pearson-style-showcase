@@ -7,6 +7,8 @@
 
 BEGIN;
 
+DELETE FROM public.maintenance_tasks
+ WHERE task_name = 'Scorecard Report Request Retention';
 DROP TABLE IF EXISTS public.crm_audit_report_requests;
 DROP TABLE IF EXISTS public.crm_audit_results;
 
