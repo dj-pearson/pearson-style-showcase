@@ -154,6 +154,7 @@ export function buildLlmsTxt({
   dbArticles,
   newsCategory,
   pages,
+  series = [],
 }) {
   const hidden = new Set(pages.filter((page) => page.noIndex).map((page) => page.path));
   const visible = (articles) => articles.filter(({ meta }) => !hidden.has(`/news/${meta.slug}`));
@@ -224,6 +225,19 @@ export function buildLlmsTxt({
       )
     ),
     section('AI CRM automation', articleLinks(crmArticles)),
+    ...series.map(({ config, entries }) =>
+      section(
+        config.name,
+        links([
+          [config.h1, config.path, plainText(config.description)],
+          ...entries.map(({ meta }) => [
+            meta.title,
+            `${config.path}/${meta.slug}`,
+            plainText(meta.excerpt),
+          ]),
+        ])
+      )
+    ),
     section('Daily AI news briefs (most recent)', articleLinks(news)),
     section('Optional', articleLinks(guides)),
   ];

@@ -21,6 +21,7 @@ interface SearchResult {
   excerpt?: string;
   description?: string;
   slug?: string;
+  href?: string;
   url?: string;
   category?: string;
   tags?: string[];
@@ -175,6 +176,7 @@ const GlobalSearch = ({ open, onOpenChange }: GlobalSearchProps) => {
           title: a.title,
           excerpt: a.excerpt ?? undefined,
           slug: a.slug,
+          href: a.href,
           category: a.category ?? undefined,
           tags: a.tags ?? undefined,
           image_url: a.image_url ?? undefined,
@@ -212,7 +214,7 @@ const GlobalSearch = ({ open, onOpenChange }: GlobalSearchProps) => {
     // Picking a result is when a palette search has settled.
     trackSearch(query, 'palette');
     if (result.type === 'article' && result.slug) {
-      navigate(`/news/${result.slug}`);
+      navigate(result.href ?? `/news/${result.slug}`);
     } else if (result.type === 'project') {
       // public.projects has no `slug` column and there is no per-project route,
       // so this navigated to `/projects#undefined` — and in practice did

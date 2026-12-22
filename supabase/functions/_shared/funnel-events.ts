@@ -90,6 +90,8 @@ export const FUNNEL_EVENTS = {
   payment_completed: { live: false, properties: {} },
   contact_sent: { live: true, properties: {} },
   newsletter_requested: { live: true, properties: {} },
+  /** A workflow export was downloaded from a teardown (LEAP-008). */
+  export_downloaded: { live: true, properties: { slug: SLUG } },
 } as const satisfies Record<string, EventSpec>;
 
 export type FunnelEventName = keyof typeof FUNNEL_EVENTS;

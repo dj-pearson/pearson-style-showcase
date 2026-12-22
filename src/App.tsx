@@ -65,9 +65,13 @@ const {
   RobotsTxt,
   AuthCallback,
   FAQ,
+  FieldNote,
+  FieldNotes,
   CategoryArchive,
   TagArchive,
   AuthorArchive,
+  Teardown,
+  Teardowns,
   TopicHub,
   Topics,
   RSSFeed,
@@ -153,6 +157,10 @@ const App = () => (
                   <Route path="/news/category/:category" element={<CategoryArchive />} />
                   <Route path="/news/tag/:tag" element={<TagArchive />} />
                   <Route path="/author/:author" element={<AuthorArchive />} />
+                  <Route path="/teardowns" element={<Teardowns />} />
+                  <Route path="/teardowns/:slug" element={<Teardown />} />
+                  <Route path="/field-notes" element={<FieldNotes />} />
+                  <Route path="/field-notes/:slug" element={<FieldNote />} />
                   <Route path="/topics" element={<Topics />} />
                   <Route path="/topics/:topic" element={<TopicHub />} />
                   <Route path="/news/:slug" element={<Article />} />

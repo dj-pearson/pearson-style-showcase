@@ -13,6 +13,7 @@ import { ArrowLeft, BookOpen, TrendingUp, Clock, ArrowRight, Layers } from 'luci
 import { publicDb } from '@/integrations/supabase/public-client';
 import { Tables } from '@/integrations/supabase/types';
 import { ArticleListSkeleton } from '@/components/skeletons';
+import SeriesSections from '@/components/series/SeriesList';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import { SEO_CONFIG, getCanonicalUrl, generateSlug } from '@/lib/seo';
 import { validateUrlParam } from '@/lib/security';
@@ -350,6 +351,12 @@ const TopicHub = () => {
               <Button asChild>
                 <Link to="/news">Browse All Articles</Link>
               </Button>
+            </div>
+          )}
+
+          {topic === 'ai-crm-automation' && (
+            <div className="mt-12">
+              <SeriesSections />
             </div>
           )}
 
