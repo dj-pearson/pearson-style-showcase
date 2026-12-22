@@ -39,3 +39,18 @@ export function assertThrows(fn: () => unknown, msg?: string): void {
 export function assertStringIncludes(actual: string, expected: string, msg?: string): void {
   ok(actual.includes(expected), msg ?? `Expected "${actual}" to include "${expected}"`);
 }
+
+export async function assertRejects(
+  fn: () => Promise<unknown>,
+  // deno-lint-ignore no-explicit-any
+  type: new (...args: any[]) => Error,
+  msg?: string
+): Promise<void> {
+  try {
+    await fn();
+  } catch (error) {
+    assert(error instanceof type, `rejected with ${error}, not ${type.name}`);
+    return;
+  }
+  throw new Error(msg ?? 'expected the promise to reject');
+}

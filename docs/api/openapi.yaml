@@ -958,6 +958,39 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
 
+  /citation-check:
+    post:
+      tags: [Utility]
+      operationId: citationCheck
+      summary: Ask AI assistants whether they cite this site
+      description: >-
+        Admin JWT at aal2 for every action except tick, which takes the service
+        role key. start opens a run and asks nothing; it is refused unless
+        confirmed_calls still matches the number of paid calls. continue asks
+        the next few questions. tick does nothing unless CITATION_CHECK_ENABLED
+        is exactly "true".
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                action: { type: string, enum: [overview, start, continue, stop, tick] }
+                confirmed_calls: { type: integer, description: For start. }
+                run_id: { type: string, format: uuid, description: For continue and stop. }
+              required: [action]
+            example: { action: overview }
+      responses:
+        '200':
+          description: Result of the action.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          description: A run is open, no assistant is configured, or the number of calls changed.
+        '429':
+          $ref: '#/components/responses/RateLimited'
+
   /send-notification-email:
     post:
       tags: [Notifications]

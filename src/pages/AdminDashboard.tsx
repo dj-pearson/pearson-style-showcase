@@ -85,6 +85,7 @@ const AmazonPipelineManager = lazy(() =>
   }))
 );
 const AnalyticsSettings = lazy(() => import('@/components/admin/AnalyticsSettings'));
+const AICitations = lazy(() => import('@/components/admin/AICitations'));
 const SEOManager = lazy(() => import('@/components/admin/SEOManager'));
 const LeadsManager = lazy(() => import('@/components/admin/LeadsManager'));
 const AuditTriage = lazy(() => import('@/components/admin/AuditTriage'));
@@ -694,9 +695,14 @@ const AdminDashboard = () => {
           );
         case 'seo':
           return (
-            <SectionErrorBoundary sectionName="SEO Manager">
-              <SEOManager />
-            </SectionErrorBoundary>
+            <div className="space-y-6">
+              <SectionErrorBoundary sectionName="AI Citations" compact>
+                <AICitations />
+              </SectionErrorBoundary>
+              <SectionErrorBoundary sectionName="SEO Manager">
+                <SEOManager />
+              </SectionErrorBoundary>
+            </div>
           );
         case 'settings':
           return (

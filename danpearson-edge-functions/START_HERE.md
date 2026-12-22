@@ -383,6 +383,7 @@ that set is rejected with 401 before it loads.
 
 - `ai-content-generator` - General AI content
 - `amazon-article-pipeline` - Amazon article workflow
+- `citation-check` - Do AI assistants cite this site (admin, monthly run)
 - `coolify-health` - Coolify container health
 - `coolify-proxy` - Coolify API proxy
 - `create-invoice-from-document` - Invoice from a parsed document

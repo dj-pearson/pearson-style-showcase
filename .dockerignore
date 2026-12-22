@@ -13,6 +13,7 @@
 !supabase/functions
 !src/lib/crm-automation.ts
 !src/lib/voice-bans.json
+!content/geo/queries.json
 !danpearson-edge-functions/server.ts
 !danpearson-edge-functions/deno.lock
 

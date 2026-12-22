@@ -21,7 +21,7 @@ export function fakeTableDb(tables: Record<string, FakeTable>) {
     const table = tables[name];
     if (!table) throw new Error(`The fake database has no table ${name}`);
     const filters: Array<(row: FakeTableRow) => boolean> = [];
-    let op: 'select' | 'insert' | 'update' | 'delete' = 'select';
+    let op: 'select' | 'insert' | 'upsert' | 'update' | 'delete' = 'select';
     let payload: FakeTableRow | FakeTableRow[] = {};
     let order: { column: string; ascending: boolean } | null = null;
     let max = Infinity;
@@ -44,6 +44,13 @@ export function fakeTableDb(tables: Record<string, FakeTable>) {
         }
         table.rows.push(...added);
         return { data: structuredClone(added), error: null };
+      }
+      if (op === 'upsert') {
+        const row = payload as FakeTableRow;
+        const existing = table.rows.find((other) => other.id === row.id);
+        if (existing) Object.assign(existing, structuredClone(row));
+        else table.rows.push(structuredClone(row));
+        return { data: null, error: null };
       }
       let hit = table.rows.filter((row) => filters.every((matches) => matches(row)));
       if (op === 'update') hit.forEach((row) => Object.assign(row, structuredClone(payload)));
@@ -68,10 +75,14 @@ export function fakeTableDb(tables: Record<string, FakeTable>) {
     const query = {
       select: (_columns?: string) => query,
       insert: (row: FakeTableRow | FakeTableRow[]) => ((op = 'insert'), (payload = row), query),
+      /** Matches on id only. */
+      upsert: (row: FakeTableRow) => ((op = 'upsert'), (payload = row), query),
       update: (row: FakeTableRow) => ((op = 'update'), (payload = row), query),
       delete: () => ((op = 'delete'), query),
       eq: (k: string, v: unknown) => (filters.push((r) => r[k] === v), query),
       neq: (k: string, v: unknown) => (filters.push((r) => r[k] !== v), query),
+      is: (k: string, v: null) => (filters.push((r) => (r[k] ?? null) === v), query),
+      lt: (k: string, v: string) => (filters.push((r) => String(r[k]) < v), query),
       gte: (k: string, v: string) => (filters.push((r) => String(r[k]) >= v), query),
       not: (k: string, _is: 'is', v: null) => (filters.push((r) => (r[k] ?? null) !== v), query),
       order: (column: string, { ascending }: { ascending: boolean }) => (

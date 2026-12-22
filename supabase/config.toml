@@ -238,6 +238,9 @@ verify_jwt = false
 [functions.generate-audit-triage]
 verify_jwt = true
 
+[functions.citation-check]
+verify_jwt = true
+
 [functions.generate-ai-article]
 verify_jwt = true
 
