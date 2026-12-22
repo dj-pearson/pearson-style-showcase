@@ -13,7 +13,7 @@
     "prerender": "node scripts/prerender.mjs",
     "verify:content": "node scripts/verify-content.mjs",
     "verify:production": "node scripts/verify-production.mjs",
-    "generate:fallback": "node scripts/generate-article-fallback.mjs",
+    "generate:fallback": "node scripts/generate-article-fallback.mjs && node scripts/generate-ask-dan-corpus.mjs",
     "build:dev": "vite build --mode development",
     "build:pages": "npm ci && vite build && node scripts/prerender.mjs",
     "lint": "eslint .",

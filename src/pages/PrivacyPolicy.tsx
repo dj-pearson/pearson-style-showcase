@@ -2,7 +2,10 @@ import LegalPageLayout, { LegalSection } from '@/components/legal/LegalPageLayou
 import { openCookiePreferences } from '@/lib/cookie-preferences';
 import { FUNNEL_RETENTION_MONTHS } from '@/lib/funnel-events';
 import { Button } from '@/components/ui/button';
-import { REPORT_REQUEST_RETENTION_DAYS } from '../../supabase/functions/_shared/retention.ts';
+import {
+  ASK_DAN_RETENTION_DAYS,
+  REPORT_REQUEST_RETENTION_DAYS,
+} from '../../supabase/functions/_shared/retention.ts';
 import { Link } from 'react-router-dom';
 
 /** Single source of truth for the policy revision date. */
@@ -66,6 +69,13 @@ const PrivacyPolicy = () => {
             <strong>Calls you paste into the call-to-CRM demo:</strong> the text is sent to an AI
             model provider to be read, and we don&apos;t store or log it. We keep only how many
             calls were read each day. The sample calls are made up and stay in your browser.
+          </li>
+          <li>
+            <strong>Questions you put to Ask Dan&apos;s articles:</strong> your question, the
+            published paragraphs we showed for it, and the day. We take out email addresses and
+            phone numbers first, then send the question to an AI model provider to find the
+            paragraphs. We store no name, email address, IP address, or browser details with it, and
+            delete it after {ASK_DAN_RETENTION_DAYS} days.
           </li>
           <li>
             <strong>Where a request came from:</strong> when you submit the contact or audit form,
@@ -180,8 +190,8 @@ const PrivacyPolicy = () => {
             <strong>Cloudflare</strong> — website hosting, content delivery, and security.
           </li>
           <li>
-            <strong>AI model providers</strong> — to read a call you paste into the call-to-CRM
-            demo.
+            <strong>AI model providers</strong> — to read a call you paste into the call-to-CRM demo
+            and to find which published paragraphs answer a question you ask.
           </li>
           <li>
             <strong>Email delivery providers</strong> — to send contact replies, scorecard reports,
@@ -208,9 +218,10 @@ const PrivacyPolicy = () => {
           messages are retained while we correspond and for a reasonable period afterward;
           newsletter data until you unsubscribe; scorecard results until you send us the link and
           ask us to delete it; scorecard report requests for {REPORT_REQUEST_RETENTION_DAYS} days;
-          our own visit counts for {FUNNEL_RETENTION_MONTHS} months; and other analytics/diagnostic
-          data for a limited period per the provider's default retention. We delete or anonymize
-          data when it is no longer needed.
+          questions put to Ask Dan&apos;s articles for {ASK_DAN_RETENTION_DAYS} days; our own visit
+          counts for {FUNNEL_RETENTION_MONTHS} months; and other analytics/diagnostic data for a
+          limited period per the provider's default retention. We delete or anonymize data when it
+          is no longer needed.
         </p>
       </LegalSection>
 

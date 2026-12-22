@@ -40,6 +40,7 @@ export const FUNNEL_LOCATIONS = [
   'Accessibility',
   'AI Tools',
   'Article end',
+  'Ask Dan',
   'Author byline',
   'Call demo',
   'Case Studies',

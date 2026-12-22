@@ -101,6 +101,16 @@ describe('Article page', () => {
   });
 
   it.each([
+    ['CRM', 1],
+    ['AI News', 0],
+  ])('offers Ask Dan on an article in %s: %i', async (category, count) => {
+    mock.setTableResult('articles', { data: articleFixture({ category }), error: null });
+    renderArticleAt('automating-with-ai');
+    await screen.findByRole('heading', { name: /Automating Your Business with AI/i });
+    expect(screen.queryAllByRole('heading', { name: "Ask Dan's articles" })).toHaveLength(count);
+  });
+
+  it.each([
     ['Dan Pearson', 'Reselling', 'index, follow'],
     ['AI Content Generator', 'Technology', 'noindex, follow'],
     ['Dan Pearson', 'AI News', 'noindex, follow'],

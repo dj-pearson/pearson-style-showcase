@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, Check, Minus, Plus } from 'lucide-react';
 import Navigation from '@/components/Navigation';
 import Footer from '@/components/Footer';
+import AskDan from '@/components/AskDan';
 import SEO from '@/components/SEO';
 import StructuredData from '@/components/SEO/StructuredData';
 import Breadcrumbs from '@/components/Breadcrumbs';
@@ -532,6 +533,10 @@ const AICrmAutomation = () => {
               })}
             </div>
           </section>
+
+          <div className="mb-16 sm:mb-20">
+            <AskDan />
+          </div>
 
           {/* Close ------------------------------------------------------------- */}
           <section

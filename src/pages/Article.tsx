@@ -40,6 +40,8 @@ import KeyTakeaways, { extractKeyTakeaways } from '../components/article/KeyTake
 import TableOfContents from '../components/article/TableOfContents';
 import OptimizedImage from '../components/OptimizedImage';
 import ArticleCta from '../components/article/ArticleCta';
+import AskDan from '../components/AskDan';
+import { isCrmArticle } from '@/lib/article-cta';
 import { useAnalytics } from '@/components/Analytics';
 
 // Fallback for og:image, the Article image and the publisher logo. The 512px
@@ -633,6 +635,12 @@ const Article = () => {
                 </div>
               )}
             </div>
+
+            {isCrmArticle(article.slug, article.category) && (
+              <div className="mt-12">
+                <AskDan key={article.slug} />
+              </div>
+            )}
 
             <ArticleCta slug={article.slug} category={article.category} />
 

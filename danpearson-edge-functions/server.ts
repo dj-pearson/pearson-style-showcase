@@ -103,6 +103,8 @@ const PUBLIC_FUNCTIONS = new Set([
   'crm-scorecard',
   // Reads a pasted sales call for /tools/call-to-crm-demo. Capped per day.
   'demo-extract',
+  // Finds published paragraphs that answer a question. Capped per day.
+  'ask-dan',
   'receive-email',
   'email-webhook-receiver',
 ]);
