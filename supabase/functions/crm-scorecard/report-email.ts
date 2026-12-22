@@ -6,7 +6,12 @@
  * visitor contributes answer positions and the address in the To header, so
  * the form can't be used to send someone a message of the sender's choosing.
  */
-import { layoutReport, type Block, type ReportEmail } from '../_shared/report-layout.ts';
+import {
+  layoutEmail,
+  REPORT_FOOTER,
+  type Block,
+  type ReportEmail,
+} from '../_shared/report-layout.ts';
 import {
   RUNGS,
   SCORECARD_CHECKS,
@@ -45,12 +50,19 @@ function blocks(resultId: string, answers: ScorecardAnswers): Block[] {
   ];
 }
 
+const FOOTER_WITH_TRIAGE =
+  "You're getting this because someone asked for this report at danpearson.net and gave this address. They also asked for a short written read of the result, which comes as one more email. Neither puts you on a list. If it wasn't you, reply and say so, and the second one won't be sent.";
+
 export function reportEmail(
   resultId: string,
   answers: ScorecardAnswers,
-  postalAddress = ''
+  postalAddress = '',
+  triageRequested = false
 ): ReportEmail {
   const { rung } = scoreAnswers(answers);
   const subject = `Your CRM scorecard: rung ${rung}, ${RUNGS[rung].name}`;
-  return layoutReport(subject, blocks(resultId, answers), postalAddress);
+  return layoutEmail(subject, blocks(resultId, answers), [
+    triageRequested ? FOOTER_WITH_TRIAGE : REPORT_FOOTER,
+    postalAddress,
+  ]);
 }

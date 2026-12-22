@@ -1,7 +1,8 @@
 /**
- * The layout of a report email someone asked for on the site. Callers pass
- * fixed text and numbers only: the form must not be usable to send someone a
- * message of the sender's choosing.
+ * The layout of an email someone asked for on the site: a report, or the
+ * written read of a scorecard result. A public form passes fixed text and
+ * numbers only: it must not be usable to send someone a message of the
+ * sender's choosing.
  */
 import { escapeHtml } from './html-escape.ts';
 
@@ -13,11 +14,12 @@ export interface ReportEmail {
 
 export type Block = { heading: string } | { paragraph: string } | { link: string; label: string };
 
-const FOOTER =
+export const REPORT_FOOTER =
   "You're getting this because someone asked for this report at danpearson.net and gave this address. It's a single email and doesn't put you on a list. If it wasn't you, ignore it.";
 
-export function layoutReport(subject: string, body: Block[], postalAddress = ''): ReportEmail {
-  const footer = [FOOTER, postalAddress].filter(Boolean);
+/** One plain email in both formats. Empty footer lines are left out. */
+export function layoutEmail(subject: string, body: Block[], footerLines: string[]): ReportEmail {
+  const footer = footerLines.filter(Boolean);
 
   const text = [
     ...body.map((block) =>

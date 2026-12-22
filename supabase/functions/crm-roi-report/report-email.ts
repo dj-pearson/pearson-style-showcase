@@ -3,7 +3,7 @@
  * numbers and a CRM from a list; every word is ours.
  */
 import { citedTiers, CRM_AI_PRICES, firstYearCost, priceText } from '../_shared/crm-ai-prices.ts';
-import { layoutReport, type ReportEmail } from '../_shared/report-layout.ts';
+import { layoutEmail, REPORT_FOOTER, type ReportEmail } from '../_shared/report-layout.ts';
 import {
   annualManualCost,
   breakEvenText,
@@ -19,7 +19,7 @@ export function roiReportEmail(inputs: CalculatorInputs, postalAddress = ''): Re
   const annual = annualManualCost(inputs);
   const { seats, hours, hourlyCost, crm } = inputs;
 
-  return layoutReport(
+  return layoutEmail(
     `Manual CRM entry: ${dollars(annual)} a year`,
     [
       { heading: `${dollars(annual)} a year` },
@@ -47,6 +47,6 @@ export function roiReportEmail(inputs: CalculatorInputs, postalAddress = ''): Re
       }),
       { link: PAGE, label: 'Change the numbers' },
     ],
-    postalAddress
+    [REPORT_FOOTER, postalAddress]
   );
 }

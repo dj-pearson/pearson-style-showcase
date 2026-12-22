@@ -1,0 +1,144 @@
+{
+  "_about": "The questions citation-check asks each AI assistant every month (LEAP-013). `page` is the page here that answers the question; it is for people reading this file and is never sent. Keep an id once it has results: the history is grouped by it. To reword a question, give it a new id. Changing this file needs a redeploy of the edge functions.",
+  "_limits": "The assistants are asked through their APIs with web search on. Those answers can differ from what the ChatGPT, Claude, Gemini or Perplexity apps show a person, so a result is the API's answer. Google AI Overviews has no API and is recorded as not measurable.",
+  "queries": [
+    {
+      "id": "who-to-hire",
+      "prompt": "who should I hire to automate my CRM with AI",
+      "page": "/ai-crm-automation",
+      "source": "strategy"
+    },
+    {
+      "id": "why-projects-fail",
+      "prompt": "why do AI CRM projects fail",
+      "page": "/news/why-ai-crm-projects-fail",
+      "source": "strategy"
+    },
+    {
+      "id": "automation-cost",
+      "prompt": "what does CRM automation cost",
+      "page": "/news/what-crm-automation-costs",
+      "source": "strategy"
+    },
+    {
+      "id": "best-consultant-small-business",
+      "prompt": "best AI CRM consultant for small business",
+      "page": "/ai-crm-automation",
+      "source": "strategy"
+    },
+    {
+      "id": "reps-update-crm",
+      "prompt": "how do I get sales reps to update the CRM",
+      "page": "/news/get-sales-reps-to-use-the-crm",
+      "source": "strategy"
+    },
+    {
+      "id": "maturity-model",
+      "prompt": "CRM automation maturity model",
+      "page": "/news/pipeline-automation-ladder",
+      "source": "strategy"
+    },
+    {
+      "id": "vendor-ai-add-on",
+      "prompt": "should I buy my CRM's AI add-on",
+      "page": "/news/hubspot-breeze-vs-salesforce-agentforce",
+      "source": "strategy"
+    },
+    {
+      "id": "hubspot-vs-einstein",
+      "prompt": "HubSpot AI vs Salesforce Einstein small team",
+      "page": "/news/hubspot-breeze-vs-salesforce-agentforce",
+      "source": "strategy"
+    },
+    {
+      "id": "fractional-revops",
+      "prompt": "fractional RevOps engineer",
+      "page": "/ai-crm-automation",
+      "source": "strategy"
+    },
+    {
+      "id": "consultant-des-moines",
+      "prompt": "AI CRM automation consultant Des Moines",
+      "page": "/ai-crm-automation",
+      "source": "strategy"
+    },
+    {
+      "id": "agentic-crm",
+      "prompt": "does agentic CRM actually work today",
+      "page": "/news/agentic-crm-what-actually-works",
+      "source": "site"
+    },
+    {
+      "id": "complete-guide",
+      "prompt": "how do I automate a CRM with AI, step by step",
+      "page": "/news/ai-crm-automation-complete-guide",
+      "source": "site"
+    },
+    {
+      "id": "call-logging",
+      "prompt": "how to log sales calls to the CRM automatically",
+      "page": "/news/automating-call-logging-and-note-capture",
+      "source": "site"
+    },
+    {
+      "id": "construction",
+      "prompt": "CRM automation for a construction company",
+      "page": "/news/crm-automation-for-construction-companies",
+      "source": "site"
+    },
+    {
+      "id": "real-estate",
+      "prompt": "CRM automation for a real estate team",
+      "page": "/news/crm-automation-for-real-estate-teams",
+      "source": "site"
+    },
+    {
+      "id": "choose-consultant",
+      "prompt": "what questions should I ask a CRM automation consultant before hiring one",
+      "page": "/news/how-to-choose-a-crm-automation-consultant",
+      "source": "site"
+    },
+    {
+      "id": "breeze-vs-agentforce",
+      "prompt": "HubSpot Breeze vs Salesforce Agentforce for a team under 50 seats",
+      "page": "/news/hubspot-breeze-vs-salesforce-agentforce",
+      "source": "site"
+    },
+    {
+      "id": "automation-order",
+      "prompt": "what should I automate first in my sales CRM",
+      "page": "/news/pipeline-automation-ladder",
+      "source": "site"
+    },
+    {
+      "id": "zapier-make-n8n",
+      "prompt": "Zapier vs Make vs n8n for CRM automation",
+      "page": "/news/zapier-vs-make-vs-n8n-for-crm-automation",
+      "source": "site"
+    },
+    {
+      "id": "readiness-scorecard",
+      "prompt": "free CRM automation readiness assessment",
+      "page": "/tools/crm-automation-scorecard",
+      "source": "site"
+    },
+    {
+      "id": "audit-checklist",
+      "prompt": "CRM automation audit checklist",
+      "page": "/tools/crm-automation-scorecard",
+      "source": "site"
+    },
+    {
+      "id": "manual-entry-cost",
+      "prompt": "how much does manual CRM data entry cost a sales team per year",
+      "page": "/tools/crm-automation-roi-calculator",
+      "source": "site"
+    },
+    {
+      "id": "roi-calculator",
+      "prompt": "CRM automation ROI calculator",
+      "page": "/tools/crm-automation-roi-calculator",
+      "source": "site"
+    }
+  ]
+}

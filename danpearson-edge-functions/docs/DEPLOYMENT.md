@@ -42,7 +42,9 @@ This service (`functions.danpearson.net`) is designed to run alongside your self
 The context has to be the repository root. Function source lives in
 `supabase/functions/`, the Dockerfile copies it with
 `COPY supabase/functions ./functions`, and a context of
-`danpearson-edge-functions` cannot see that path.
+`danpearson-edge-functions` cannot see that path. A few site files that
+functions import are copied the same way, so a change to one of those needs a
+redeploy too; the Dockerfile lists them.
 
 ### Step 3: Set Environment Variables
 

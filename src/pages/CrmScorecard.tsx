@@ -226,6 +226,7 @@ const CrmScorecard = () => {
                   endpoint="crm-scorecard"
                   request={{ action: 'report', result_id: resultId }}
                   source="scorecard"
+                  offerTriage
                 />
               )}
               <AuditPrompt resultId={resultId} />

@@ -3,7 +3,9 @@ import { fetchJsonWithTimeout, FetchHttpError } from './fetch-with-timeout.ts';
 
 // Types
 export type ModelTier = 'lightweight' | 'normal';
-export type Provider = 'gemini-free' | 'gemini-paid' | 'claude' | 'openai' | 'lovable';
+/** Only citation-check asks perplexity; nothing in this file can. */
+export type Provider =
+  'gemini-free' | 'gemini-paid' | 'claude' | 'openai' | 'lovable' | 'perplexity';
 
 export interface AIConfig {
   id: string;
@@ -51,7 +53,7 @@ export async function getAIConfigs(
   useCase?: string
 ): Promise<AIConfig[]> {
   // Get all active configs
-  const { data: allConfigs, error: configError } = await supabaseClient
+  const { data: activeConfigs, error: configError } = await supabaseClient
     .from('ai_model_configs')
     .select('*')
     .eq('is_active', true)
@@ -62,7 +64,11 @@ export async function getAIConfigs(
     throw new Error('Failed to load AI model configurations');
   }
 
-  if (!allConfigs || allConfigs.length === 0) {
+  // A model kept only for citation-check is never a fallback for writing.
+  const allConfigs = (activeConfigs ?? []).filter(
+    (c: AIConfig) => c.use_case?.trim() !== 'citation_check' && c.provider !== 'perplexity'
+  );
+  if (allConfigs.length === 0) {
     throw new Error('No active AI configurations found');
   }
 
@@ -276,7 +282,10 @@ function buildRequest(
         },
         extract: (r) => {
           if (r?.stop_reason === 'refusal') {
-            throw new AIProviderError(provider, 'claude declined the request (stop_reason refusal)');
+            throw new AIProviderError(
+              provider,
+              'claude declined the request (stop_reason refusal)'
+            );
           }
           // content[0] may be a thinking block; read the first text block.
           return Array.isArray(r?.content)

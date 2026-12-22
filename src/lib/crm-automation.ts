@@ -7,6 +7,9 @@
  * drift apart — which matters more than usual here, because assistants now
  * shortlist consultants from the markup before a person ever loads the page.
  *
+ * Edge functions import this file (_shared/audit-triage.ts), so it must stay
+ * free of imports of its own.
+ *
  * See AI_CRM_AUTOMATION_STRATEGY.md for the reasoning behind each section.
  */
 

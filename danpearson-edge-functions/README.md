@@ -132,6 +132,7 @@ The runtime and the function source sit side by side under the repository root:
     ├── ai-content-generator/    # AI content generation
     ├── amazon-article-pipeline/ # Amazon article workflow
     ├── auth-proxy/              # GoTrue auth proxy with CORS
+    ├── citation-check/          # Do AI assistants cite this site
     ├── coolify-health/          # Coolify container health
     ├── coolify-proxy/           # Coolify API proxy
     ├── create-invoice-from-document/ # Invoice from parsed document
@@ -141,6 +142,7 @@ The runtime and the function source sit side by side under the repository root:
     ├── extract-from-url/        # URL content extraction
     ├── generate-ai-article/     # AI article generation
     ├── generate-ai-tasks/       # AI task generation
+    ├── generate-audit-triage/   # Written read of a scorecard, drafted and sent
     ├── generate-social-content/ # Social media content
     ├── generate-ticket-response/# Support ticket responses
     ├── google-indexing/         # Google Indexing API submissions

@@ -3,9 +3,12 @@
  *
  *   save    {answers}           -> {id}. Stores the answers, scored here.
  *   read    {id}                -> {answers, created_at}, or 404.
- *   report  {result_id, email}  -> emails the scored report for a saved result.
+ *   report  {result_id, email, triage?}
+ *                               -> emails the scored report for a saved result.
  *                                  {status: 'sent'}, or 'unknown' (202) when the
- *                                  mail provider never said.
+ *                                  mail provider never said. `triage: true`
+ *                                  also asks for a written read; the reply has
+ *                                  triage_requested once that is on record.
  *
  * A saved result is public to anyone holding its random id, so its row has no
  * personal data and `read` touches no other table. The address a report went
@@ -27,6 +30,7 @@ import { postalAddress } from '../_shared/newsletter-config.ts';
 import { createEdgeFunctionLogger } from '../_shared/production-logger.ts';
 import { check, REPORT_RESPONSES, sendRequestedReport } from '../_shared/report-requests.ts';
 import { parseAnswers, scoreAnswers } from '../_shared/scorecard.ts';
+import { TRIAGE_CONSENT } from '../_shared/triage-consent.ts';
 import { validateEmail } from '../newsletter-signup/validation.ts';
 import { reportEmail } from './report-email.ts';
 
@@ -120,17 +124,24 @@ export const createScorecardHandler =
       if (!result) return json({ error: 'No such result' }, 404);
 
       // Built first, so that a fault in it can't be taken for a doubtful send.
-      const report = reportEmail(String(body.result_id), result.answers, postalAddress());
+      const triage = body.triage === true;
+      const report = reportEmail(String(body.result_id), result.answers, postalAddress(), triage);
 
       const outcome = await sendRequestedReport(
         deps,
         REPORTS,
-        { result_id: body.result_id, email },
+        {
+          result_id: body.result_id,
+          email,
+          ...(triage ? { triage_consent: TRIAGE_CONSENT } : {}),
+        },
         report,
         log,
         sendTimeoutMs
       );
-      return json(...REPORT_RESPONSES[outcome]);
+      const [answer, status] = REPORT_RESPONSES[outcome];
+      const recorded = triage && (outcome === 'sent' || outcome === 'unknown');
+      return json({ ...answer, ...(recorded ? { triage_requested: true } : {}) }, status);
     } catch (error) {
       log.error('crm-scorecard failed', error);
       return json({ error: 'Something went wrong. Please try again.' }, 500);

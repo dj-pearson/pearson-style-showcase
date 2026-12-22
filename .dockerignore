@@ -1,7 +1,7 @@
 # Build context for danpearson-edge-functions/Dockerfile.
 #
-# The edge-function image needs exactly two things out of this repository: the
-# canonical function source and the server that dispatches to it. Everything
+# The edge-function image needs the canonical function source, the server that
+# dispatches to it, and the few site files functions import. Everything
 # else is excluded by default rather than listed as a denial, so a new
 # top-level directory cannot silently enter the image, and neither can .env,
 # which sits in the repo root, nor backup/, which holds a database dump.
@@ -11,6 +11,9 @@
 
 # ...then re-include only what the image actually needs.
 !supabase/functions
+!src/lib/crm-automation.ts
+!src/lib/voice-bans.json
+!content/geo/queries.json
 !danpearson-edge-functions/server.ts
 !danpearson-edge-functions/deno.lock
 
