@@ -191,8 +191,11 @@ describe.skipIf(!server)('schema drift audit, on a scratch Postgres', () => {
   it('groups a privilege that differs the same way on many tables', () => {
     const report = auditAfter('REVOKE ALL ON ALL TABLES IN SCHEMA public FROM service_role;');
     const count = Number(report.match(/RESULT: (\d+) difference/)?.[1]);
+    // Each table losing the same grants is one line, not one line per table.
+    const tables = manifest.objects.filter(([kind]) => kind === 'table').length;
+    expect(tables).toBeGreaterThan(50);
     expect(count).toBeGreaterThan(0);
-    expect(count).toBeLessThan(15);
+    expect(count).toBeLessThan(tables / 4);
     expect(report).toContain('the edge functions (service_role)');
   });
 
