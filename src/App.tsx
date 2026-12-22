@@ -87,6 +87,7 @@ const {
   CaseStudy,
   AutomationStack,
   AgentSupervision,
+  CrmCaptureBenchmark,
 } = routeComponents;
 
 // Configure QueryClient with optimized defaults for better caching
@@ -176,6 +177,7 @@ const App = () => (
                   <Route path="/case-studies/:slug" element={<CaseStudy />} />
                   <Route path="/automation-stack" element={<AutomationStack />} />
                   <Route path="/agent-supervision" element={<AgentSupervision />} />
+                  <Route path="/benchmarks/crm-capture" element={<CrmCaptureBenchmark />} />
                   <Route
                     path="/tools/crm-automation-roi-calculator"
                     element={<CrmCostCalculator />}

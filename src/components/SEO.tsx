@@ -33,7 +33,8 @@ interface SEOProps {
       | 'localbusiness'
       | 'sitenavigation'
       | 'service'
-      | 'itemlist';
+      | 'itemlist'
+      | 'dataset';
     data?: Record<string, unknown>;
   };
   // Additional SEO props

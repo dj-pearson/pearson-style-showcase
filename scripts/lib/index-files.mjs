@@ -217,6 +217,14 @@ export function buildLlmsTxt({
       ])
     ),
     section(
+      'Benchmarks',
+      links(
+        pages
+          .filter((page) => page.benchmark)
+          .map((page) => [page.benchmark.title, page.path, plainText(page.benchmark.description)])
+      )
+    ),
+    section(
       'Case studies',
       links(
         pages
