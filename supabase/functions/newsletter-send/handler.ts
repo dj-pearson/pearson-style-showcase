@@ -77,6 +77,8 @@ export interface SendDeps {
   }>;
   /** The only way out to Resend. */
   fetch: typeof fetch;
+  /** The clock, in milliseconds: nurture only goes out in office hours. */
+  now(): number;
 }
 
 /** Throws on a database error so a failed read can't pass for an empty one. */
@@ -116,9 +118,8 @@ async function loadAudience(db: Db, issueId: string, cutoff: string) {
 }
 
 function batchDeps(
-  db: Db,
+  { db, fetch: fetchFn, now }: SendDeps,
   config: SendConfig,
-  fetchFn: typeof fetch,
   content: { subject: string; bodyMarkdown: string },
   claimRpc: () => PromiseLike<{ data: unknown; error: { message: string } | null }>
 ): BatchDeps {
@@ -147,7 +148,7 @@ function batchDeps(
             status: result.outcome,
             provider_id: result.outcome === 'sent' ? result.providerId : null,
             error: result.outcome === 'sent' ? null : result.error,
-            finished_at: new Date().toISOString(),
+            finished_at: new Date(now()).toISOString(),
           })
           .eq('id', deliveryId)
           .select('id')
@@ -165,26 +166,23 @@ function batchDeps(
       );
     },
     sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
-    now: () => Date.now(),
+    now,
   };
 }
 
 async function runIssue(
-  { db, fetch: fetchFn }: SendDeps,
+  deps: SendDeps,
   config: SendConfig,
   issueId: string,
   deadline: number
 ): Promise<BatchResult | null> {
+  const { db } = deps;
   const issue = await loadIssue(db, issueId);
   if (!issue || issue.status !== 'sending' || !issue.approved_at) return null;
 
   const result = await runBatch(
-    batchDeps(
-      db,
-      config,
-      fetchFn,
-      { subject: issue.subject, bodyMarkdown: issue.body_markdown },
-      () => db.rpc('claim_newsletter_issue_recipient', { p_issue_id: issue.id })
+    batchDeps(deps, config, { subject: issue.subject, bodyMarkdown: issue.body_markdown }, () =>
+      db.rpc('claim_newsletter_issue_recipient', { p_issue_id: issue.id })
     ),
     { max: BATCH_MAX, deadline }
   );
@@ -217,7 +215,7 @@ async function runIssue(
       must(
         await db
           .from('newsletter_issues')
-          .update({ status: 'sent', completed_at: new Date().toISOString() })
+          .update({ status: 'sent', completed_at: new Date(deps.now()).toISOString() })
           .eq('id', issue.id)
           .eq('status', 'sending')
           .select('id')
@@ -236,14 +234,14 @@ async function runIssue(
 }
 
 /** After a problem, wait an hour, so an outage can't use up everyone's one try. */
-async function nurtureIsBackingOff(db: Db): Promise<boolean> {
+async function nurtureIsBackingOff({ db, now }: SendDeps): Promise<boolean> {
   const last = must(
     await db
       .from('newsletter_deliveries')
       .select('status')
       .not('nurture_step', 'is', null)
       .neq('status', 'claimed')
-      .gte('finished_at', new Date(Date.now() - NURTURE_BACKOFF_MS).toISOString())
+      .gte('finished_at', new Date(now() - NURTURE_BACKOFF_MS).toISOString())
       .order('finished_at', { ascending: false })
       .limit(1)
   ) as { status: string }[];
@@ -251,38 +249,38 @@ async function nurtureIsBackingOff(db: Db): Promise<boolean> {
 }
 
 /** When the scheduler last called, on this server's clock. */
-async function loadScheduler(db: Db) {
+async function loadScheduler({ db, now }: SendDeps) {
   const row = must(await db.from('newsletter_scheduler').select('last_tick_at').maybeSingle()) as {
     last_tick_at: string;
   } | null;
   return {
     last_tick_at: row?.last_tick_at ?? null,
-    stale: !row || Date.now() - Date.parse(row.last_tick_at) > SCHEDULER_STALE_MS,
+    stale: !row || now() - Date.parse(row.last_tick_at) > SCHEDULER_STALE_MS,
     batch_size: BATCH_MAX,
   };
 }
 
 /** Losing this only makes the admin warn for no reason, so it stops nothing. */
-async function recordTick(db: Db) {
+async function recordTick({ db, now }: SendDeps) {
   const { error } = await db
     .from('newsletter_scheduler')
-    .upsert({ id: true, last_tick_at: new Date().toISOString() });
+    .upsert({ id: true, last_tick_at: new Date(now()).toISOString() });
   if (error) console.error('Recording the newsletter tick failed:', error.message);
 }
 
 async function runTick(deps: SendDeps, config: SendConfig) {
   const { db } = deps;
-  const deadline = Date.now() + RUN_BUDGET_MS;
+  const deadline = deps.now() + RUN_BUDGET_MS;
   const expired = must(await db.rpc('expire_newsletter_claims')) as number;
   const runs: Record<string, BatchResult | string> = {};
 
-  const due = dueNurtureSteps(new Date());
-  if (due.length > 0 && (await nurtureIsBackingOff(db))) {
+  const due = dueNurtureSteps(new Date(deps.now()));
+  if (due.length > 0 && (await nurtureIsBackingOff(deps))) {
     runs.nurture = 'waiting an hour after a failed or unanswered send';
   } else {
     for (const { step, previousStepId, after, before } of due) {
       const result = await runBatch(
-        batchDeps(db, config, deps.fetch, step, () =>
+        batchDeps(deps, config, step, () =>
           db.rpc('claim_newsletter_nurture_recipient', {
             p_step: step.id,
             p_previous_step: previousStepId,
@@ -305,7 +303,7 @@ async function runTick(deps: SendDeps, config: SendConfig) {
       .order('approved_at', { ascending: true })
   ) as { id: string }[];
   for (const { id } of sending) {
-    if (Date.now() >= deadline) break;
+    if (deps.now() >= deadline) break;
     const result = await runIssue(deps, config, id, deadline);
     if (result) runs[`issue:${id}`] = result;
   }
@@ -347,7 +345,7 @@ export const createSendHandler =
       if (action === 'tick') {
         if (!auth.internal) return json(403, { error: 'service role only' });
         // Before the gate: this says the scheduler works, not that mail went out.
-        await recordTick(db);
+        await recordTick(deps);
         if (!gate.ok)
           return json(200, { skipped: true, enabled: gate.enabled, missing: gate.missing });
         return json(200, await runTick(deps, gate.config));
@@ -360,7 +358,7 @@ export const createSendHandler =
           enabled: gate.ok || gate.enabled,
           missing: gate.ok ? [] : gate.missing,
           counts: must(await db.rpc('newsletter_delivery_counts')),
-          scheduler: await loadScheduler(db),
+          scheduler: await loadScheduler(deps),
         });
       }
 
@@ -373,7 +371,7 @@ export const createSendHandler =
         // Anyone who confirmed while the functions were being replaced has no
         // consent record yet. The dialog asks for this count before every send.
         must(await db.rpc('record_newsletter_click_consent'));
-        return json(200, await loadAudience(db, issueId, new Date().toISOString()));
+        return json(200, await loadAudience(db, issueId, new Date(deps.now()).toISOString()));
       }
       if (action === 'stop') {
         const stopped = must(
@@ -401,7 +399,7 @@ export const createSendHandler =
       const { config } = gate;
 
       if (action === 'continue') {
-        const result = await runIssue(deps, config, issueId, Date.now() + RUN_BUDGET_MS);
+        const result = await runIssue(deps, config, issueId, deps.now() + RUN_BUDGET_MS);
         if (!result) return json(409, { error: 'That issue is not sending.' });
         return json(200, result);
       }
@@ -436,7 +434,7 @@ export const createSendHandler =
             .from('newsletter_issues')
             .update({
               tested_hash: issue.content_hash,
-              tested_at: new Date().toISOString(),
+              tested_at: new Date(deps.now()).toISOString(),
               tested_to: auth.email,
             })
             .eq('id', issueId)
@@ -460,7 +458,7 @@ export const createSendHandler =
         });
       }
       const includeLegacy: boolean = body.include_legacy;
-      const approvedAt = new Date().toISOString();
+      const approvedAt = new Date(deps.now()).toISOString();
       const audience = audienceSize(await loadAudience(db, issueId, approvedAt), includeLegacy);
       const decision = decideStart(issue, { contentHash, confirmedCount }, audience);
       if (!decision.ok)
@@ -486,7 +484,7 @@ export const createSendHandler =
       // A double click: the first request already started it.
       if (started.length === 0) return json(409, { error: 'This issue has already been started.' });
 
-      return json(200, await runIssue(deps, config, issueId, Date.now() + RUN_BUDGET_MS));
+      return json(200, await runIssue(deps, config, issueId, deps.now() + RUN_BUDGET_MS));
     } catch (error) {
       console.error('Error in newsletter-send:', error);
       return json(500, { error: 'Internal server error' });
