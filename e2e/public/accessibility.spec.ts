@@ -34,6 +34,7 @@ const PUBLIC_PAGES = [
   '/news/category/CRM',
   '/author/dan-pearson',
   '/topics',
+  '/automation-stack',
 ];
 
 for (const path of PUBLIC_PAGES) {

@@ -210,6 +210,14 @@ export function buildLlmsTxt({
         ['Contact', '/connect'],
       ])
     ),
+    section(
+      'Case studies',
+      links(
+        pages
+          .filter((page) => page.caseStudy)
+          .map((page) => [page.caseStudy.title, page.path, plainText(page.caseStudy.description)])
+      )
+    ),
     section('AI CRM automation', articleLinks(crmArticles)),
     section('Daily AI news briefs (most recent)', articleLinks(news)),
     section('Optional', articleLinks(guides)),

@@ -78,6 +78,8 @@ const {
   CookiePolicy,
   NewsletterConfirm,
   NewsletterUnsubscribe,
+  CaseStudy,
+  AutomationStack,
 } = routeComponents;
 
 // Configure QueryClient with optimized defaults for better caching
@@ -160,6 +162,8 @@ const App = () => (
                     path="/tools/crm-automation-scorecard/r/:id"
                     element={<CrmScorecardResult />}
                   />
+                  <Route path="/case-studies/:slug" element={<CaseStudy />} />
+                  <Route path="/automation-stack" element={<AutomationStack />} />
                   <Route path="/search" element={<Search />} />
                   {/* Public system status page (no auth required) */}
                   <Route path="/status" element={<Status />} />
