@@ -7,7 +7,7 @@ import SEO from '@/components/SEO';
 import StructuredData from '@/components/SEO/StructuredData';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import { useAnalytics } from '@/components/Analytics';
-import { bookAuditPath } from '@/lib/lead-form';
+import { bookAuditPath } from '@/lib/crm-paths';
 import { getCanonicalUrl } from '@/lib/seo';
 import {
   AUDIT_CHECKS,
@@ -16,11 +16,11 @@ import {
   FAILURE_MODES,
   METHOD_ARTICLES,
   PIPELINE_AUTOMATION_LADDER,
-  SCORECARD_PATH,
   SERVICE_TIERS,
   THESIS,
   type AuditCheck,
 } from '@/lib/crm-automation';
+import { SCORECARD_PATH } from '@/lib/crm-paths';
 
 const PAGE_URL = getCanonicalUrl('/ai-crm-automation');
 

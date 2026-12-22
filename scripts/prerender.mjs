@@ -92,6 +92,7 @@ async function loadPrerenderHelpers() {
         "export * from '@/lib/prerenderData';",
         "export { findStaticArticle } from '@/content/crm-articles.generated';",
         "export { articleCta } from '@/lib/article-cta';",
+        "export { SCORECARD_PATH } from '@/lib/crm-paths';",
         "export { NEWSLETTER_PITCH } from '@/lib/newsletter-pitch';",
         "export { CHECK_GROUPS, SCORECARD_QUESTIONS, SCORING_RULES } from '@/lib/scorecard';",
       ].join('\n'),
@@ -577,7 +578,7 @@ function moneyPage(crm, articles) {
             `<li><strong>${escapeHtml(check.group)} &mdash; ${escapeHtml(check.name)}:</strong> ${escapeHtml(check.question)}</li>`
         ).join('\n        ')}
       </ol>
-      <p><a href="${crm.SCORECARD_PATH}">Score your CRM on these twelve checks, free</a></p>
+      <p><a href="${helpers.SCORECARD_PATH}">Score your CRM on these twelve checks, free</a></p>
 
       <h2>Frequently asked questions</h2>
       <dl>
@@ -867,7 +868,7 @@ function staticRouteExtras(route, { articlePages, topicHubs }) {
     case '/book-audit':
       return `<p>The audit is ${escapeHtml(crm.SERVICE_TIERS[0].priceLabel)} and takes ${escapeHtml(crm.SERVICE_TIERS[0].duration)}. <a href="/ai-crm-automation">What it covers</a></p>
       <p>The audit is for teams of ${crm.AUDIT_SEAT_BAND.min} to ${crm.AUDIT_SEAT_BAND.max} CRM seats.</p>`;
-    case crm.SCORECARD_PATH:
+    case helpers.SCORECARD_PATH:
       return `${helpers.CHECK_GROUPS.map(
         (group) => `<h2>${group}</h2>
       <dl>

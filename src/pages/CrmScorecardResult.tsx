@@ -7,7 +7,7 @@ import SEO from '@/components/SEO';
 import { Button } from '@/components/ui/button';
 import ScoringRules from '@/components/scorecard/ScoringRules';
 import { AuditPrompt, ScorecardSummary } from '@/components/scorecard/ScorecardSummary';
-import { SCORECARD_PATH } from '@/lib/crm-automation';
+import { SCORECARD_PATH } from '@/lib/crm-paths';
 import { invokeEdgeFunction } from '@/lib/edge-functions';
 import { parseAnswers, RUNGS, scoreAnswers, scorecardResultPath } from '@/lib/scorecard';
 

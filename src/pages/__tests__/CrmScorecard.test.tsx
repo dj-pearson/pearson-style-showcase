@@ -14,7 +14,8 @@ vi.mock('@/lib/funnel-events', async (original) => ({
   recordFunnelEvent,
 }));
 
-import { AUDIT_CHECKS, SCORECARD_PATH } from '@/lib/crm-automation';
+import { AUDIT_CHECKS } from '@/lib/crm-automation';
+import { SCORECARD_PATH } from '@/lib/crm-paths';
 import { SCORECARD_QUESTIONS } from '@/lib/scorecard';
 import CrmScorecard from '../CrmScorecard';
 import CrmScorecardResult from '../CrmScorecardResult';

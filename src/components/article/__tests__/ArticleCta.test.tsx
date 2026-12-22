@@ -16,7 +16,8 @@ vi.mock('@/components/Analytics', () => ({
   useAnalytics: () => ({ trackCTA, trackNewsletterSignup: vi.fn() }),
 }));
 
-import { SCORECARD_PATH, SERVICE_TIERS } from '@/lib/crm-automation';
+import { SERVICE_TIERS } from '@/lib/crm-automation';
+import { SCORECARD_PATH } from '@/lib/crm-paths';
 import ArticleCta from '../ArticleCta';
 
 const auditLink = () => screen.queryByRole('link', { name: 'Book an audit' });

@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { Github, Linkedin, Mail } from 'lucide-react';
 import { useProfileSettings } from '@/hooks/useProfileSettings';
 import { openCookiePreferences } from '@/lib/cookie-preferences';
-import { SCORECARD_PATH } from '@/lib/crm-automation';
+import { SCORECARD_PATH } from '@/lib/crm-paths';
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();

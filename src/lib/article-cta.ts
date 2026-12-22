@@ -1,5 +1,6 @@
 import { CRM_ARTICLE_INDEX, type CtaKind } from '@/content/crm-article-index.generated';
-import { SCORECARD_PATH, SERVICE_TIERS } from '@/lib/crm-automation';
+import { SERVICE_TIERS } from '@/lib/crm-automation';
+import { SCORECARD_PATH } from '@/lib/crm-paths';
 import type { FunnelCta } from '../../supabase/functions/_shared/funnel-events.ts';
 
 /**

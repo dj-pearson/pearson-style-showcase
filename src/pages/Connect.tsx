@@ -14,7 +14,7 @@ import {
 import { HelpCircle } from 'lucide-react';
 import { useAnalytics } from '@/components/Analytics';
 import { SERVICE_TIERS } from '@/lib/crm-automation';
-import { bookAuditPath } from '@/lib/lead-form';
+import { bookAuditPath } from '@/lib/crm-paths';
 
 const Connect = () => {
   const { trackOutboundLink, trackCTA } = useAnalytics();

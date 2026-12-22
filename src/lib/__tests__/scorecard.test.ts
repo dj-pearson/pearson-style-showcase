@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
-import { AUDIT_CHECKS, PIPELINE_AUTOMATION_LADDER, SCORECARD_PATH } from '@/lib/crm-automation';
+import { AUDIT_CHECKS, PIPELINE_AUTOMATION_LADDER } from '@/lib/crm-automation';
+import { SCORECARD_PATH } from '@/lib/crm-paths';
 import {
   parseAnswers,
   RUNGS,
