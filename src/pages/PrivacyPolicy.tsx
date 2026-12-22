@@ -2,10 +2,11 @@ import LegalPageLayout, { LegalSection } from '@/components/legal/LegalPageLayou
 import { openCookiePreferences } from '@/lib/cookie-preferences';
 import { FUNNEL_RETENTION_MONTHS } from '@/lib/funnel-events';
 import { Button } from '@/components/ui/button';
+import { REPORT_REQUEST_RETENTION_DAYS } from '../../supabase/functions/_shared/retention.ts';
 import { Link } from 'react-router-dom';
 
 /** Single source of truth for the policy revision date. */
-export const PRIVACY_LAST_UPDATED = 'December 21, 2026';
+export const PRIVACY_LAST_UPDATED = 'December 22, 2026';
 
 const PrivacyPolicy = () => {
   return (
@@ -58,7 +59,8 @@ const PrivacyPolicy = () => {
           <li>
             <strong>CRM scorecard report requests:</strong> if you ask for the report by email, the
             address you give, which result it was for, when you asked, and whether it was sent. This
-            is stored separately and never appears on the result page.
+            is stored separately, never appears on the result page, and is deleted after{' '}
+            {REPORT_REQUEST_RETENTION_DAYS} days.
           </li>
           <li>
             <strong>Where a request came from:</strong> when you submit the contact or audit form,
@@ -76,10 +78,13 @@ const PrivacyPolicy = () => {
           </li>
           <li>
             <strong>Our own visit counts:</strong> with the same consent, we also record in our own
-            database which article you read, which buttons you use, and that a form was sent. Each
-            record has the day and a random number that your browser forgets when you close the tab.
-            It has no name, email, or IP address, and we don&apos;t connect it to anything you send
-            us.
+            database which article you read, which of our main buttons and links you use and the
+            page each was on, that you started or finished the CRM scorecard and the rung you got,
+            that you opened the booking calendar, and that you sent the contact, audit, or
+            newsletter form. Each record has the day and a random number that your browser forgets
+            when you close the tab. It has no name, email, or IP address, and we don&apos;t connect
+            it to anything you send us. If the page was a scorecard result, we leave out which
+            result it was.
           </li>
           <li>
             <strong>Diagnostic data:</strong> with your consent, error reports and limited
@@ -193,10 +198,10 @@ const PrivacyPolicy = () => {
           We keep personal information only as long as necessary for the purposes above: contact
           messages are retained while we correspond and for a reasonable period afterward;
           newsletter data until you unsubscribe; scorecard results until you send us the link and
-          ask us to delete it; scorecard report requests until you ask us to delete them; our own
-          visit counts for {FUNNEL_RETENTION_MONTHS} months; and other analytics/diagnostic data for
-          a limited period per the provider's default retention. We delete or anonymize data when it
-          is no longer needed.
+          ask us to delete it; scorecard report requests for {REPORT_REQUEST_RETENTION_DAYS} days;
+          our own visit counts for {FUNNEL_RETENTION_MONTHS} months; and other analytics/diagnostic
+          data for a limited period per the provider's default retention. We delete or anonymize
+          data when it is no longer needed.
         </p>
       </LegalSection>
 

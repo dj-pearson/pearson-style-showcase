@@ -138,6 +138,50 @@ describe('page_view tracking', () => {
   });
 });
 
+describe('a scorecard result id', () => {
+  const ID = '4fa85f64-5717-4562-b3fc-2c963f66afa6';
+  const RESULT = '/tools/crm-automation-scorecard/r/';
+  const setReferrer = (value: string) =>
+    Object.defineProperty(document, 'referrer', { value, configurable: true });
+  afterEach(() => setReferrer(''));
+
+  it('reaches neither GA nor the funnel, from the path, the query or the referrer', () => {
+    window.history.replaceState(null, '', RESULT + ID);
+    renderAt(RESULT + ID);
+    trackCTA('Book an audit', 'Scorecard result', '/book-audit');
+
+    setReferrer(`${window.location.origin}${RESULT}${ID}`);
+    window.history.replaceState(null, '', `/book-audit?cta=scorecard-result&scorecard=${ID}`);
+    act(() => navigateTo('/book-audit'));
+    trackCTA('Book an audit', 'Nav desktop', '/book-audit');
+
+    expect(pageViewCalls(gtag).map((call) => call[2])).toMatchObject([
+      { page_path: `${RESULT}id`, page_location: `${window.location.origin}${RESULT}id` },
+      {
+        page_path: '/book-audit',
+        page_location: `${window.location.origin}/book-audit?cta=scorecard-result&scorecard=id`,
+        page_referrer: `${window.location.origin}${RESULT}id`,
+      },
+    ]);
+    expect(funnelEvents().map(([, { page }]) => page)).toEqual([`${RESULT}id`, '/book-audit']);
+    expect(JSON.stringify([gtag.mock.calls, fetchMock.mock.calls])).not.toContain(ID);
+  });
+
+  it('is out of the defaults for events gtag sends itself, also when consent comes late', () => {
+    rejectAll();
+    window.history.replaceState(null, '', RESULT + ID);
+    renderAt(RESULT + ID);
+    const defaults = () => gtag.mock.calls.filter(([command]) => command === 'set');
+    expect(defaults()).toEqual([]);
+    acceptAll();
+    expect(defaults().at(-1)?.[1]).toEqual({
+      page_path: `${RESULT}id`,
+      page_location: `${window.location.origin}${RESULT}id`,
+      page_referrer: '',
+    });
+  });
+});
+
 describe('sanitizePageLocation', () => {
   const origin = 'https://danpearson.net';
 
@@ -209,7 +253,7 @@ describe('event helpers', () => {
 
   it('never sends the raw URL on an event', () => {
     window.history.replaceState(null, '', '/news?token=secret');
-    trackCTA('x', 'y');
+    trackCTA('Contact', 'Hero');
     expect(eventCalls(gtag, 'cta_click')[0][2]).toMatchObject({
       page_location: `${window.location.origin}/news`,
     });
@@ -220,12 +264,12 @@ describe('first-party funnel events', () => {
   it('sends a CTA click to both GA and the funnel, with audit CTAs under their own name', () => {
     window.history.replaceState(null, '', '/news/a?utm_source=x');
     trackCTA('Book an audit', 'Homepage CTA');
-    trackCTA('Get started', 'Article end', '/book-audit?cta=a');
+    trackCTA('Contact', 'Article end', '/book-audit?cta=a');
     trackCTA('See how it works', 'Hero');
     expect(eventCalls(gtag, 'cta_click')).toHaveLength(3);
     expect(funnelEvents()).toEqual([
       ['audit_cta_clicked', { cta: 'Book an audit', location: 'Homepage CTA', page: '/news/a' }],
-      ['audit_cta_clicked', { cta: 'Get started', location: 'Article end', page: '/news/a' }],
+      ['audit_cta_clicked', { cta: 'Contact', location: 'Article end', page: '/news/a' }],
       ['cta_clicked', { cta: 'See how it works', location: 'Hero', page: '/news/a' }],
     ]);
   });

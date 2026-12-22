@@ -61,10 +61,10 @@ describe('consent module', () => {
     expect(stored?.version).toBe(CONSENT_VERSION);
   });
 
-  it('ignores a stored decision from an older schema version', () => {
+  it('asks again when the decision predates our own visit counts', () => {
     localStorage.setItem(
       'cookie-consent-v1',
-      JSON.stringify({ analytics: true, functional: true, version: 0 })
+      JSON.stringify({ analytics: true, functional: true, version: 1 })
     );
     expect(hasStoredConsent()).toBe(false);
     expect(getConsent().analytics).toBe(false);

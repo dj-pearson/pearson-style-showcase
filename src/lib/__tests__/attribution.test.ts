@@ -36,6 +36,15 @@ describe('attribution', () => {
     expect(getAttribution()).toMatchObject({ landing_page: '/news/a', utm_source: 'x' });
   });
 
+  it('leaves out which scorecard result the visit began on', () => {
+    window.history.replaceState(
+      {},
+      '',
+      '/tools/crm-automation-scorecard/r/4fa85f64-5717-4562-b3fc-2c963f66afa6'
+    );
+    expect(getAttribution().landing_page).toBe('/tools/crm-automation-scorecard/r/id');
+  });
+
   it('does not count this site as a referrer', () => {
     setReferrer(`${window.location.origin}/about`);
     expect(getAttribution().referrer).toBe('');

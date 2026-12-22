@@ -1,5 +1,6 @@
 import { assert, assertEquals } from '../_shared/test-asserts.ts';
 import { FUNNEL_EVENTS, type FunnelEventRow } from '../_shared/funnel-events.ts';
+import { redactIds } from '../_shared/redact-ids.ts';
 import { createTrackEventHandler, MAX_BODY_BYTES } from './handler.ts';
 
 const SESSION = '4fa85f64-5717-4562-b3fc-2c963f66afa6';
@@ -70,6 +71,21 @@ Deno.test('refuses personal data and anything else outside the allowlist', async
     { ...view, session_id: 'jane@example.com' },
     { event: 'audit_requested', session_id: SESSION, properties: { name: 'Jane' } },
     { event: 'cta_clicked', session_id: SESSION, properties: { page: '/x?token=1' } },
+    // A result id leads to a name or email in other tables.
+    {
+      event: 'cta_clicked',
+      session_id: SESSION,
+      properties: { page: `/tools/crm-automation-scorecard/r/${SESSION}` },
+    },
+    {
+      event: 'cta_clicked',
+      session_id: SESSION,
+      properties: { page: `/r/${SESSION.toUpperCase()}/x` },
+    },
+    { ...view, properties: { slug: SESSION } },
+    // Passed the old pattern for a label.
+    { event: 'cta_clicked', session_id: SESSION, properties: { cta: '515-555-0100' } },
+    { event: 'cta_clicked', session_id: SESSION, properties: { location: 'Jane Smith' } },
     'not json',
     '[]',
     'null',
@@ -78,6 +94,20 @@ Deno.test('refuses personal data and anything else outside the allowlist', async
     assertEquals((await handler(request(body))).status, 400, JSON.stringify(body));
   }
   assertEquals(rows, []);
+});
+
+Deno.test('stores a CTA on a result page once the id is out of the path', async () => {
+  const { rows, handler } = setup();
+  const properties = {
+    cta: 'Book an audit',
+    location: 'Scorecard result',
+    page: redactIds(`/tools/crm-automation-scorecard/r/${SESSION}`),
+  };
+  const response = await handler(
+    request({ event: 'audit_cta_clicked', session_id: SESSION, properties })
+  );
+  assertEquals(response.status, 204);
+  assertEquals(rows[0].properties.page, '/tools/crm-automation-scorecard/r/id');
 });
 
 Deno.test('refuses a large body whether or not it declares its size', async () => {

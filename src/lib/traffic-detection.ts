@@ -26,6 +26,7 @@
  */
 import { publicDb } from '@/integrations/supabase/public-client';
 import { logger } from '@/lib/logger';
+import { redactIds } from '@/lib/redact-ids';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const db = publicDb as any;
@@ -212,12 +213,12 @@ async function logVisit(geo: VisitorGeo, evaluation: TrafficEvaluation): Promise
 
   try {
     await db.from('page_visits').insert({
-      path: window.location.pathname,
+      path: redactIds(window.location.pathname),
       country_code: geo.countryCode,
       ip_hash: geo.ipHash,
       session_id: getSessionId(),
       user_agent: navigator.userAgent?.slice(0, 500) ?? null,
-      referrer: document.referrer ? document.referrer.slice(0, 500) : null,
+      referrer: document.referrer ? redactIds(document.referrer).slice(0, 500) : null,
       is_flagged: evaluation.flagged,
       flag_reason: evaluation.reasons.join(',') || null,
     });
