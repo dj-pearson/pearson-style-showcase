@@ -18,6 +18,7 @@ import { AUDIT_CHECKS, SCORECARD_PATH } from '@/lib/crm-automation';
 import { SCORECARD_QUESTIONS } from '@/lib/scorecard';
 import CrmScorecard from '../CrmScorecard';
 import CrmScorecardResult from '../CrmScorecardResult';
+import { TRIAGE_CONSENT } from '../../../supabase/functions/_shared/triage-consent.ts';
 
 const ID = '4fa85f64-5717-4562-b3fc-2c963f66afa6';
 const ANSWERS = Object.fromEntries(SCORECARD_QUESTIONS.map(({ id }) => [id, 1]));
@@ -209,10 +210,13 @@ describe('the emailed report', () => {
     await userEvent.type(await screen.findByLabelText('Email address'), 'jane@example.com');
   };
   const send = () => userEvent.click(screen.getByRole('button', { name: 'Send the report' }));
+  const newsletterBox = () => screen.getByRole('checkbox', { name: /newsletter/ });
+  const triageBox = () => screen.getByRole('checkbox', { name: TRIAGE_CONSENT });
 
   it('does not touch the newsletter unless the box is ticked', async () => {
     await openForm();
-    expect(screen.getByRole('checkbox')).not.toBeChecked();
+    expect(newsletterBox()).not.toBeChecked();
+    expect(triageBox()).not.toBeChecked();
     await send();
     expect(await screen.findByText(/on its way to/)).toHaveTextContent('jane@example.com');
     expect(bodies('crm-scorecard', 'report')).toEqual([
@@ -223,12 +227,35 @@ describe('the emailed report', () => {
 
   it('starts the double opt-in as "scorecard" when it is', async () => {
     await openForm();
-    await userEvent.click(screen.getByRole('checkbox'));
+    await userEvent.click(newsletterBox());
     await send();
     expect(await screen.findByText(/a second email has a link to confirm/)).toBeInTheDocument();
     expect(bodies('newsletter-signup')).toEqual([
       { email: 'jane@example.com', source: 'scorecard' },
     ]);
+  });
+
+  it('asks for the written read when that box is ticked, and says it was saved', async () => {
+    await openForm();
+    invokeEdgeFunction.mockResolvedValue({
+      data: { status: 'sent', triage_requested: true },
+      error: null,
+    });
+    await userEvent.click(triageBox());
+    await send();
+    expect(await screen.findByText(/written read comes as a separate email/)).toBeInTheDocument();
+    expect(bodies('crm-scorecard', 'report')).toEqual([
+      { action: 'report', result_id: ID, email: 'jane@example.com', triage: true },
+    ]);
+    expect(bodies('newsletter-signup')).toEqual([]);
+  });
+
+  it('promises no written read when the server did not record the request', async () => {
+    await openForm();
+    await userEvent.click(triageBox());
+    await send();
+    expect(await screen.findByText(/don't count on one/)).toBeInTheDocument();
+    expect(screen.queryByText(/comes as a separate email/)).toBeNull();
   });
 
   it.each([
@@ -247,7 +274,7 @@ describe('the emailed report', () => {
   it('says so when the report fails, and signs nobody up', async () => {
     await openForm();
     invokeEdgeFunction.mockResolvedValue({ data: null, error: new Error('429') });
-    await userEvent.click(screen.getByRole('checkbox'));
+    await userEvent.click(newsletterBox());
     await send();
     expect(await screen.findByText(/the report wasn't sent/i)).toHaveAttribute('role', 'alert');
     expect(bodies('newsletter-signup')).toEqual([]);

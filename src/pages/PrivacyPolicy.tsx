@@ -60,7 +60,9 @@ const PrivacyPolicy = () => {
             <strong>CRM scorecard report requests:</strong> if you ask for the report by email, the
             address you give, which result it was for, when you asked, and whether it was sent. This
             is stored separately, never appears on the result page, and is deleted after{' '}
-            {REPORT_REQUEST_RETENTION_DAYS} days.
+            {REPORT_REQUEST_RETENTION_DAYS} days. If you also tick the box for a written read, we
+            store the words you agreed to and the text we write for you, and delete both at the same
+            time.
           </li>
           <li>
             <strong>Where a request came from:</strong> when you submit the contact or audit form,
@@ -122,6 +124,12 @@ const PrivacyPolicy = () => {
             interest. Asking for a report does not subscribe you to anything.
           </li>
           <li>
+            <strong>To write and email a read of your scorecard result</strong>, only if you tick
+            the box for it, once — legal basis: your consent. An AI model drafts it from your twelve
+            answers, without your email address, and a person checks it before it is sent. Email us
+            to change your mind before then.
+          </li>
+          <li>
             <strong>To send newsletters</strong> you subscribe to — legal basis: your consent. You
             can unsubscribe at any time via the link in every email.
           </li>
@@ -177,6 +185,10 @@ const PrivacyPolicy = () => {
           <li>
             <strong>Email delivery providers</strong> — to send contact replies, scorecard reports,
             and newsletters.
+          </li>
+          <li>
+            <strong>AI model providers</strong> — to draft the written read of a scorecard result if
+            you ask for one. They get your answers, not your email address.
           </li>
         </ul>
         <p>

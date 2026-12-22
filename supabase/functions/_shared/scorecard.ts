@@ -5,8 +5,8 @@
  * by a client is never read.
  *
  * The questions and the full rung descriptions live in
- * src/lib/crm-automation.ts, which the edge runtime does not ship. The check
- * and rung names repeated here are for the report email;
+ * src/lib/crm-automation.ts. The check and rung names repeated here are for the
+ * report email, and keep this file free of imports;
  * src/lib/__tests__/scorecard.test.ts fails if either list moves on its own.
  *
  * Saved results hold answers only and are scored when they are opened. A

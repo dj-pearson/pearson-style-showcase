@@ -25,6 +25,11 @@ ENV DENO_DIR=/app/.deno_cache
 # Copy the canonical function source
 COPY --chown=deno:deno supabase/functions ./functions
 
+# Files functions share with the site. They import these as ../../../src/...,
+# which from /app/functions/<name>/ is /src/..., so that is where they go. Each
+# also needs a line in .dockerignore.
+COPY --chown=deno:deno src/lib/crm-automation.ts src/lib/voice-bans.json /src/lib/
+
 # Copy the server script and, when it exists, the lockfile. The deno.loc[k]
 # glob lets the build work before a lockfile has been generated; server.ts
 # always matches, so the COPY never has zero sources.

@@ -244,6 +244,7 @@ const BUILTIN_TIMEOUTS_MS: Record<string, number> = {
   'create-invoice-from-document': 150_000,
   'extract-from-url': 150_000,
   'generate-ai-tasks': 150_000,
+  'generate-audit-triage': 150_000,
   'generate-social-content': 150_000,
   'generate-ticket-response': 150_000,
   'process-accounting-document': 150_000,

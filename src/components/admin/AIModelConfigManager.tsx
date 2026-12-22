@@ -342,6 +342,7 @@ export function AIModelConfigManager() {
                       'social_content',
                       'url_extraction',
                       'document_processing',
+                      'audit_triage',
                     ].map((useCase) => (
                       <div key={useCase} className="flex items-center space-x-2">
                         <input
@@ -480,6 +481,7 @@ export function AIModelConfigManager() {
                         'social_content',
                         'url_extraction',
                         'document_processing',
+                        'audit_triage',
                       ].map((useCase) => {
                         const currentUseCases =
                           typeof editingConfig.use_case === 'string'

@@ -794,7 +794,8 @@ paths:
         5/hour). Reports are also limited to 3 a day per address and 100 a day in
         total. `save` scores the answers on the server and returns a random id.
         `read` returns a result to anyone who has its id. `report` emails the
-        scored report for a saved result and is not newsletter consent.
+        scored report for a saved result and is not newsletter consent. With
+        `triage: true` it also records that the person asked for a written read.
       security: []
       requestBody:
         required: true
@@ -811,6 +812,7 @@ paths:
                 id: { type: string, format: uuid, description: For read. }
                 result_id: { type: string, format: uuid, description: For report. }
                 email: { type: string, format: email, description: For report. }
+                triage: { type: boolean, description: For report. Also asks for a written read. }
               required: [action]
             example: { action: read, id: 4fa85f64-5717-4562-b3fc-2c963f66afa6 }
       responses:
@@ -827,6 +829,7 @@ paths:
                     additionalProperties: { type: integer }
                   created_at: { type: string, format: date-time }
                   status: { type: string, enum: [sent] }
+                  triage_requested: { type: boolean }
         '202':
           description: The mail provider did not answer, so the report may or may not arrive.
           content:
@@ -835,6 +838,7 @@ paths:
                 type: object
                 properties:
                   status: { type: string, enum: [unknown] }
+                  triage_requested: { type: boolean }
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
@@ -845,6 +849,45 @@ paths:
           $ref: '#/components/responses/ServerError'
         '502':
           description: The report email was not accepted by the mail provider.
+
+  /generate-audit-triage:
+    post:
+      tags: [Notifications]
+      operationId: generateAuditTriage
+      summary: Draft, edit, approve and send the written read of a scorecard result
+      description: >-
+        Admin JWT at aal2. `generate` drafts one for a visitor who asked for it
+        and emails nothing. `approve` stores the edit and sends it once; it is
+        refused when the draft changed since `version`, cites something outside
+        the published method, or holds a banned term.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                action: { type: string, enum: [generate, save, approve, discard, decline] }
+                result_id: { type: string, format: uuid, description: For generate. }
+                draft_id: { type: string, format: uuid }
+                request_id: { type: string, format: uuid, description: For decline. }
+                version: { type: integer, description: The version that was read. }
+                content: { type: object }
+              required: [action]
+            example: { action: generate, result_id: 4fa85f64-5717-4562-b3fc-2c963f66afa6 }
+      responses:
+        '200':
+          description: >-
+            The draft, or for approve its status. `approved` there means the mail
+            provider did not answer.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          description: Not asked for, already drafted, changed meanwhile, or not fit to send.
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '502':
+          description: The AI model gave no usable draft.
 
   /newsletter-signup:
     post:

@@ -22,7 +22,7 @@ export interface ReportEmail {
   text: string;
 }
 
-type Block = { heading: string } | { paragraph: string } | { link: string; label: string };
+export type Block = { heading: string } | { paragraph: string } | { link: string; label: string };
 
 function blocks(resultId: string, answers: ScorecardAnswers): Block[] {
   const result = scoreAnswers(answers);
@@ -55,17 +55,25 @@ function blocks(resultId: string, answers: ScorecardAnswers): Block[] {
 
 const FOOTER =
   "You're getting this because someone asked for this report at danpearson.net and gave this address. It's a single email and doesn't put you on a list. If it wasn't you, ignore it.";
+const FOOTER_WITH_TRIAGE =
+  "You're getting this because someone asked for this report at danpearson.net and gave this address. They also asked for a short written read of the result, which comes as one more email. Neither puts you on a list. If it wasn't you, reply and say so, and the second one won't be sent.";
 
 export function reportEmail(
   resultId: string,
   answers: ScorecardAnswers,
-  postalAddress = ''
+  postalAddress = '',
+  triageRequested = false
 ): ReportEmail {
   const { rung } = scoreAnswers(answers);
-  const subject = `Your CRM scorecard: rung ${rung}, ${RUNGS[rung].name}`;
-  const body = blocks(resultId, answers);
-  const footer = [FOOTER, postalAddress].filter(Boolean);
+  return layoutEmail(
+    `Your CRM scorecard: rung ${rung}, ${RUNGS[rung].name}`,
+    blocks(resultId, answers),
+    [triageRequested ? FOOTER_WITH_TRIAGE : FOOTER, postalAddress].filter(Boolean)
+  );
+}
 
+/** One plain email in both formats. The written read of a result uses it too. */
+export function layoutEmail(subject: string, body: Block[], footer: string[]): ReportEmail {
   const text = [
     ...body.map((block) =>
       'heading' in block

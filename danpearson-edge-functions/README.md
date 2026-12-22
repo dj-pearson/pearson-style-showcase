@@ -140,6 +140,7 @@ The runtime and the function source sit side by side under the repository root:
     ├── extract-from-url/        # URL content extraction
     ├── generate-ai-article/     # AI article generation
     ├── generate-ai-tasks/       # AI task generation
+    ├── generate-audit-triage/   # Written read of a scorecard, drafted and sent
     ├── generate-social-content/ # Social media content
     ├── generate-ticket-response/# Support ticket responses
     ├── google-indexing/         # Google Indexing API submissions

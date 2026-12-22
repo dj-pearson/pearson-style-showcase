@@ -3,9 +3,12 @@
  *
  *   save    {answers}           -> {id}. Stores the answers, scored here.
  *   read    {id}                -> {answers, created_at}, or 404.
- *   report  {result_id, email}  -> emails the scored report for a saved result.
+ *   report  {result_id, email, triage?}
+ *                               -> emails the scored report for a saved result.
  *                                  {status: 'sent'}, or 'unknown' (202) when the
- *                                  mail provider never said.
+ *                                  mail provider never said. `triage: true`
+ *                                  also asks for a written read; the reply has
+ *                                  triage_requested once that is on record.
  *
  * A saved result is public to anyone holding its random id, so its row has no
  * personal data and `read` touches no other table. The address a report went
@@ -32,6 +35,7 @@ import {
 import { postalAddress } from '../_shared/newsletter-config.ts';
 import { createEdgeFunctionLogger } from '../_shared/production-logger.ts';
 import { parseAnswers, scoreAnswers } from '../_shared/scorecard.ts';
+import { TRIAGE_CONSENT } from '../_shared/triage-consent.ts';
 import { validateEmail } from '../newsletter-signup/validation.ts';
 import { reportEmail } from './report-email.ts';
 
@@ -156,13 +160,19 @@ export const createScorecardHandler =
       if (!result) return json({ error: 'No such result' }, 404);
 
       // Built first, so that a fault in it can't be taken for a doubtful send.
-      const report = reportEmail(String(body.result_id), result.answers, postalAddress());
+      const triage = body.triage === true;
+      const report = reportEmail(String(body.result_id), result.answers, postalAddress(), triage);
 
       // Claim a place first and count after, so simultaneous requests see each
       // other: they can be refused one too many, never sent one too many.
       const { data: claimed, error: claimError } = await deps.db
         .from(REPORTS)
-        .insert({ result_id: body.result_id, email, status: 'pending' })
+        .insert({
+          result_id: body.result_id,
+          email,
+          status: 'pending',
+          ...(triage ? { triage_consent: TRIAGE_CONSENT } : {}),
+        })
         .select('id')
         .single();
       check('Report insert', claimError);
@@ -198,7 +208,10 @@ export const createScorecardHandler =
         log.error(`Could not record the status of report ${claimed.id}`, statusError);
 
       if (status === 'failed') return json({ error: 'The report was not sent' }, 502);
-      return json({ status }, status === 'sent' ? 200 : 202);
+      return json(
+        { status, ...(triage ? { triage_requested: true } : {}) },
+        status === 'sent' ? 200 : 202
+      );
     } catch (error) {
       log.error('crm-scorecard failed', error);
       return json({ error: 'Something went wrong. Please try again.' }, 500);

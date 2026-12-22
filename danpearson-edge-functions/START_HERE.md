@@ -389,6 +389,7 @@ that set is rejected with 401 before it loads.
 - `extract-from-url` - URL content extraction
 - `generate-ai-article` - AI article generation
 - `generate-ai-tasks` - AI task generation
+- `generate-audit-triage` - Drafts, and after approval sends, the written read of a scorecard
 - `generate-social-content` - Social media content
 - `generate-ticket-response` - Support ticket AI responses
 - `google-indexing` - Google Indexing API submissions
