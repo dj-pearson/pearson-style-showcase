@@ -204,8 +204,8 @@ describe('coming back to a result', () => {
 });
 
 describe('the emailed report', () => {
-  const openForm = async () => {
-    render(<CrmScorecard />);
+  const openForm = async (props = {}) => {
+    render(<CrmScorecard {...props} />);
     answerAll();
     await submit();
     await userEvent.type(await screen.findByLabelText('Email address'), 'jane@example.com');
@@ -217,7 +217,6 @@ describe('the emailed report', () => {
   it('does not touch the newsletter unless the box is ticked', async () => {
     await openForm();
     expect(newsletterBox()).not.toBeChecked();
-    expect(triageBox()).not.toBeChecked();
     await send();
     expect(await screen.findByText(/on its way to/)).toHaveTextContent('jane@example.com');
     expect(bodies('crm-scorecard', 'report')).toEqual([
@@ -236,8 +235,15 @@ describe('the emailed report', () => {
     ]);
   });
 
-  it('asks for the written read when that box is ticked, and says it was saved', async () => {
+  it('offers no written read until Dan agrees to check them', async () => {
     await openForm();
+    expect(newsletterBox()).toBeInTheDocument();
+    expect(screen.queryByRole('checkbox', { name: TRIAGE_CONSENT })).toBeNull();
+  });
+
+  it('asks for the written read when that box is ticked, and says it was saved', async () => {
+    await openForm({ offerTriage: true });
+    expect(triageBox()).not.toBeChecked();
     invokeEdgeFunction.mockResolvedValue({
       data: { status: 'sent', triage_requested: true },
       error: null,
@@ -252,7 +258,8 @@ describe('the emailed report', () => {
   });
 
   it('promises no written read when the server did not record the request', async () => {
-    await openForm();
+    await openForm({ offerTriage: true });
+    expect(triageBox()).not.toBeChecked();
     await userEvent.click(triageBox());
     await send();
     expect(await screen.findByText(/don't count on one/)).toBeInTheDocument();

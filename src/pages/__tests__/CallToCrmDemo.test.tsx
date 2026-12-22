@@ -80,7 +80,7 @@ describe('CallToCrmDemo', () => {
     fireEvent.focus(field('Close date'));
     expect(field('Close date')).toHaveAttribute('aria-pressed', 'true');
     expect(field('Close date')).toHaveTextContent('January 29, 2027');
-    expect(marked()).toBe('If the lawyer is happy, we sign on January 29th.');
+    expect(marked()).toBe('We sign on January 29th.');
     fireEvent.focus(field('Amount'));
     expect(marked()).toBe('That comes to $18,400 for the first year, onboarding included.');
     expect(field('Close date')).toHaveAttribute('aria-pressed', 'false');

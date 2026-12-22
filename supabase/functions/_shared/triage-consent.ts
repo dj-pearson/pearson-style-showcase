@@ -1,4 +1,10 @@
 /**
+ * Off until Dan agrees to check every read himself: the box promises that he
+ * will. Turning it on shows the box on the scorecard and nothing else.
+ */
+export const TRIAGE_OFFERED: boolean = false;
+
+/**
  * The box a visitor ticks to get a written read of their scorecard result, in
  * the words they see. crm-scorecard stores these words with the request, and
  * generate-audit-triage sends to nobody without them. A change here applies to

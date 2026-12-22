@@ -32,7 +32,6 @@ export const FUNNEL_CTAS = [
   'See a call become a record',
   'See how it works',
   'See pricing',
-  'View Case Studies',
   'View My Work',
 ] as const;
 

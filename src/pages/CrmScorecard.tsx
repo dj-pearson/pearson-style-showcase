@@ -21,6 +21,7 @@ import {
   type ScorecardAnswers,
   type ScorecardQuestion,
 } from '@/lib/scorecard';
+import { TRIAGE_OFFERED } from '../../supabase/functions/_shared/triage-consent.ts';
 
 const TOTAL = SCORECARD_QUESTIONS.length;
 
@@ -106,7 +107,11 @@ function requestSave(answers: ScorecardAnswers): Promise<string | null> {
   return request;
 }
 
-const CrmScorecard = () => {
+interface CrmScorecardProps {
+  offerTriage?: boolean;
+}
+
+const CrmScorecard = ({ offerTriage = TRIAGE_OFFERED }: CrmScorecardProps) => {
   const { pathname, search, state } = useLocation();
   const navigate = useNavigate();
   const [restored] = useState(() => finishedFrom(state));
@@ -226,7 +231,7 @@ const CrmScorecard = () => {
                   endpoint="crm-scorecard"
                   request={{ action: 'report', result_id: resultId }}
                   source="scorecard"
-                  offerTriage
+                  offerTriage={offerTriage}
                 />
               )}
               <AuditPrompt resultId={resultId} />

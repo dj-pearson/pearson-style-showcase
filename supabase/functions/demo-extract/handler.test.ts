@@ -168,3 +168,28 @@ Deno.test('answers a preflight and refuses other methods', async () => {
   assertEquals((await send('OPTIONS')).headers.has('Access-Control-Allow-Origin'), true);
   assertEquals((await send('GET')).status, 405);
 });
+
+Deno.test('a promise or a condition does not move the deal or date it', async () => {
+  const call = (last: string) =>
+    `${NO_DATE}\nDana Whitlock: ${last}\nTom Okafor: Fine, that works for us then.`;
+  const read = async (last: string, stage: string) => {
+    const { body } = await fakeDeps({ stage: { id: stage, quote: last }, close_date: last }).post(
+      call(last)
+    );
+    return [body.record.stage.value, body.record.close_date.value !== null];
+  };
+  assertEquals(await read("I've just sent the agreement.", 'contractsent'), [
+    'Contract sent',
+    false,
+  ]);
+  for (const last of [
+    "You'll have the agreement this afternoon.",
+    'I will get the agreement sent today.',
+    'If legal agrees, I sent the right contract.',
+  ]) {
+    assertEquals((await read(last, 'contractsent'))[0], null, last);
+  }
+  assertEquals((await read("It'll be signed next week.", 'closedwon'))[0], null);
+  assertEquals((await read('We sign on January 29th.', 'closedwon'))[1], true);
+  assertEquals((await read('If legal is happy, we sign on January 29th.', 'closedwon'))[1], false);
+});

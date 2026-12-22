@@ -50,12 +50,14 @@ export const DEAL_STAGES = [
   {
     id: 'contractsent',
     label: 'Contract sent',
-    evidence: /\b(contract|agreement|order form|paperwork)\b/i,
+    evidence:
+      /^(?=.*\b(sent|received|got)\b)(?!.*(\b(will|would|going to)\b|'ll\b)).*\b(contract|agreement|order form|paperwork)\b/is,
   },
   {
     id: 'closedwon',
     label: 'Closed won',
-    evidence: /\b(signed|purchase order|order is in|we're in|paid)\b/i,
+    evidence:
+      /^(?!.*(\b(will|would|going to)\b|'ll\b)).*\b(signed|purchase order|order is in|we're in|paid)\b/is,
   },
   {
     id: 'closedlost',
@@ -246,6 +248,7 @@ export function exactAmount(quote: string): string | null {
 }
 
 const NEGATED = /\b(not|no|never|cannot|without|nobody)\b|n't\b/i;
+const CONDITIONAL = /\b(if|unless|assuming|provided|as long as)\b/i;
 /** A date only counts as the close date next to one of these. */
 const CLOSING =
   /\b(sign|signs|signed|signing|signature|close|closes|closing|contract|agreement|purchase|order|buy|decide|decided|decision|go live|start date)\b/i;
@@ -267,8 +270,9 @@ function derived(
   return value ? { value, span } : blank('support');
 }
 
-/** Something was said to be so: not denied, and not only asked. */
-const stated = (sentence: string) => !NEGATED.test(sentence) && !sentence.includes('?');
+/** Something was said to be so: not denied, not only asked, and not on a condition. */
+const stated = (sentence: string) =>
+  !NEGATED.test(sentence) && !CONDITIONAL.test(sentence) && !sentence.includes('?');
 
 const words = (quote: string) => (quote.split(/\s+/).length >= 3 ? quote : null);
 

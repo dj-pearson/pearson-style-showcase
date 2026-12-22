@@ -106,11 +106,12 @@ const PrivacyPolicy = () => {
             database which article you read, which of our main buttons and links you use and the
             page each was on, that you started or finished the CRM scorecard and the rung you got,
             that you used the CRM cost calculator (never what you typed into it), that you ran the
-            call-to-CRM demo and whether on a sample or your own text, that you opened the booking
-            calendar, and that you sent the contact, audit, or newsletter form. Each record has the
-            day and a random number that your browser forgets when you close the tab. It has no
-            name, email, or IP address, and we don&apos;t connect it to anything you send us. If the
-            page was a scorecard result, we leave out which result it was.
+            call-to-CRM demo and whether on a sample or your own text, that you downloaded a
+            workflow file and which one, that you opened the booking calendar, and that you sent the
+            contact, audit, or newsletter form. Each record has the day and a random number that
+            your browser forgets when you close the tab. It has no name, email, or IP address, and
+            we don&apos;t connect it to anything you send us. If the page was a scorecard result, we
+            leave out which result it was.
           </li>
           <li>
             <strong>Diagnostic data:</strong> with your consent, error reports and limited
@@ -152,6 +153,15 @@ const PrivacyPolicy = () => {
             the box for it, once — legal basis: your consent. An AI model drafts it from your twelve
             answers, without your email address, and a person checks it before it is sent. Email us
             to change your mind before then.
+          </li>
+          <li>
+            <strong>To read a call you paste, or answer a question you ask</strong> — legal basis:
+            your request.
+          </li>
+          <li>
+            <strong>To see what our articles miss</strong>, by keeping the questions put to Ask
+            Dan&apos;s articles for {ASK_DAN_RETENTION_DAYS} days — legal basis: our legitimate
+            interest in writing what people look for.
           </li>
           <li>
             <strong>To send newsletters</strong> you subscribe to — legal basis: your consent. You

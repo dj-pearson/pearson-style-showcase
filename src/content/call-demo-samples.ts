@@ -35,13 +35,13 @@ Marcus Bell: They get a text message with the route. There's nothing to install.
 Priya Nair: Okay, that helps. What do you need from us?
 Marcus Bell: Someone to look over the agreement. I can send it today.
 Elena Voss: Send the agreement to me and I'll get it to our lawyer by Friday.
-Priya Nair: If the lawyer is happy, we sign on January 29th.
-Marcus Bell: Good. You'll have the agreement this afternoon.`,
+Priya Nair: That works for me. We sign on January 29th.
+Marcus Bell: Good. I've just sent the agreement to Elena.`,
     proposed: {
       next_step: "Send the agreement to me and I'll get it to our lawyer by Friday.",
-      close_date: 'we sign on January 29th',
+      close_date: 'We sign on January 29th',
       amount: 'That comes to $18,400 for the first year',
-      stage: { id: 'contractsent', quote: "You'll have the agreement this afternoon." },
+      stage: { id: 'contractsent', quote: "I've just sent the agreement to Elena." },
       objections: ["My worry is that the older drivers won't open another app."],
       contacts: [
         {

@@ -67,6 +67,7 @@ const CallToCrmDemo = () => {
 
   const onSubmit = async (event: FormEvent) => {
     event.preventDefault();
+    if (status === 'reading') return;
     if (length < TRANSCRIPT_MIN || length > TRANSCRIPT_MAX) {
       setStatus({
         error:
@@ -202,12 +203,20 @@ const CallToCrmDemo = () => {
               <Textarea
                 id="transcript"
                 value={text}
-                onChange={(event) => setText(event.target.value)}
+                onChange={(event) => {
+                  setText(event.target.value);
+                  if (errorText) setStatus('idle');
+                }}
                 rows={8}
-                aria-describedby="transcript-note transcript-status"
+                aria-describedby="transcript-note transcript-length transcript-status"
                 aria-invalid={errorText ? true : undefined}
                 className="text-base"
               />
+              {length > 0 && (
+                <p id="transcript-length" className="text-base text-muted-foreground">
+                  {length.toLocaleString('en-US')} of {MAX} characters
+                </p>
+              )}
               <p id="transcript-note" className="text-base text-muted-foreground">
                 The text goes to an AI provider to be read, and this site doesn&apos;t store it.
                 Take out names and anything confidential first.{' '}
@@ -218,20 +227,14 @@ const CallToCrmDemo = () => {
               <Button
                 type="submit"
                 size="lg"
-                disabled={status === 'reading'}
+                aria-disabled={status === 'reading'}
                 className="w-full text-base sm:w-auto"
               >
                 {status === 'reading' ? 'Reading the call' : 'Make the record'}
               </Button>
-              <p
-                id="transcript-status"
-                role="status"
-                className={
-                  errorText ? 'text-base text-destructive' : 'text-base text-muted-foreground'
-                }
-              >
-                {errorText ??
-                  (length > 0 ? `${length.toLocaleString('en-US')} of ${MAX} characters` : '')}
+              <p role="status" id="transcript-status" className="text-base text-destructive">
+                {errorText}
+                {status === 'reading' && <span className="sr-only">Reading the call</span>}
               </p>
             </form>
           </section>

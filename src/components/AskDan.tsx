@@ -110,13 +110,15 @@ const AskDan = () => {
         </div>
         <p id={`${id}-note`} className="text-sm leading-relaxed text-muted-foreground">
           Your question goes to an AI provider and is kept for {ASK_DAN_RETENTION_DAYS} days,
-          without your name, email or IP address. Leave out names.{' '}
+          without your name, email or IP address, so Dan can see what the articles miss. Leave out
+          names.{' '}
           <Link to="/privacy" className={LINK}>
             Privacy policy
           </Link>
         </p>
       </form>
       <div id={`${id}-status`} role="status" className="space-y-5">
+        {status.kind === 'looking' && <p className="sr-only">Looking for the answer</p>}
         {status.kind === 'error' && <p className="text-base text-destructive">{status.message}</p>}
         {status.kind === 'answered' && (
           <>

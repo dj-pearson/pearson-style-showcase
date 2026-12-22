@@ -79,6 +79,7 @@ const ReportForm = ({
 
   const onSubmit = async (event: FormEvent) => {
     event.preventDefault();
+    if (sending) return;
     const address = validateEmail(email);
     setInvalid(!address);
     if (!address) {
@@ -224,7 +225,12 @@ const ReportForm = ({
               the limit; otherwise try again in a minute.
             </p>
           )}
-          <Button type="submit" size="lg" disabled={sending} className="w-full sm:w-auto text-base">
+          <Button
+            type="submit"
+            size="lg"
+            aria-disabled={sending}
+            className="w-full sm:w-auto text-base"
+          >
             {sending && <Loader2 className="animate-spin" aria-hidden="true" />}
             {sending ? 'Sending...' : 'Send the report'}
           </Button>
