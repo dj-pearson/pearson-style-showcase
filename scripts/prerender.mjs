@@ -47,9 +47,10 @@ import {
   automationStackPage,
   caseStudyLinks,
   caseStudyPage,
-  CaseStudiesError,
   fetchCaseStudies,
+  PublicRowsError,
 } from './lib/proof-pages.mjs';
+import { fetchTools, toolPages } from './lib/tool-pages.mjs';
 import { buildSitemap, buildNewsSitemap, buildLlmsTxt } from './lib/index-files.mjs';
 
 const DIST = 'dist';
@@ -104,6 +105,7 @@ async function loadPrerenderHelpers() {
         "export { NEWSLETTER_PITCH } from '@/lib/newsletter-pitch';",
         "export { CHECK_GROUPS, SCORECARD_QUESTIONS, SCORING_RULES } from '@/lib/scorecard';",
         "export * from '@/lib/case-studies';",
+        "export * from '@/lib/ai-tools';",
         "export * from '@/lib/automation-stack';",
         "export * from '@/lib/agent-supervision';",
         "export { driftMetrics, SAMPLE_DRIFT_REPORT } from '@/lib/agent-drift-report';",
@@ -1120,15 +1122,14 @@ function topicData(topic) {
   };
 }
 
-const caseStudies = await fetchCaseStudies({ publicCaseStudy: helpers.publicCaseStudy }).catch(
-  (error) => {
-    if (!(error instanceof CaseStudiesError)) throw error;
-    console.error(
-      `prerender: ${error.message}. The build stops so live case study URLs do not 404.`
-    );
-    process.exit(1);
-  }
-);
+const [caseStudies, tools] = await Promise.all([
+  fetchCaseStudies({ publicCaseStudy: helpers.publicCaseStudy }),
+  fetchTools({ publicTool: helpers.publicTool }),
+]).catch((error) => {
+  if (!(error instanceof PublicRowsError)) throw error;
+  console.error(`prerender: ${error.message}. The build stops so live URLs do not 404.`);
+  process.exit(1);
+});
 const proofContext = {
   site: SITE,
   image: OG_IMAGE,
@@ -1161,6 +1162,7 @@ const pages = [
   ...articlePages,
   ...caseStudies.map((study) => caseStudyPage(study, proofContext)),
   automationStackPage(proofContext),
+  ...toolPages(tools, proofContext),
   ...agentSupervisionPages(proofContext, crm),
 ];
 

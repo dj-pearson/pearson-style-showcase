@@ -164,6 +164,7 @@ const Search = () => {
         const { data: aiTools, error: aiToolsError } = await publicDb
           .from('ai_tools')
           .select('id, title, description, category, link, image_url')
+          .eq('status', 'Active')
           .or(
             `title.ilike.%${sanitized}%,description.ilike.%${sanitized}%,category.ilike.%${sanitized}%`
           )

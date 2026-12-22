@@ -26,10 +26,13 @@ import {
 } from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { FileUpload } from './FileUpload';
+import ToolDirectoryFields, { RelevanceSelect } from './ToolDirectoryFields';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { invokeEdgeFunction } from '@/lib/edge-functions';
 import { Tables, Json } from '@/integrations/supabase/types';
+import { directoryColumns, type DirectoryColumns } from '@/lib/ai-tools';
+import { generateSlug } from '@/lib/seo';
 import {
   Plus,
   Edit,
@@ -51,9 +54,15 @@ import {
 } from 'lucide-react';
 import { useConfirm } from '@/hooks/useConfirm';
 
-type AITool = Tables<'ai_tools'>;
+// The generated types predate the directory columns (migration 20261221001501).
+type AITool = Tables<'ai_tools'> & DirectoryColumns;
 
 const AI_CATEGORIES = [
+  'Meeting notes',
+  'Activity capture',
+  'Data cleanup',
+  'CRM interface',
+  'Prospecting',
   'Natural Language Processing',
   'Computer Vision',
   'Machine Learning',
@@ -84,6 +93,8 @@ export const AIToolsManager: React.FC = () => {
   const [isExtracting, setIsExtracting] = useState(false);
   const [currentTab, setCurrentTab] = useState<'active' | 'pending'>('active');
   const { toast } = useToast();
+  // False until the migration is applied; writing the columns would then fail.
+  const hasDirectory = [...tools, ...draftTools].some((tool) => 'crm_relevance' in tool);
 
   // Form state
   const [formData, setFormData] = useState<Partial<AITool>>({
@@ -320,7 +331,18 @@ export const AIToolsManager: React.FC = () => {
         : null;
       const sanitizedTags = formData.tags ? sanitizeStringArray(formData.tags, 50) : null;
 
+      const directory = hasDirectory ? directoryColumns(formData, sanitizedTitle) : { values: {} };
+      if ('problem' in directory) {
+        toast({
+          variant: 'destructive',
+          title: 'CRM directory',
+          description: directory.problem,
+        });
+        return;
+      }
+
       const toolData = {
+        ...directory.values,
         title: sanitizedTitle,
         description: sanitizedDescription,
         category: sanitizedCategory,
@@ -328,8 +350,8 @@ export const AIToolsManager: React.FC = () => {
         link: sanitizedLink,
         github_link: sanitizedGithubLink,
         features: sanitizedFeatures,
-        pricing: formData.pricing || 'Free',
-        complexity: formData.complexity || 'Intermediate',
+        pricing: formData.pricing || null,
+        complexity: formData.complexity || null,
         status: formData.status || 'Active',
         tags: sanitizedTags,
         metrics: (formData.metrics as Json) || null,
@@ -388,6 +410,7 @@ export const AIToolsManager: React.FC = () => {
         metrics: {},
       });
       loadTools();
+      loadDraftTools();
     } catch (error) {
       logger.error('Error saving AI tool:', error);
       toast({
@@ -402,6 +425,27 @@ export const AIToolsManager: React.FC = () => {
     setSelectedTool(tool);
     setFormData(tool);
     setIsDialogOpen(true);
+  };
+
+  const sortTool = async (tool: AITool, relevance: string | null) => {
+    const { error } = await supabase
+      .from('ai_tools')
+      .update({
+        crm_relevance: relevance,
+        slug: tool.slug || (relevance ? generateSlug(tool.title) : null),
+        updated_at: new Date().toISOString(),
+      })
+      .eq('id', tool.id);
+    if (error) {
+      logger.error('Error sorting AI tool:', error);
+      toast({
+        variant: 'destructive',
+        title: 'Not saved',
+        description: `${tool.title} was not sorted. If another tool has the same name, give one its own page address.`,
+      });
+      return;
+    }
+    loadTools();
   };
 
   const deleteTool = async (id: string) => {
@@ -780,6 +824,18 @@ export const AIToolsManager: React.FC = () => {
                 />
               </div>
 
+              {hasDirectory ? (
+                <ToolDirectoryFields
+                  value={formData}
+                  onChange={(patch) => setFormData((prev) => ({ ...prev, ...patch }))}
+                />
+              ) : (
+                <p className="text-sm text-muted-foreground">
+                  The CRM directory fields appear once migration 20261221001501 is applied and at
+                  least one tool exists.
+                </p>
+              )}
+
               <div>
                 <Label>Tool Image/Logo</Label>
                 <p className="text-sm text-muted-foreground mb-4">
@@ -975,6 +1031,13 @@ export const AIToolsManager: React.FC = () => {
                       </div>
 
                       <div className="flex items-center space-x-2 ml-4">
+                        {hasDirectory && (
+                          <RelevanceSelect
+                            aria-label={`CRM relevance of ${tool.title}`}
+                            value={tool.crm_relevance}
+                            onChange={(relevance) => sortTool(tool, relevance)}
+                          />
+                        )}
                         {tool.link && (
                           <Button
                             aria-label={`Open ${tool.title} in a new tab`}

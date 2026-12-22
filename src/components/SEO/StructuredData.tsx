@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { prerenderedSchemaTypes } from '@/lib/seo';
+import { dropPrerenderedSchema, prerenderedSchemaTypes } from '@/lib/seo';
 
 type SchemaKind =
   | 'website'
@@ -20,6 +20,8 @@ type SchemaKind =
 interface StructuredDataProps {
   type: SchemaKind;
   data?: Record<string, unknown>;
+  /** Render even when the build's graph has this type, and take that copy out. */
+  replacePrerendered?: boolean;
 }
 
 /**
@@ -41,10 +43,12 @@ const PRERENDERED_EQUIVALENTS: Partial<Record<SchemaKind, string[]>> = {
   service: ['Service', 'ProfessionalService'],
 };
 
-const StructuredData = ({ type, data }: StructuredDataProps) => {
+const StructuredData = ({ type, data, replacePrerendered = false }: StructuredDataProps) => {
   useEffect(() => {
     const prerendered = prerenderedSchemaTypes();
-    if (PRERENDERED_EQUIVALENTS[type]?.some((schemaType) => prerendered.has(schemaType))) {
+    if (replacePrerendered) {
+      PRERENDERED_EQUIVALENTS[type]?.forEach(dropPrerenderedSchema);
+    } else if (PRERENDERED_EQUIVALENTS[type]?.some((schemaType) => prerendered.has(schemaType))) {
       return;
     }
 
@@ -609,7 +613,7 @@ const StructuredData = ({ type, data }: StructuredDataProps) => {
         scriptToRemove.remove();
       }
     };
-  }, [type, data]);
+  }, [type, data, replacePrerendered]);
 
   return null;
 };

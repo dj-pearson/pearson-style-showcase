@@ -8,47 +8,58 @@
 
 import { escapeHtml } from './html.mjs';
 
-/** Credentials were set but the case studies could not be read. */
-export class CaseStudiesError extends Error {
+/** Credentials were set but the rows could not be read. */
+export class PublicRowsError extends Error {
   constructor(message) {
     super(message);
-    this.name = 'CaseStudiesError';
+    this.name = 'PublicRowsError';
   }
 }
 
 /**
- * Published case studies that have a page, as views. No credentials: none, as
- * for articles. With credentials a failed read throws, because carrying on
- * would turn live case study URLs into 404s.
- *
- * `select=*` because a build can run before the columns from migration
- * 20261221001101 exist; without a slug a row has no page.
+ * Rows anyone may read, or null without credentials. With credentials a failed
+ * read throws, because carrying on would turn live URLs into 404s.
  */
-export async function fetchCaseStudies({
-  publicCaseStudy,
+export async function readPublicRows({
+  what,
+  query,
   url = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL,
   key = process.env.VITE_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY,
   fetchImpl = globalThis.fetch,
   timeoutMs = 20_000,
 }) {
-  if (!url || !key) return [];
-  const endpoint = `${url.replace(/\/+$/, '')}/rest/v1/case_studies?select=*&status=eq.published&order=display_order.asc`;
-  let rows;
+  if (!url || !key) return null;
   try {
-    const response = await fetchImpl(endpoint, {
+    const response = await fetchImpl(`${url.replace(/\/+$/, '')}/rest/v1/${query}`, {
       headers: { apikey: key, Authorization: `Bearer ${key}`, Accept: 'application/json' },
       signal: AbortSignal.timeout(timeoutMs),
     });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    rows = await response.json();
+    const rows = await response.json();
     if (!Array.isArray(rows)) throw new Error('the response was not an array');
+    return rows;
   } catch (error) {
     const cause = error?.cause?.code || error?.cause?.message;
-    throw new CaseStudiesError(
-      `case studies fetch failed: ${error?.message || error}${cause ? ` (${cause})` : ''}`
+    throw new PublicRowsError(
+      `${what} fetch failed: ${error?.message || error}${cause ? ` (${cause})` : ''}`
     );
   }
-  return rows.map(publicCaseStudy).filter((study) => study.slug && study.title);
+}
+
+/**
+ * Published case studies that have a page, as views. No credentials: none, as
+ * for articles.
+ *
+ * `select=*` because a build can run before the columns from migration
+ * 20261221001101 exist; without a slug a row has no page.
+ */
+export async function fetchCaseStudies({ publicCaseStudy, ...options }) {
+  const rows = await readPublicRows({
+    what: 'case studies',
+    query: 'case_studies?select=*&status=eq.published&order=display_order.asc',
+    ...options,
+  });
+  return (rows ?? []).map(publicCaseStudy).filter((study) => study.slug && study.title);
 }
 
 const articleNode = (data, { site, image }) => ({
