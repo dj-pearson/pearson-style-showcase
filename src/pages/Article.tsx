@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { lazy, useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useParams, Navigate } from 'react-router-dom';
 import Navigation from '../components/Navigation';
@@ -39,11 +39,14 @@ import RelatedArticles from '../components/article/RelatedArticles';
 import KeyTakeaways, { extractKeyTakeaways } from '../components/article/KeyTakeaways';
 import TableOfContents from '../components/article/TableOfContents';
 import OptimizedImage from '../components/OptimizedImage';
-import ArticleCta from '../components/article/ArticleCta';
-import VerticalCaseStudies from '@/components/case-studies/VerticalCaseStudies';
-import AskDan from '../components/AskDan';
-import { isCrmArticle } from '@/lib/article-cta';
+import LazySection from '../components/LazySection';
+import { isCrmArticle } from '@/lib/crm-article';
 import { useAnalytics } from '@/components/Analytics';
+
+// Below the article, so they don't compete with its text for the first load.
+const VerticalCaseStudies = lazy(() => import('@/components/case-studies/VerticalCaseStudies'));
+const AskDan = lazy(() => import('../components/AskDan'));
+const ArticleCta = lazy(() => import('../components/article/ArticleCta'));
 
 // Fallback for og:image, the Article image and the publisher logo. The 512px
 // icon is what index.html already serves as the site-wide og:image.
@@ -637,14 +640,18 @@ const Article = () => {
               )}
             </div>
 
-            <VerticalCaseStudies slug={article.slug} />
+            <LazySection reserveClassName="">
+              <VerticalCaseStudies slug={article.slug} />
+            </LazySection>
             {isCrmArticle(article.slug, article.category) && (
-              <div className="mt-12">
+              <LazySection className="mt-12" reserveClassName="min-h-[440px] sm:min-h-[330px]">
                 <AskDan key={article.slug} />
-              </div>
+              </LazySection>
             )}
 
-            <ArticleCta slug={article.slug} category={article.category} />
+            <LazySection reserveClassName="mt-12 min-h-[220px] sm:min-h-[130px]">
+              <ArticleCta slug={article.slug} category={article.category} />
+            </LazySection>
 
             {/* Author Byline - E-E-A-T Signal */}
             <div className="mt-12 pt-8 border-t border-border">

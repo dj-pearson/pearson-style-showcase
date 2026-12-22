@@ -20,7 +20,7 @@ import ErrorBoundary from './components/ErrorBoundary';
 import { Sentry } from './lib/sentry';
 import SuspenseFallback from './components/SuspenseFallback';
 import { AccessibilityProvider } from './contexts/AccessibilityContext';
-import AccessibilityWidget from './components/AccessibilityWidget';
+import DeferredAccessibilityWidget from './components/DeferredAccessibilityWidget';
 import RouteAnnouncer from './components/RouteAnnouncer';
 import CookieConsentBanner from './components/CookieConsentBanner';
 
@@ -215,7 +215,7 @@ const App = () => (
               </Sentry.ErrorBoundary>
             </Suspense>
           </URLHandler>
-          <AccessibilityWidget />
+          <DeferredAccessibilityWidget />
           <CookieConsentBanner />
         </AccessibilityProvider>
       </BrowserRouter>

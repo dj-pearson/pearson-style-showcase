@@ -318,6 +318,58 @@ function articleCtaHtml(slug, category) {
   return `<aside class="mt-12" aria-label="What next">${inner}</aside>`;
 }
 
+/** The <li>s of a breadcrumb trail, as components/Breadcrumbs.tsx draws them. */
+function crumbItemsHtml(crumbs) {
+  const A = UI.ARTICLE_LAYOUT;
+  return crumbs
+    .map(({ label, path }, index) => {
+      const separator = index > 0 ? icon('chevronRight', A.breadcrumbSeparator) : '';
+      const inner =
+        index === crumbs.length - 1
+          ? `<span class="${A.breadcrumbCurrent}" aria-current="page">${escapeHtml(label)}</span>`
+          : `<a href="${path}" class="${A.breadcrumbLink}">${index === 0 ? icon('house', A.breadcrumbIcon) : ''}<span>${escapeHtml(label)}</span></a>`;
+      return `<li class="${A.breadcrumbItem}">${separator}${inner}</li>`;
+    })
+    .join('');
+}
+
+/**
+ * The first screen of a page in PAGE_OPENINGS, in the React page's classes,
+ * then the crawl copy. Laid out like this the text a visitor sees first is
+ * the text React draws, so nothing moves or repaints when it takes over.
+ */
+function openingPage(path, { title, lead, headline, crumb }, body) {
+  const O = UI.PAGE_OPENINGS[path];
+  const A = UI.ARTICLE_LAYOUT;
+  const text = `<h1 class="${O.title}">${escapeHtml(title)}</h1>
+            ${headline ? `<p class="${O.headline}">${escapeHtml(headline)}</p>` : ''}
+            <p class="${O.lead}">${escapeHtml(lead)}</p>`;
+  const page = `${
+    O.breadcrumbs
+      ? `<nav aria-label="Breadcrumb" class="${A.breadcrumbs} ${O.breadcrumbs}"><ol class="${A.breadcrumbList}">${crumbItemsHtml(
+          [
+            { label: 'Home', path: '/' },
+            { label: crumb, path },
+          ]
+        )}</ol></nav>`
+      : ''
+  }
+          <div class="${O.header}">
+            ${O.photo ? `<div class="${O.photoWrap}"><div class="${O.photo}"></div></div><div class="${O.headerText}">${text}</div>` : text}
+          </div>
+          <div class="${UI.PAGE_OPENING_BODY}">
+            ${body}
+          </div>`;
+  return `
+    <div class="${O.root}">
+      <main id="main-content" class="${O.main}">
+        <div class="${O.container}">
+          ${O.inner ? `<div class="${O.inner}">${page}</div>` : page}
+        </div>
+      </main>
+    </div>`;
+}
+
 /**
  * The article page in Article.tsx's layout: the same wrappers, breadcrumbs and
  * header classes, filled from the row React's first render reads (the
@@ -348,16 +400,7 @@ function articleShell(
     { label: title, path: `${parent.path}/${meta.slug}` },
   ];
 
-  const crumbItems = crumbs
-    .map(({ label, path }, index) => {
-      const separator = index > 0 ? icon('chevronRight', A.breadcrumbSeparator) : '';
-      const inner =
-        index === crumbs.length - 1
-          ? `<span class="${A.breadcrumbCurrent}" aria-current="page">${escapeHtml(label)}</span>`
-          : `<a href="${path}" class="${A.breadcrumbLink}">${index === 0 ? icon('house', A.breadcrumbIcon) : ''}<span>${escapeHtml(label)}</span></a>`;
-      return `<li class="${A.breadcrumbItem}">${separator}${inner}</li>`;
-    })
-    .join('');
+  const crumbItems = crumbItemsHtml(crumbs);
 
   const metaItems = [
     `<div class="${H.metaItem}">${icon('calendar', H.metaIcon)}<time datetime="${escapeHtml(created)}"><span class="sr-only">Published on </span>${escapeHtml(formatArticleDate(created))}</time></div>`,
@@ -590,9 +633,7 @@ function moneyPage(crm, articles) {
     ]),
   ];
 
-  const content = `
-    <main>
-      <h1>AI CRM Automation Consulting</h1>
+  const body = `
       <p><strong>${escapeHtml(crm.POSITIONING_STATEMENT)}</strong></p>
       <p>${escapeHtml(crm.THESIS)}</p>
 
@@ -629,10 +670,16 @@ function moneyPage(crm, articles) {
           )
           .join('\n        ')}
       </ul>
-    </main>`;
+      `;
+  const content = openingPage(
+    '/ai-crm-automation',
+    { ...UI.CRM_PAGE_COPY, crumb: 'AI CRM Automation' },
+    body
+  );
 
   return {
     path: '/ai-crm-automation',
+    matched: true,
     title: 'AI CRM Automation Consultant | Dan Pearson',
     description:
       'AI CRM automation for revenue teams under 50 seats. The Pipeline Automation Ladder, the 12-point audit and published pricing, from a consultant who carried a quota before writing the automation.',
@@ -955,15 +1002,24 @@ function staticPage(route, context) {
       : { about: { '@id': `${SITE}/#dan-pearson` } }),
   };
 
-  const content = `
+  const extras = staticRouteExtras(route, context);
+  const matched = route.path in UI.PAGE_OPENINGS;
+  const content = matched
+    ? openingPage(
+        route.path,
+        { title: route.h1, headline: route.headline, lead: route.intro },
+        extras
+      )
+    : `
     <main>
       <h1>${escapeHtml(route.h1)}</h1>
       <p>${escapeHtml(route.intro)}</p>
-      ${staticRouteExtras(route, context)}
+      ${extras}
     </main>`;
 
   return {
     path: route.path,
+    matched,
     noIndex: route.noIndex,
     title: route.title,
     description: route.description,

@@ -1,16 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Cookie, Shield, BarChart3, Sparkles } from 'lucide-react';
+import { Cookie } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Switch } from '@/components/ui/switch';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogFooter,
-} from '@/components/ui/dialog';
 import {
   acceptAll,
   rejectAll,
@@ -18,6 +9,7 @@ import {
   getStoredConsent,
   hasStoredConsent,
 } from '@/lib/consent';
+import { useDeferredComponent } from '@/hooks/useDeferredComponent';
 import { OPEN_PREFERENCES_EVENT } from '@/lib/cookie-preferences';
 
 /**
@@ -43,11 +35,15 @@ export const COOKIE_BANNER_OFFSET_VAR = '--cookie-banner-offset';
 // Upper bound on how long the banner waits for web fonts before showing.
 const FONT_WAIT_MS = 3000;
 
+// Few visitors open it, and its dialog code would otherwise ship on every page.
+const loadPreferencesDialog = () => import('./CookiePreferencesDialog');
+
 const CookieConsentBanner = () => {
   const [visible, setVisible] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [analytics, setAnalytics] = useState(false);
   const [functional, setFunctional] = useState(false);
+  const PreferencesDialog = useDeferredComponent(loadPreferencesDialog, dialogOpen);
   const bannerRef = useRef<HTMLDivElement>(null);
 
   // Decide initial visibility after mount (avoids SSR/hydration mismatch and
@@ -150,10 +146,15 @@ const CookieConsentBanner = () => {
                 </div>
                 <div className="text-sm text-muted-foreground">
                   <p className="font-semibold text-foreground mb-1">We value your privacy</p>
-                  <p className="leading-relaxed">
+                  {/* Two short paragraphs: as one it was the largest text on a
+                      phone screen, and it only appears once the app has run. They
+                      join up on wider ones, where a taller banner covers more. */}
+                  <p className="leading-relaxed sm:inline">
                     We use necessary cookies to make this site work. With your consent, we also use
-                    analytics cookies to understand how the site is used. You can accept, reject, or
-                    choose what to allow. Read our{' '}
+                    analytics cookies to understand how the site is used.
+                  </p>{' '}
+                  <p className="mt-1 leading-relaxed sm:inline">
+                    You can accept, reject, or choose what to allow. Read our{' '}
                     <Link
                       to="/cookies"
                       className="text-primary underline underline-offset-2 hover:text-primary/80"
@@ -188,91 +189,19 @@ const CookieConsentBanner = () => {
         </div>
       )}
 
-      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent className="max-w-lg">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <Cookie className="w-5 h-5 text-primary" aria-hidden="true" />
-              Cookie Preferences
-            </DialogTitle>
-            <DialogDescription>
-              Choose which categories of cookies you allow. You can change this at any time from the
-              Cookie Policy page.
-            </DialogDescription>
-          </DialogHeader>
-
-          <div className="space-y-4 py-2">
-            {/* Necessary - always on */}
-            <div className="flex items-start justify-between gap-4 rounded-lg border border-border p-4">
-              <div className="flex items-start gap-3">
-                <Shield className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" aria-hidden="true" />
-                <div>
-                  <p className="font-semibold text-foreground">Strictly necessary</p>
-                  <p className="text-sm text-muted-foreground">
-                    Required for security, core functionality, and remembering your consent choice.
-                    Always active.
-                  </p>
-                </div>
-              </div>
-              <Switch checked disabled aria-label="Strictly necessary cookies (always on)" />
-            </div>
-
-            {/* Analytics */}
-            <div className="flex items-start justify-between gap-4 rounded-lg border border-border p-4">
-              <div className="flex items-start gap-3">
-                <BarChart3
-                  className="w-5 h-5 text-primary mt-0.5 flex-shrink-0"
-                  aria-hidden="true"
-                />
-                <div>
-                  <p className="font-semibold text-foreground">Analytics</p>
-                  <p className="text-sm text-muted-foreground">
-                    Google Analytics and our own visit counts help us understand how the site is
-                    used so we can improve it. IP addresses are anonymized.
-                  </p>
-                </div>
-              </div>
-              <Switch
-                checked={analytics}
-                onCheckedChange={setAnalytics}
-                aria-label="Allow analytics cookies"
-              />
-            </div>
-
-            {/* Functional */}
-            <div className="flex items-start justify-between gap-4 rounded-lg border border-border p-4">
-              <div className="flex items-start gap-3">
-                <Sparkles
-                  className="w-5 h-5 text-primary mt-0.5 flex-shrink-0"
-                  aria-hidden="true"
-                />
-                <div>
-                  <p className="font-semibold text-foreground">Functional</p>
-                  <p className="text-sm text-muted-foreground">
-                    Enables optional enhancements and diagnostic session replay used to reproduce
-                    and fix errors you may encounter.
-                  </p>
-                </div>
-              </div>
-              <Switch
-                checked={functional}
-                onCheckedChange={setFunctional}
-                aria-label="Allow functional cookies"
-              />
-            </div>
-          </div>
-
-          <DialogFooter className="flex-col sm:flex-row gap-2">
-            <Button variant="outline" onClick={handleRejectAll} className="sm:mr-auto">
-              Reject all
-            </Button>
-            <Button variant="outline" onClick={handleAcceptAll}>
-              Accept all
-            </Button>
-            <Button onClick={handleSavePreferences}>Save preferences</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      {PreferencesDialog && (
+        <PreferencesDialog
+          open={dialogOpen}
+          onOpenChange={setDialogOpen}
+          analytics={analytics}
+          onAnalyticsChange={setAnalytics}
+          functional={functional}
+          onFunctionalChange={setFunctional}
+          onRejectAll={handleRejectAll}
+          onAcceptAll={handleAcceptAll}
+          onSave={handleSavePreferences}
+        />
+      )}
     </>
   );
 };

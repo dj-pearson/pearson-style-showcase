@@ -25,6 +25,8 @@ export const STATIC_ROUTES = [
     description:
       'Fifteen years in sales and business development — including managing 29 fitness locations at $600K+ monthly — before building seven SaaS platforms and moving into AI CRM automation. The rare consultant who has carried a quota and written the automation.',
     h1: 'Dan Pearson',
+    // DEFAULT_BIO_HEADLINE in src/hooks/useProfileSettings.ts.
+    headline: 'AI CRM Automation Consultant',
     intro:
       'Capture-layer automation for revenue teams under 50 seats. Fifteen years carrying a quota came first; seven SaaS platforms came after.',
     schemaType: 'ProfilePage',

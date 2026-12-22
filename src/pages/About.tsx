@@ -3,6 +3,7 @@ import Navigation from '../components/Navigation';
 import Footer from '../components/Footer';
 import SEO from '../components/SEO';
 import { DEFAULT_BIO_HEADLINE, useProfileSettings } from '@/hooks/useProfileSettings';
+import { PAGE_OPENINGS } from '@/lib/prerender-classes';
 import { publicDb } from '@/integrations/supabase/public-client';
 import {
   Briefcase,
@@ -69,6 +70,8 @@ const SectionError = ({ what, onRetry, isRetrying }: SectionErrorProps) => (
     </Button>
   </div>
 );
+
+const OPENING = PAGE_OPENINGS['/about'];
 
 const About = () => {
   const { trackCTA } = useAnalytics();
@@ -138,7 +141,7 @@ const About = () => {
   });
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className={OPENING.root}>
       <SEO
         title="About Dan Pearson | AI CRM Automation Consultant"
         description="Fifteen years in sales and business development — including managing 29 fitness locations at $600K+ monthly — before building seven SaaS platforms and moving into AI CRM automation. The rare consultant who has carried a quota and written the automation."
@@ -175,12 +178,12 @@ const About = () => {
         }}
       />
       <Navigation />
-      <main id="main-content" className="flex-1 pt-20 sm:pt-24 mobile-container">
-        <div className="container mx-auto mobile-section">
-          <div className="max-w-5xl mx-auto">
+      <main id="main-content" className={OPENING.main}>
+        <div className={OPENING.container}>
+          <div className={OPENING.inner}>
             {/* Header with Photo */}
-            <div className="flex flex-col md:flex-row gap-8 items-start mb-12">
-              <div className="mx-auto md:mx-0 flex-shrink-0">
+            <div className={OPENING.header}>
+              <div className={OPENING.photoWrap}>
                 <div className="relative">
                   {isProfileLoading ? (
                     <Skeleton className="w-48 h-48 rounded-full" />
@@ -202,8 +205,8 @@ const About = () => {
                 </div>
               </div>
 
-              <div className="flex-1 text-center md:text-left">
-                <h1 className="mobile-heading-lg text-foreground mb-4">Dan Pearson</h1>
+              <div className={OPENING.headerText}>
+                <h1 className={OPENING.title}>Dan Pearson</h1>
                 {isProfileLoading ? (
                   <div className="space-y-4">
                     <Skeleton className="h-8 w-3/4 mx-auto md:mx-0" />
@@ -220,10 +223,10 @@ const About = () => {
                   </div>
                 ) : (
                   <>
-                    <p className="text-xl sm:text-2xl text-primary font-semibold mb-4">
+                    <p className={OPENING.headline}>
                       {profile?.bio_headline || DEFAULT_BIO_HEADLINE}
                     </p>
-                    <p className="mobile-body text-muted-foreground mb-6 max-w-2xl">
+                    <p className={OPENING.lead}>
                       {profile?.bio_subheadline ||
                         'Capture-layer automation for revenue teams under 50 seats. Fifteen years carrying a quota came first; seven SaaS platforms came after.'}
                     </p>

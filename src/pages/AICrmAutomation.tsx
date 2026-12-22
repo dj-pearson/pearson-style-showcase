@@ -1,14 +1,15 @@
-import { useEffect, useState } from 'react';
+import { lazy, useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ArrowRight, Check, Minus, Plus } from 'lucide-react';
 import Navigation from '@/components/Navigation';
 import Footer from '@/components/Footer';
-import AskDan from '@/components/AskDan';
+import LazySection from '@/components/LazySection';
 import SEO from '@/components/SEO';
 import StructuredData from '@/components/SEO/StructuredData';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import { useAnalytics } from '@/components/Analytics';
 import { bookAuditPath } from '@/lib/crm-paths';
+import { CRM_PAGE_COPY, PAGE_OPENINGS } from '@/lib/prerender-classes';
 import { getCanonicalUrl } from '@/lib/seo';
 import {
   AGENT_SUPERVISION_OFFERED,
@@ -26,6 +27,9 @@ import {
 } from '@/lib/crm-automation';
 import { CALL_DEMO_PATH, SCORECARD_PATH } from '@/lib/crm-paths';
 
+const AskDan = lazy(() => import('@/components/AskDan'));
+
+const OPENING = PAGE_OPENINGS['/ai-crm-automation'];
 const PAGE_URL = getCanonicalUrl('/ai-crm-automation');
 
 const AUDIT_GROUPS: AuditCheck['group'][] = ['Capture', 'Data', 'Flow', 'Trust'];
@@ -123,24 +127,17 @@ const AICrmAutomation = ({
 
       <Navigation />
 
-      <main id="main-content" className="flex-1 pt-24 sm:pt-28 pb-20">
-        <div className="mobile-container max-w-5xl mx-auto">
+      <main id="main-content" className={OPENING.main}>
+        <div className={OPENING.container}>
           <Breadcrumbs
             items={[{ label: 'AI CRM Automation', path: '/ai-crm-automation' }]}
-            className="mb-8"
+            className={OPENING.breadcrumbs}
           />
 
           {/* Opening statement ------------------------------------------------ */}
-          <header className="mb-16 sm:mb-20">
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-foreground leading-[1.1] mb-6 max-w-[20ch]">
-              AI CRM automation that actually sticks
-            </h1>
-            <p className="text-lg sm:text-xl text-muted-foreground leading-relaxed max-w-[68ch] mb-8">
-              I build AI automation inside the CRM for revenue teams under 50 seats, so sellers stop
-              doing data entry and the pipeline stops lying. Fifteen years carrying a quota, seven
-              SaaS platforms shipped. I have been the person whose deal died because the CRM said
-              something that was not true.
-            </p>
+          <header className={OPENING.header}>
+            <h1 className={OPENING.title}>{CRM_PAGE_COPY.title}</h1>
+            <p className={OPENING.lead}>{CRM_PAGE_COPY.lead}</p>
             <div className="flex flex-col sm:flex-row gap-4">
               <Link
                 to={bookAuditPath('crm-page-hero')}
@@ -563,9 +560,9 @@ const AICrmAutomation = ({
             </div>
           </section>
 
-          <div className="mb-16 sm:mb-20">
+          <LazySection className="mb-16 sm:mb-20" reserveClassName="min-h-[440px] sm:min-h-[330px]">
             <AskDan />
-          </div>
+          </LazySection>
 
           {/* Close ------------------------------------------------------------- */}
           <section

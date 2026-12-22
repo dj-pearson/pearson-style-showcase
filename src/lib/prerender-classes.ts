@@ -159,3 +159,53 @@ export const ARTICLE_BADGES = {
   featured: `${BADGE_BASE} hover:bg-secondary/80 ${ARTICLE_HEADER.featuredBadge}`,
   tag: `${BADGE_BASE} ${ARTICLE_HEADER.tagBadge}`,
 } as const;
+
+// --- page openings ------------------------------------------------------------
+
+/**
+ * The first screen of /about, /news and /ai-crm-automation: everything from
+ * the page root down to the heading and its paragraph. The React pages use
+ * these too, so the two cannot drift.
+ */
+export const PAGE_OPENINGS = {
+  '/about': {
+    root: 'min-h-screen flex flex-col',
+    main: 'flex-1 pt-20 sm:pt-24 mobile-container',
+    container: 'container mx-auto mobile-section',
+    inner: 'max-w-5xl mx-auto',
+    header: 'flex flex-col md:flex-row gap-8 items-start mb-12',
+    /** Holds the photo's place in the static copy, which has no profile row. */
+    photoWrap: 'mx-auto md:mx-0 flex-shrink-0',
+    photo: 'w-48 h-48 rounded-full bg-muted',
+    headerText: 'flex-1 text-center md:text-left',
+    title: 'mobile-heading-lg text-foreground mb-4',
+    headline: 'text-xl sm:text-2xl text-primary font-semibold mb-4',
+    lead: 'mobile-body text-muted-foreground mb-6 max-w-2xl',
+  },
+  '/news': {
+    root: 'min-h-screen flex flex-col',
+    main: 'flex-1 pt-20 sm:pt-24 px-4 sm:px-6',
+    container: 'container mx-auto max-w-7xl',
+    header: 'text-center py-8 sm:py-12 lg:py-16',
+    title: 'text-3xl sm:text-4xl lg:text-5xl font-bold mb-3 sm:mb-4 text-foreground leading-tight',
+    lead: 'text-base sm:text-lg lg:text-xl text-muted-foreground max-w-2xl mx-auto px-2 leading-relaxed',
+  },
+  '/ai-crm-automation': {
+    root: 'min-h-screen flex flex-col',
+    main: 'flex-1 pt-24 sm:pt-28 pb-20',
+    container: 'mobile-container max-w-5xl mx-auto',
+    breadcrumbs: 'mb-8',
+    header: 'mb-16 sm:mb-20',
+    title:
+      'text-4xl sm:text-5xl lg:text-6xl font-bold text-foreground leading-[1.1] mb-6 max-w-[20ch]',
+    lead: 'text-lg sm:text-xl text-muted-foreground leading-relaxed max-w-[68ch] mb-8',
+  },
+} as const;
+
+/** The rest of the static copy on those pages, which React replaces with its own sections. */
+export const PAGE_OPENING_BODY = 'prose prose-invert max-w-none';
+
+export const CRM_PAGE_COPY = {
+  title: 'AI CRM automation that actually sticks',
+  lead: 'I build AI automation inside the CRM for revenue teams under 50 seats, so sellers stop doing data entry and the pipeline stops lying. Fifteen years carrying a quota, seven SaaS platforms shipped. I have been the person whose deal died because the CRM said something that was not true.',
+} as const;

@@ -1,5 +1,6 @@
 import { CRM_ARTICLE_INDEX, type CtaKind } from '@/content/crm-article-index.generated';
 import { SERIES_ENTRIES } from '@/content/series-index.generated';
+import { isCrmCategory } from '@/lib/crm-article';
 import { SERVICE_TIERS } from '@/lib/crm-automation';
 import { CALCULATOR_PATH, SCORECARD_PATH } from '@/lib/crm-paths';
 import type { FunnelCta } from '../../supabase/functions/_shared/funnel-events.ts';
@@ -50,15 +51,9 @@ const CTA_BY_KIND: Record<CtaKind, ArticleCtaContent> = {
   calculator: CALCULATOR,
 };
 
-const isCrmCategory = (category?: string | null) => /\bcrm\b/i.test(category ?? '');
-
 /** Database articles have no ctaKind: CRM ones get the audit, the rest the newsletter. */
 const defaultKind = (category?: string | null): CtaKind =>
   isCrmCategory(category) ? 'book-audit' : 'newsletter';
-
-/** Ask Dan answers from the CRM articles, so only they offer it. */
-export const isCrmArticle = (slug: string, category?: string | null): boolean =>
-  isCrmCategory(category) || CRM_ARTICLE_INDEX.some((article) => article.slug === slug);
 
 export function articleCta(slug: string, category?: string | null): ArticleCtaContent {
   const declared = [...CRM_ARTICLE_INDEX, ...SERIES_ENTRIES].find(

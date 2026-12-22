@@ -71,7 +71,14 @@ beforeEach(() => {
 afterEach(() => {
   document.getElementById(PRERENDER_DATA_ID)?.remove();
   resetPrerenderDataCache();
+  vi.unstubAllGlobals();
 });
+
+/**
+ * The sections after the body mount as the reader nears them. jsdom never
+ * scrolls, and without IntersectionObserver LazySection mounts them at once.
+ */
+const readToTheEnd = () => vi.stubGlobal('IntersectionObserver', undefined);
 
 function embedPrerenderData(slug: string, data: Record<string, unknown>) {
   const script = document.createElement('script');
@@ -104,10 +111,15 @@ describe('Article page', () => {
     ['CRM', 1],
     ['AI News', 0],
   ])('offers Ask Dan on an article in %s: %i', async (category, count) => {
+    readToTheEnd();
     mock.setTableResult('articles', { data: articleFixture({ category }), error: null });
     renderArticleAt('automating-with-ai');
     await screen.findByRole('heading', { name: /Automating Your Business with AI/i });
-    expect(screen.queryAllByRole('heading', { name: "Ask Dan's articles" })).toHaveLength(count);
+    // The section below it has mounted, so a missing Ask Dan is not just late.
+    await screen.findByRole('complementary', { name: 'What next' });
+    await waitFor(() =>
+      expect(screen.queryAllByRole('heading', { name: "Ask Dan's articles" })).toHaveLength(count)
+    );
   });
 
   it.each([
@@ -222,6 +234,7 @@ describe('Article page', () => {
   });
 
   it('ends a CRM article with the audit offer', async () => {
+    readToTheEnd();
     mock.setTableResult('articles', { data: articleFixture({ category: 'CRM' }), error: null });
     renderArticleAt('automating-with-ai');
     // Scope to the article ending: the site nav carries its own "Book an audit" link.
@@ -232,6 +245,7 @@ describe('Article page', () => {
   });
 
   it('ends any other article with the newsletter', async () => {
+    readToTheEnd();
     mock.setTableResult('articles', { data: articleFixture(), error: null });
     renderArticleAt('automating-with-ai');
     expect(await screen.findByText('The pipeline notes')).toBeInTheDocument();

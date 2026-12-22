@@ -7,13 +7,8 @@ import SEO from '../components/SEO';
 import { ArticleCard } from '../components/ArticleCard';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
+import { PAGE_OPENINGS } from '@/lib/prerender-classes';
+import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Search, Filter, X, RefreshCw, ChevronDown } from 'lucide-react';
@@ -61,6 +56,43 @@ function matchesFilters(article: Article, search: string, category: string): boo
   const matchesCategory = category === 'all' || article.category === category;
   return matchesSearch && matchesCategory;
 }
+
+const OPENING = PAGE_OPENINGS['/news'];
+
+const SORT_OPTIONS: [string, string][] = [
+  ['newest', 'Newest'],
+  ['oldest', 'Oldest'],
+  ['most-viewed', 'Most Viewed'],
+  ['title', 'Title A-Z'],
+];
+
+interface FilterSelectProps {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  /** [value, text] pairs. */
+  options: [string, string][];
+  className?: string;
+}
+
+/** A native select: the Radix one costs this page about 25 KB gzipped before first paint. */
+const FilterSelect = ({ label, value, onChange, options, className }: FilterSelectProps) => (
+  <select
+    aria-label={label}
+    value={value}
+    onChange={(event) => onChange(event.target.value)}
+    className={cn(
+      'mobile-input rounded-md border border-gray-600 bg-gray-700 px-3 text-base text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+      className
+    )}
+  >
+    {options.map(([optionValue, text]) => (
+      <option key={optionValue} value={optionValue}>
+        {text}
+      </option>
+    ))}
+  </select>
+);
 
 const News = () => {
   const queryClient = useQueryClient();
@@ -293,14 +325,12 @@ const News = () => {
         type="website"
       />
       <Navigation />
-      <main id="main-content" className="flex-1 pt-20 sm:pt-24 px-4 sm:px-6">
-        <div className="container mx-auto max-w-7xl">
+      <main id="main-content" className={OPENING.main}>
+        <div className={OPENING.container}>
           {/* Page Header */}
-          <div className="text-center py-8 sm:py-12 lg:py-16">
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold mb-3 sm:mb-4 text-foreground leading-tight">
-              News & Insights
-            </h1>
-            <p className="text-base sm:text-lg lg:text-xl text-muted-foreground max-w-2xl mx-auto px-2 leading-relaxed">
+          <div className={OPENING.header}>
+            <h1 className={OPENING.title}>News & Insights</h1>
+            <p className={OPENING.lead}>
               Field notes and teardowns on AI CRM automation — what actually works inside the CRM,
               and why so much of it does not.
             </p>
@@ -353,46 +383,24 @@ const News = () => {
                   </Button>
                 </CollapsibleTrigger>
                 <CollapsibleContent className="pt-3 space-y-3">
-                  <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-                    <SelectTrigger
-                      aria-label="Filter articles by category"
-                      className="mobile-input w-full bg-gray-700/50 border-gray-600"
-                    >
-                      <Filter className="h-5 w-5 mr-2" />
-                      <SelectValue placeholder="Filter by category" />
-                    </SelectTrigger>
-                    <SelectContent className="mobile-modal">
-                      <SelectItem value="all">All Categories</SelectItem>
-                      {allCategories.map((category) => (
-                        <SelectItem key={category} value={category} className="touch-target">
-                          {category}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <FilterSelect
+                    label="Filter articles by category"
+                    value={selectedCategory}
+                    onChange={setSelectedCategory}
+                    options={[
+                      ['all', 'All Categories'],
+                      ...allCategories.map((category): [string, string] => [category, category]),
+                    ]}
+                    className="w-full"
+                  />
 
-                  <Select value={sortBy} onValueChange={setSortBy}>
-                    <SelectTrigger
-                      aria-label="Sort articles"
-                      className="mobile-input w-full bg-gray-700/50 border-gray-600"
-                    >
-                      <SelectValue placeholder="Sort by" />
-                    </SelectTrigger>
-                    <SelectContent className="mobile-modal">
-                      <SelectItem value="newest" className="touch-target">
-                        Newest
-                      </SelectItem>
-                      <SelectItem value="oldest" className="touch-target">
-                        Oldest
-                      </SelectItem>
-                      <SelectItem value="most-viewed" className="touch-target">
-                        Most Viewed
-                      </SelectItem>
-                      <SelectItem value="title" className="touch-target">
-                        Title A-Z
-                      </SelectItem>
-                    </SelectContent>
-                  </Select>
+                  <FilterSelect
+                    label="Sort articles"
+                    value={sortBy}
+                    onChange={setSortBy}
+                    options={SORT_OPTIONS}
+                    className="w-full"
+                  />
 
                   {(searchTerm || selectedCategory !== 'all' || sortBy !== 'newest') && (
                     <Button
@@ -411,49 +419,27 @@ const News = () => {
               <div className="hidden sm:flex sm:flex-row gap-3 w-full">
                 {/* Category Filter */}
                 <div className="flex-initial">
-                  <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-                    <SelectTrigger
-                      aria-label="Filter articles by category"
-                      className="mobile-input w-[200px] bg-gray-700/50 border-gray-600"
-                    >
-                      <Filter className="h-5 w-5 mr-2" />
-                      <SelectValue placeholder="Filter by category" />
-                    </SelectTrigger>
-                    <SelectContent className="mobile-modal">
-                      <SelectItem value="all">All Categories</SelectItem>
-                      {allCategories.map((category) => (
-                        <SelectItem key={category} value={category} className="touch-target">
-                          {category}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <FilterSelect
+                    label="Filter articles by category"
+                    value={selectedCategory}
+                    onChange={setSelectedCategory}
+                    options={[
+                      ['all', 'All Categories'],
+                      ...allCategories.map((category): [string, string] => [category, category]),
+                    ]}
+                    className="w-[200px]"
+                  />
                 </div>
 
                 {/* Sort */}
                 <div className="flex-initial">
-                  <Select value={sortBy} onValueChange={setSortBy}>
-                    <SelectTrigger
-                      aria-label="Sort articles"
-                      className="mobile-input w-[160px] bg-gray-700/50 border-gray-600"
-                    >
-                      <SelectValue placeholder="Sort by" />
-                    </SelectTrigger>
-                    <SelectContent className="mobile-modal">
-                      <SelectItem value="newest" className="touch-target">
-                        Newest
-                      </SelectItem>
-                      <SelectItem value="oldest" className="touch-target">
-                        Oldest
-                      </SelectItem>
-                      <SelectItem value="most-viewed" className="touch-target">
-                        Most Viewed
-                      </SelectItem>
-                      <SelectItem value="title" className="touch-target">
-                        Title A-Z
-                      </SelectItem>
-                    </SelectContent>
-                  </Select>
+                  <FilterSelect
+                    label="Sort articles"
+                    value={sortBy}
+                    onChange={setSortBy}
+                    options={SORT_OPTIONS}
+                    className="w-[160px]"
+                  />
                 </div>
 
                 {/* Clear Filters */}
