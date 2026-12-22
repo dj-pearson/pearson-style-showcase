@@ -108,6 +108,7 @@ const MaintenanceDashboard = lazy(() =>
   }))
 );
 const TestimonialsManager = lazy(() => import('@/components/admin/TestimonialsManager'));
+const CaseStudiesManager = lazy(() => import('@/components/admin/CaseStudiesManager'));
 const VenturesManager = lazy(() => import('@/components/admin/VenturesManager'));
 const ProfileSettingsManager = lazy(() => import('@/components/admin/ProfileSettingsManager'));
 const AccountingDashboard = lazy(() =>
@@ -327,6 +328,7 @@ const AdminDashboard = () => {
         { id: 'tools', label: 'AI Tools', icon: Wrench },
         { id: 'seo', label: 'SEO', icon: Search },
         { id: 'testimonials', label: 'Testimonials', icon: MessageSquareQuote },
+        { id: 'case-studies', label: 'Case Studies', icon: FileText },
         { id: 'ventures', label: 'Ventures', icon: Rocket },
       ],
     },
@@ -610,6 +612,12 @@ const AdminDashboard = () => {
           return (
             <SectionErrorBoundary sectionName="Profile Settings">
               <ProfileSettingsManager />
+            </SectionErrorBoundary>
+          );
+        case 'case-studies':
+          return (
+            <SectionErrorBoundary sectionName="Case Studies">
+              <CaseStudiesManager />
             </SectionErrorBoundary>
           );
         case 'testimonials':

@@ -40,6 +40,7 @@ import KeyTakeaways, { extractKeyTakeaways } from '../components/article/KeyTake
 import TableOfContents from '../components/article/TableOfContents';
 import OptimizedImage from '../components/OptimizedImage';
 import ArticleCta from '../components/article/ArticleCta';
+import VerticalCaseStudies from '@/components/case-studies/VerticalCaseStudies';
 import { useAnalytics } from '@/components/Analytics';
 
 // Fallback for og:image, the Article image and the publisher logo. The 512px
@@ -633,6 +634,8 @@ const Article = () => {
                 </div>
               )}
             </div>
+
+            <VerticalCaseStudies slug={article.slug} />
 
             <ArticleCta slug={article.slug} category={article.category} />
 

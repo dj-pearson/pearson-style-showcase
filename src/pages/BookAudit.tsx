@@ -193,6 +193,7 @@ const BookAudit = () => {
         ladder_rung: Number(data.rung),
         biggest_complaint: data.complaint,
         scorecard_result_id: params.get('scorecard'),
+        intent: params.get('intent'),
         ...source,
       },
     });

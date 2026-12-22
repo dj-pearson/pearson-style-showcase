@@ -40,6 +40,9 @@ export const routeComponents = {
   CookiePolicy: lazyWithPreload(() => import('@/pages/CookiePolicy')),
   NewsletterConfirm: lazyWithPreload(() => import('@/pages/NewsletterConfirm')),
   NewsletterUnsubscribe: lazyWithPreload(() => import('@/pages/NewsletterUnsubscribe')),
+  CaseStudy: lazyWithPreload(() => import('@/pages/CaseStudy')),
+  AgentSupervision: lazyWithPreload(() => import('@/pages/AgentSupervision')),
+  AutomationStack: lazyWithPreload(() => import('@/pages/AutomationStack')),
 };
 
 export type RouteComponentName = keyof typeof routeComponents;
@@ -75,6 +78,9 @@ const PRERENDERED_ROUTES: Array<[RegExp, RouteComponentName]> = [
   [/^\/cookies\/?$/, 'CookiePolicy'],
   [/^\/accessibility\/?$/, 'Accessibility'],
   [/^\/status\/?$/, 'Status'],
+  [/^\/case-studies\/[^/]+\/?$/, 'CaseStudy'],
+  [/^\/automation-stack\/?$/, 'AutomationStack'],
+  [/^\/agent-supervision\/?$/, 'AgentSupervision'],
 ];
 
 export function prerenderedRouteFor(pathname: string): RouteComponentName | undefined {

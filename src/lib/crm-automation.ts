@@ -212,7 +212,7 @@ export interface ServiceTier {
  * wide published band there would anchor the whole page on its ceiling rather
  * than on the $2,500 door. Only tiers with `priceMin` emit a PriceSpecification.
  */
-export const SERVICE_TIERS: ServiceTier[] = [
+const BASE_TIERS: ServiceTier[] = [
   {
     tier: 'Start here',
     name: 'CRM Automation Audit',
@@ -243,6 +243,28 @@ export const SERVICE_TIERS: ServiceTier[] = [
     priceLabel: 'Scoped to the work',
   },
 ];
+
+/**
+ * Off until Dan confirms he has the hours: it promises a client a monthly
+ * review. On, it adds the scope below to the retainer (page, JSON-LD and
+ * prerendered HTML) and opens /agent-supervision, which is a 404 until then.
+ * Apply migration 20261221001201 first.
+ */
+export const AGENT_SUPERVISION_OFFERED: boolean = false;
+
+export const AGENT_SUPERVISION_PATH = '/agent-supervision';
+
+export const AGENT_SUPERVISION_SCOPE =
+  'It includes agent supervision: if an AI agent writes to your CRM, I review a sample of its changes each month and report the error rate and the records that need a person.';
+
+export const serviceTiers = (supervisionOffered: boolean): ServiceTier[] =>
+  BASE_TIERS.map((tier) =>
+    supervisionOffered && tier.tier === 'Operate'
+      ? { ...tier, description: `${tier.description} ${AGENT_SUPERVISION_SCOPE}` }
+      : tier
+  );
+
+export const SERVICE_TIERS = serviceTiers(AGENT_SUPERVISION_OFFERED);
 
 export interface FailureMode {
   name: string;
@@ -285,6 +307,13 @@ export const FAILURE_MODES: FailureMode[] = [
       'Rung 3 was deployed without the rung-2 evidence trail that makes agent behaviour auditable.',
   },
 ];
+
+/** The failure mode /agent-supervision answers. */
+export const UNSUPERVISED_AGENT = FAILURE_MODES[4];
+
+/** The id of a failure mode's block on /ai-crm-automation. */
+export const failureModeId = (name: string): string =>
+  name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 
 export interface FaqEntry {
   question: string;

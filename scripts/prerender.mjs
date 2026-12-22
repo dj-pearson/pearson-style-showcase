@@ -42,6 +42,14 @@ import {
   spaShellHtml,
   buildFeed,
 } from './lib/html.mjs';
+import {
+  agentSupervisionPages,
+  automationStackPage,
+  caseStudyLinks,
+  caseStudyPage,
+  CaseStudiesError,
+  fetchCaseStudies,
+} from './lib/proof-pages.mjs';
 import { buildSitemap, buildNewsSitemap, buildLlmsTxt } from './lib/index-files.mjs';
 
 const DIST = 'dist';
@@ -95,6 +103,10 @@ async function loadPrerenderHelpers() {
         "export { SCORECARD_PATH } from '@/lib/crm-paths';",
         "export { NEWSLETTER_PITCH } from '@/lib/newsletter-pitch';",
         "export { CHECK_GROUPS, SCORECARD_QUESTIONS, SCORING_RULES } from '@/lib/scorecard';",
+        "export * from '@/lib/case-studies';",
+        "export * from '@/lib/automation-stack';",
+        "export * from '@/lib/agent-supervision';",
+        "export { driftMetrics, SAMPLE_DRIFT_REPORT } from '@/lib/agent-drift-report';",
       ].join('\n'),
       resolveDir: process.cwd(),
       loader: 'ts',
@@ -376,7 +388,7 @@ function articleShell(meta, row, html, related) {
     </div>`;
 }
 
-function articlePage({ meta, body }, row) {
+function articlePage({ meta, body }, row, caseStudies) {
   const url = `${SITE}/news/${meta.slug}`;
   const faqs = extractFaqs(body);
   const isNews = meta.category === NEWS_CATEGORY;
@@ -426,7 +438,8 @@ function articlePage({ meta, body }, row) {
 
   const related = crm
     ? `<a href="/topics/ai-crm-automation">All AI CRM automation writing</a>
-        <a href="/ai-crm-automation">CRM automation services and the 12-point audit</a>`
+        <a href="/ai-crm-automation">CRM automation services and the 12-point audit</a>
+        ${caseStudyLinks(caseStudies, meta.slug, helpers)}`
     : `<a href="${categoryPath(meta.category)}">More ${escapeHtml(meta.category)}</a>
         <a href="/ai-crm-automation">AI CRM automation consulting</a>`;
 
@@ -1091,9 +1104,27 @@ function topicData(topic) {
   };
 }
 
+const caseStudies = await fetchCaseStudies({ publicCaseStudy: helpers.publicCaseStudy }).catch(
+  (error) => {
+    if (!(error instanceof CaseStudiesError)) throw error;
+    console.error(
+      `prerender: ${error.message}. The build stops so live case study URLs do not 404.`
+    );
+    process.exit(1);
+  }
+);
+const proofContext = {
+  site: SITE,
+  image: OG_IMAGE,
+  person: PERSON,
+  breadcrumb,
+  lib: helpers,
+  dataUpdatedAt,
+};
+
 const articlePages = [...articles, ...dbArticles].map((article) => {
   const prerenderData = articleData(article.meta.slug);
-  return { ...articlePage(article, prerenderData?.data), prerenderData };
+  return { ...articlePage(article, prerenderData?.data, caseStudies), prerenderData };
 });
 
 const otherHubs = Object.entries(helpers.TOPIC_HUBS)
@@ -1112,6 +1143,9 @@ const pages = [
     staticPage(route, { articlePages, topicHubs: helpers.TOPIC_HUBS })
   ),
   ...articlePages,
+  ...caseStudies.map((study) => caseStudyPage(study, proofContext)),
+  automationStackPage(proofContext),
+  ...agentSupervisionPages(proofContext, crm),
 ];
 
 // Written from the untouched template before index.html is overwritten below.

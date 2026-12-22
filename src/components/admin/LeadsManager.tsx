@@ -43,6 +43,7 @@ interface LeadRow {
   ladder_rung?: number;
   biggest_complaint?: string;
   scorecard_result_id?: string | null;
+  intent?: string | null;
 }
 
 interface Lead extends LeadRow {
@@ -135,6 +136,7 @@ const LeadDetails = ({ lead }: { lead: Lead }) => {
   const rung = PIPELINE_AUTOMATION_LADDER.find((r) => r.rung === lead.ladder_rung);
   const facts: Array<[string, string | null | undefined]> = [
     ['Ladder rung', rung ? `${rung.rung}. ${rung.name}` : lead.ladder_rung?.toString()],
+    ['Asked about', lead.intent],
     ['Scorecard result', lead.scorecard_result_id],
     ['Clicked from', lead.referring_page],
     ['First page of the visit', lead.landing_page],
