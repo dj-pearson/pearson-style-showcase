@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Download, RefreshCw } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { isArticleIndexed } from '@/lib/indexing';
 
 interface SitemapUrl {
   loc: string;
@@ -22,10 +23,11 @@ const SitemapGenerator = () => {
     setIsGenerating(true);
     try {
       // Get dynamic content
-      const { data: articles } = await supabase
+      const { data: articleRows } = await supabase
         .from('articles')
-        .select('slug, updated_at, created_at')
+        .select('slug, updated_at, created_at, author, category')
         .eq('published', true);
+      const articles = articleRows?.filter(isArticleIndexed);
 
       // Same fail-open visibility filter as Projects.tsx: an archived project
       // should not be advertised for indexing. `neq` alone would drop rows with
@@ -77,6 +79,18 @@ const SitemapGenerator = () => {
           lastmod: currentDate,
           changefreq: 'monthly',
           priority: '0.7',
+        },
+        {
+          loc: `${baseUrl}/book-audit`,
+          lastmod: currentDate,
+          changefreq: 'monthly',
+          priority: '0.8',
+        },
+        {
+          loc: `${baseUrl}/tools/crm-automation-scorecard`,
+          lastmod: currentDate,
+          changefreq: 'monthly',
+          priority: '0.8',
         },
       ];
 
@@ -179,8 +193,8 @@ ${allUrls
             upload to other hosting services.
           </p>
           <p>
-            <strong>Includes:</strong> Homepage, About, Projects, News, AI Tools, Connect, and all
-            published articles.
+            <strong>Includes:</strong> Homepage, About, Projects, News, AI Tools, Connect, and every
+            published article that is open to search engines.
           </p>
         </div>
       </CardContent>

@@ -85,13 +85,15 @@ export const ArticleCard = React.memo(
                 <Clock className="w-3 h-3 sm:w-4 sm:h-4 shrink-0" aria-hidden="true" />
                 <span>{article.read_time}</span>
               </div>
-              <div className="flex items-center gap-1">
-                <Eye className="w-3 h-3 sm:w-4 sm:h-4 shrink-0" aria-hidden="true" />
-                <span>
-                  {article.view_count || 0}
-                  <span className="sr-only"> views</span>
-                </span>
-              </div>
+              {article.view_count != null && (
+                <div className="flex items-center gap-1">
+                  <Eye className="w-3 h-3 sm:w-4 sm:h-4 shrink-0" aria-hidden="true" />
+                  <span>
+                    {article.view_count}
+                    <span className="sr-only"> views</span>
+                  </span>
+                </div>
+              )}
             </div>
 
             {/* Tags - Mobile optimized */}

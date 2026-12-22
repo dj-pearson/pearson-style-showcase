@@ -1,10 +1,12 @@
 import LegalPageLayout, { LegalSection } from '@/components/legal/LegalPageLayout';
 import { openCookiePreferences } from '@/lib/cookie-preferences';
+import { FUNNEL_RETENTION_MONTHS } from '@/lib/funnel-events';
 import { Button } from '@/components/ui/button';
+import { REPORT_REQUEST_RETENTION_DAYS } from '../../supabase/functions/_shared/retention.ts';
 import { Link } from 'react-router-dom';
 
 /** Single source of truth for the policy revision date. */
-export const PRIVACY_LAST_UPDATED = 'July 23, 2026';
+export const PRIVACY_LAST_UPDATED = 'December 22, 2026';
 
 const PrivacyPolicy = () => {
   return (
@@ -45,12 +47,44 @@ const PrivacyPolicy = () => {
             you submit our contact form.
           </li>
           <li>
-            <strong>Newsletter data:</strong> your email address when you subscribe to updates.
+            <strong>Audit request data:</strong> your name, email address, team size, CRM, and your
+            answers about your sales pipeline when you submit the audit form.
+          </li>
+          <li>
+            <strong>CRM scorecard answers:</strong> your twelve answers, the result and the date. We
+            store no name, email address, IP address, or browser details with them. Anyone who has
+            the link to a result can see it. If you request an audit from a result, we store which
+            result it was with your request.
+          </li>
+          <li>
+            <strong>CRM scorecard report requests:</strong> if you ask for the report by email, the
+            address you give, which result it was for, when you asked, and whether it was sent. This
+            is stored separately, never appears on the result page, and is deleted after{' '}
+            {REPORT_REQUEST_RETENTION_DAYS} days.
+          </li>
+          <li>
+            <strong>Where a request came from:</strong> when you submit the contact or audit form,
+            the page and link you used to reach it, the first page of your visit, the website that
+            referred you, any campaign tags in the link you followed, and your browser type.
+          </li>
+          <li>
+            <strong>Newsletter data:</strong> your email address when you subscribe to updates,
+            which page you signed up from, when you confirmed, and which emails we sent you.
           </li>
           <li>
             <strong>Usage &amp; device data:</strong> with your consent, analytics data such as
             pages viewed, referring page, approximate location (from an anonymized IP),
             device/browser type, and interactions. IP addresses used for analytics are anonymized.
+          </li>
+          <li>
+            <strong>Our own visit counts:</strong> with the same consent, we also record in our own
+            database which article you read, which of our main buttons and links you use and the
+            page each was on, that you started or finished the CRM scorecard and the rung you got,
+            that you opened the booking calendar, and that you sent the contact, audit, or
+            newsletter form. Each record has the day and a random number that your browser forgets
+            when you close the tab. It has no name, email, or IP address, and we don&apos;t connect
+            it to anything you send us. If the page was a scorecard result, we leave out which
+            result it was.
           </li>
           <li>
             <strong>Diagnostic data:</strong> with your consent, error reports and limited
@@ -81,6 +115,11 @@ const PrivacyPolicy = () => {
           <li>
             <strong>To respond to enquiries</strong> you send via the contact form — legal basis:
             your consent and our legitimate interest in replying to you.
+          </li>
+          <li>
+            <strong>To email the scorecard report</strong> you ask for, once — legal basis: your
+            request. We keep the record to limit misuse of the form, which is our legitimate
+            interest. Asking for a report does not subscribe you to anything.
           </li>
           <li>
             <strong>To send newsletters</strong> you subscribe to — legal basis: your consent. You
@@ -122,8 +161,8 @@ const PrivacyPolicy = () => {
         </p>
         <ul className="list-disc ml-6 space-y-2">
           <li>
-            <strong>Supabase</strong> — database and backend hosting for form submissions and
-            content.
+            <strong>Supabase</strong> — database and backend hosting for form submissions, content,
+            and our own visit counts.
           </li>
           <li>
             <strong>Google Analytics (Google LLC)</strong> — website analytics (consent-gated, IP
@@ -136,7 +175,8 @@ const PrivacyPolicy = () => {
             <strong>Cloudflare</strong> — website hosting, content delivery, and security.
           </li>
           <li>
-            <strong>Email delivery providers</strong> — to send contact replies and newsletters.
+            <strong>Email delivery providers</strong> — to send contact replies, scorecard reports,
+            and newsletters.
           </li>
         </ul>
         <p>
@@ -157,9 +197,11 @@ const PrivacyPolicy = () => {
         <p>
           We keep personal information only as long as necessary for the purposes above: contact
           messages are retained while we correspond and for a reasonable period afterward;
-          newsletter data until you unsubscribe; and analytics/diagnostic data for a limited period
-          per the provider's default retention. We delete or anonymize data when it is no longer
-          needed.
+          newsletter data until you unsubscribe; scorecard results until you send us the link and
+          ask us to delete it; scorecard report requests for {REPORT_REQUEST_RETENTION_DAYS} days;
+          our own visit counts for {FUNNEL_RETENTION_MONTHS} months; and other analytics/diagnostic
+          data for a limited period per the provider's default retention. We delete or anonymize
+          data when it is no longer needed.
         </p>
       </LegalSection>
 

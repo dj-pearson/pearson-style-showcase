@@ -100,6 +100,17 @@ describe('Article page', () => {
     expect(screen.getByRole('heading', { name: /Introduction/i })).toBeInTheDocument();
   });
 
+  it.each([
+    ['Dan Pearson', 'Reselling', 'index, follow'],
+    ['AI Content Generator', 'Technology', 'noindex, follow'],
+    ['Dan Pearson', 'AI News', 'noindex, follow'],
+  ])('sets robots for an article by %s in %s to "%s"', async (author, category, expected) => {
+    mock.setTableResult('articles', { data: articleFixture({ author, category }), error: null });
+    renderArticleAt('automating-with-ai');
+    await screen.findByRole('heading', { name: /Automating Your Business with AI/i });
+    expect(document.querySelector('meta[name="robots"]')).toHaveAttribute('content', expected);
+  });
+
   it('shows a not-found state for a missing article', async () => {
     mock.setTableResult('articles', { data: null, error: null });
     renderArticleAt('does-not-exist');
@@ -206,7 +217,7 @@ describe('Article page', () => {
     // Scope to the article ending: the site nav carries its own "Book an audit" link.
     const ending = await screen.findByRole('complementary', { name: 'What next' });
     const link = within(ending).getByRole('link', { name: 'Book an audit' });
-    expect(link).toHaveAttribute('href', '/connect');
+    expect(link).toHaveAttribute('href', '/book-audit?cta=automating-with-ai');
     expect(screen.queryByText('The pipeline notes')).not.toBeInTheDocument();
   });
 

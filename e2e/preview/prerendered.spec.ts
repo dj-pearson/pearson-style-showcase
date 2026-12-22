@@ -49,6 +49,34 @@ test.describe('prerendered HTML without JavaScript', () => {
     );
   });
 
+  test('/book-audit has its own head and body', async ({ page }) => {
+    const response = await page.goto('/book-audit');
+    expect(response?.status()).toBe(200);
+    await expect(page.locator('h1')).toHaveText('Four questions, then we talk');
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      'href',
+      'https://danpearson.net/book-audit'
+    );
+  });
+
+  test('the scorecard lists its twelve questions', async ({ page }) => {
+    const response = await page.goto('/tools/crm-automation-scorecard');
+    expect(response?.status()).toBe(200);
+    await expect(page.locator('h1')).toHaveText('Score your own CRM');
+    await expect(page.getByText('Required-field decay')).toBeVisible();
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      'href',
+      'https://danpearson.net/tools/crm-automation-scorecard'
+    );
+  });
+
+  test('an article ends with its call to action', async ({ page }) => {
+    await page.goto(`/news/${ARTICLE_SLUG}`);
+    await expect(
+      page.getByRole('complementary', { name: 'What next' }).getByRole('link')
+    ).toHaveAttribute('href', `/tools/crm-automation-scorecard?cta=${ARTICLE_SLUG}`);
+  });
+
   test('an unknown URL gets the 404 page, noindexed and without a canonical', async ({ page }) => {
     const response = await page.goto('/this-page-does-not-exist-xyz');
     // The status comes from e2e/preview/vite.preview.config.ts, which mirrors

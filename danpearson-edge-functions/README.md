@@ -135,6 +135,7 @@ The runtime and the function source sit side by side under the repository root:
     ├── coolify-health/          # Coolify container health
     ├── coolify-proxy/           # Coolify API proxy
     ├── create-invoice-from-document/ # Invoice from parsed document
+    ├── crm-scorecard/           # Free CRM scorecard results and report
     ├── email-webhook-receiver/  # Email webhook handler
     ├── extract-from-url/        # URL content extraction
     ├── generate-ai-article/     # AI article generation
@@ -146,6 +147,7 @@ The runtime and the function source sit side by side under the repository root:
     ├── health-dashboard/        # System health JSON for /status
     ├── maintenance-runner/      # Maintenance tasks
     ├── newsletter-signup/       # Newsletter subscriptions
+    ├── newsletter-send/         # Newsletter issues and nurture sequence
     ├── oauth-proxy/             # OAuth authorize/callback flow
     ├── optimize-image/          # Image optimization
     ├── process-accounting-document/ # Document processing
@@ -156,9 +158,11 @@ The runtime and the function source sit side by side under the repository root:
     ├── send-notification-email/ # Notification emails
     ├── send-ticket-email/       # Support ticket emails
     ├── slack-test/              # Slack webhook test
+    ├── submit-audit-request/    # /book-audit intake
     ├── test-ai-model/           # AI model testing
     ├── test-api-setup/          # API setup testing
-    └── track-affiliate-click/   # Affiliate tracking
+    ├── track-affiliate-click/   # Affiliate tracking
+    └── track-event/             # First-party funnel events
 ```
 
 Inside the container the functions land at `/app/functions/<name>/index.ts`, so container paths in these docs are unaffected by where the source lives in Git.

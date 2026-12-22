@@ -2,6 +2,7 @@
 title: 'The Pipeline Automation Ladder: A Maturity Model for CRM Automation'
 slug: pipeline-automation-ladder
 category: CRM
+ctaKind: scorecard
 tags: ['CRM', 'CRM Automation', 'RevOps', 'Sales Automation', 'AI Agents', 'Pipeline', 'Framework']
 target_keyword: CRM automation maturity model
 seo_title: 'The Pipeline Automation Ladder: CRM Automation Maturity Model'

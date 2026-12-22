@@ -33,7 +33,6 @@ import {
 import { STATIC_ROUTES, NAV_LINKS, FOOTER_LINKS } from './lib/static-routes.mjs';
 import {
   escapeHtml,
-  escapeXml,
   plainText,
   applyHead as applyHeadWith,
   applyBody as applyBodyWith,
@@ -43,6 +42,7 @@ import {
   spaShellHtml,
   buildFeed,
 } from './lib/html.mjs';
+import { buildSitemap, buildNewsSitemap, buildLlmsTxt } from './lib/index-files.mjs';
 
 const DIST = 'dist';
 const SITE = 'https://danpearson.net';
@@ -52,9 +52,9 @@ const SITE = 'https://danpearson.net';
 const IMAGE = `${SITE}/android-chrome-512x512.png`;
 const OG_IMAGE = { url: `${SITE}/og-default.png`, width: 1200, height: 630 };
 const AUTHOR = 'Dan Pearson';
-const FEED_TITLE = 'Dan Pearson - AI CRM Automation and AI News';
+const FEED_TITLE = 'Dan Pearson - AI CRM Automation';
 const FEED_DESCRIPTION =
-  'Field notes and teardowns on AI CRM automation, plus a daily brief on the AI news that matters to businesses.';
+  'Field notes and teardowns on AI CRM automation: what works inside the CRM, what it costs, and why most projects stall at data capture.';
 const FEED_LIMIT = 50;
 const NEWS_CATEGORY = 'AI News';
 
@@ -91,6 +91,9 @@ async function loadPrerenderHelpers() {
       contents: [
         "export * from '@/lib/prerenderData';",
         "export { findStaticArticle } from '@/content/crm-articles.generated';",
+        "export { articleCta } from '@/lib/article-cta';",
+        "export { NEWSLETTER_PITCH } from '@/lib/newsletter-pitch';",
+        "export { CHECK_GROUPS, SCORECARD_QUESTIONS, SCORING_RULES } from '@/lib/scorecard';",
       ].join('\n'),
       resolveDir: process.cwd(),
       loader: 'ts',
@@ -124,6 +127,9 @@ async function loadPrerenderHelpers() {
 /** Class strings shared with the React components; see src/lib/prerender-classes.ts. */
 const UI = await loadTsModule('src/lib/prerender-classes.ts');
 
+/** The indexing rule, shared with the React pages; see src/lib/indexing.ts. */
+const indexing = await loadTsModule('src/lib/indexing.ts');
+
 /** Lucide icons as static SVG, with the attributes lucide-react renders. */
 const ICONS = {
   arrowRight: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
@@ -154,6 +160,7 @@ const HTML_CTX = {
   nav: UI.PRERENDER_NAV,
   navLinks: NAV_LINKS,
   footerLinks: FOOTER_LINKS,
+  robotsNoIndex: indexing.ROBOTS_NOINDEX,
 };
 
 const applyHead = (template, page) => applyHeadWith(template, page, HTML_CTX);
@@ -276,6 +283,16 @@ const absoluteImage = (src) => (/^https:\/\//.test(src || '') ? src : OG_IMAGE.u
 const formatArticleDate = (value) =>
   new Date(value).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
 
+/** Static copy of components/article/ArticleCta.tsx. The signup form needs JavaScript. */
+function articleCtaHtml(slug, category) {
+  const cta = helpers.articleCta(slug, category);
+  const inner =
+    cta.kind === 'newsletter'
+      ? `<h3>${escapeHtml(helpers.NEWSLETTER_PITCH.heading)}</h3><p>${escapeHtml(helpers.NEWSLETTER_PITCH.text)}</p>`
+      : `<p>${escapeHtml(cta.text)}</p><a href="${cta.href}?cta=${encodeURIComponent(slug)}">${escapeHtml(cta.label)}</a>`;
+  return `<aside class="mt-12" aria-label="What next">${inner}</aside>`;
+}
+
 /**
  * The article page in Article.tsx's layout: the same wrappers, breadcrumbs and
  * header classes, filled from the row React's first render reads (the
@@ -316,7 +333,9 @@ function articleShell(meta, row, html, related) {
       ? `<div class="${H.metaItem}"><span class="${H.metaLabel}">Updated:</span><time datetime="${escapeHtml(updated)}">${escapeHtml(formatArticleDate(updated))}</time></div>`
       : '',
     `<div class="${H.metaItem}">${icon('clock', H.metaIcon)}<span><span class="sr-only">Reading time: </span>${escapeHtml(row?.read_time ?? meta.read_time ?? '')}</span></div>`,
-    `<div class="${H.metaItem}">${icon('eye', H.metaIcon)}<span><span class="sr-only">Article has </span>${Number(row?.view_count) || 0} views</span></div>`,
+    row?.view_count != null
+      ? `<div class="${H.metaItem}">${icon('eye', H.metaIcon)}<span><span class="sr-only">Article has </span>${Number(row.view_count)} views</span></div>`
+      : '',
     `<div><span>By <span>${escapeHtml(row?.author || meta.author || AUTHOR)}</span></span></div>`,
   ].join('');
 
@@ -346,6 +365,7 @@ function articleShell(meta, row, html, related) {
             <div class="${A.body}">
               ${html}
             </div>
+            ${articleCtaHtml(meta.slug, category)}
             <nav aria-label="Related">
               ${related}
             </nav>
@@ -413,6 +433,8 @@ function articlePage({ meta, body }, row) {
 
   return {
     path: `/news/${meta.slug}`,
+    // Decided from the row React's first render reads, so the two heads agree.
+    noIndex: !indexing.isArticleIndexed(row ?? meta),
     title: `${meta.seo_title || meta.title} | ${AUTHOR}`,
     description: meta.seo_description || meta.excerpt,
     type: 'article',
@@ -555,6 +577,7 @@ function moneyPage(crm, articles) {
             `<li><strong>${escapeHtml(check.group)} &mdash; ${escapeHtml(check.name)}:</strong> ${escapeHtml(check.question)}</li>`
         ).join('\n        ')}
       </ol>
+      <p><a href="${crm.SCORECARD_PATH}">Score your CRM on these twelve checks, free</a></p>
 
       <h2>Frequently asked questions</h2>
       <dl>
@@ -795,12 +818,12 @@ function topicHubPage(topic, config, list) {
 
   return {
     path,
+    noIndex: !indexing.isListingIndexed(list),
     title: `${config.title} - Complete Guide & Resources | ${AUTHOR}`,
     description: config.description,
     schemas,
     content,
-    // A hub with nothing in it is a thin page; keep it out of the sitemap.
-    sitemap: list.length ? { priority: '0.6', changefreq: 'weekly' } : null,
+    sitemap: { priority: '0.6', changefreq: 'weekly' },
   };
 }
 
@@ -834,12 +857,33 @@ function staticRouteExtras(route, { articlePages, topicHubs }) {
       <ul>
         <li><a href="/ai-crm-automation">AI CRM automation consulting and the 12-point audit</a></li>
         <li><a href="/projects">The SaaS platforms behind the CRM automation work</a></li>
-        <li><a href="/connect">Book an audit or get in touch</a></li>
+        <li><a href="/book-audit">Book an audit</a></li>
+        <li><a href="/connect">Get in touch</a></li>
       </ul>`;
     case '/faq':
       return `<p><a href="/ai-crm-automation">Questions on AI CRM automation, answered on the services page</a></p>`;
     case '/connect':
       return `<p><a href="/ai-crm-automation">What the CRM automation audit covers and what it costs</a></p>`;
+    case '/book-audit':
+      return `<p>The audit is ${escapeHtml(crm.SERVICE_TIERS[0].priceLabel)} and takes ${escapeHtml(crm.SERVICE_TIERS[0].duration)}. <a href="/ai-crm-automation">What it covers</a></p>
+      <p>The audit is for teams of ${crm.AUDIT_SEAT_BAND.min} to ${crm.AUDIT_SEAT_BAND.max} CRM seats.</p>`;
+    case crm.SCORECARD_PATH:
+      return `${helpers.CHECK_GROUPS.map(
+        (group) => `<h2>${group}</h2>
+      <dl>
+        ${helpers.SCORECARD_QUESTIONS.filter((question) => question.group === group)
+          .map(
+            ({ name, question, choices }) =>
+              `<dt>${escapeHtml(name)}: ${escapeHtml(question)}</dt><dd>${choices.map(escapeHtml).join(' / ')}</dd>`
+          )
+          .join('\n        ')}
+      </dl>`
+      ).join('\n      ')}
+      <h2>How the scoring works</h2>
+      <dl>
+        ${helpers.SCORING_RULES.map(({ rung, needs }) => `<dt>Rung ${rung}: ${escapeHtml(crm.PIPELINE_AUTOMATION_LADDER[rung].name)}</dt><dd>${escapeHtml(needs)}</dd>`).join('\n        ')}
+      </dl>
+      <p><a href="/ai-crm-automation">The Pipeline Automation Ladder and the full audit</a></p>`;
     default:
       return '';
   }
@@ -869,6 +913,7 @@ function staticPage(route, context) {
 
   return {
     path: route.path,
+    noIndex: route.noIndex,
     title: route.title,
     description: route.description,
     schemas: [
@@ -899,101 +944,14 @@ function writeSpaShell(template) {
   writeFileSync(join(DIST, 'spa.html'), spaShellHtml(template, HTML_CTX));
 }
 
-// --- sitemap --------------------------------------------------------------
+// --- sitemaps, feed and llms.txt --------------------------------------------
+// The builders are in scripts/lib/index-files.mjs and scripts/lib/html.mjs.
+// Each one skips pages with `noIndex`.
 
-/**
- * Category and tag archives with enough articles to be worth a crawl, at the
- * URLs CategoryArchive.tsx and TagArchive.tsx give as canonical: the category
- * as stored, and the tag lowercased with spaces turned into hyphens. A tag on
- * a single article is a one-link page, so tags need two.
- */
-function archiveEntries(pages) {
-  const categories = new Map();
-  const tags = new Map();
-  const bump = (map, key, lastmod) => {
-    const entry = map.get(key) || { count: 0, lastmod: '' };
-    entry.count += 1;
-    if (lastmod && lastmod > entry.lastmod) entry.lastmod = lastmod;
-    map.set(key, entry);
-  };
-  for (const page of pages) {
-    if (!page.archive) continue;
-    const lastmod = String(page.lastmod || '').slice(0, 10);
-    if (page.archive.category) bump(categories, page.archive.category, lastmod);
-    for (const tag of new Set(page.archive.tags.map((t) => t.toLowerCase().replace(/\s+/g, '-')))) {
-      bump(tags, tag, lastmod);
-    }
-  }
-  return [
-    ...[...categories].map(([category, { lastmod }]) => ({
-      loc: `${SITE}/news/category/${encodeURIComponent(category)}`,
-      lastmod,
-      changefreq: 'weekly',
-      priority: '0.5',
-    })),
-    ...[...tags]
-      .filter(([, { count }]) => count >= 2)
-      .map(([tag, { lastmod }]) => ({
-        loc: `${SITE}/news/tag/${encodeURIComponent(tag)}`,
-        lastmod,
-        changefreq: 'weekly',
-        priority: '0.4',
-      })),
-  ];
-}
-
-/**
- * Rebuilds sitemap.xml from what this build serves: the routes written above
- * (static pages, topic hubs, every article it could read) and the archives
- * those articles fill.
- *
- * It used to carry forward every URL already in public/sitemap.xml so database
- * articles survived a build without credentials. That also kept URLs alive
- * that matched nothing, and with dist/404.html in place an article the build
- * did not write is a 404 anyway. The production build reads the database, so
- * its articles are pages here and land in the sitemap on their own. Note that
- * the React route at src/pages/SitemapXML.tsx never serves /sitemap.xml in
- * production: the static file wins, so this is the sitemap crawlers fetch.
- */
 function writeSitemap(pages) {
-  const today = new Date().toISOString().split('T')[0];
-  const entries = new Map();
-
-  for (const page of pages) {
-    if (!page.sitemap) continue;
-    const loc = page.path === '/' ? SITE : `${SITE}${page.path}`;
-    entries.set(loc, {
-      loc,
-      lastmod: String(page.lastmod || today).slice(0, 10),
-      changefreq: page.sitemap.changefreq,
-      priority: page.sitemap.priority,
-    });
-  }
-
-  for (const entry of archiveEntries(pages)) {
-    if (!entries.has(entry.loc))
-      entries.set(entry.loc, { ...entry, lastmod: entry.lastmod || today });
-  }
-
-  const urls = [...entries.values()]
-    .sort((a, b) => Number(b.priority) - Number(a.priority) || a.loc.localeCompare(b.loc))
-    .map(
-      (url) => `  <url>
-    <loc>${escapeXml(url.loc)}</loc>
-    <lastmod>${url.lastmod}</lastmod>
-    <changefreq>${url.changefreq}</changefreq>
-    <priority>${url.priority}</priority>
-  </url>`
-    );
-
-  const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.join('\n')}
-</urlset>
-`;
-
+  const { xml, count } = buildSitemap(pages, { site: SITE });
   writeFileSync(join(DIST, 'sitemap.xml'), xml);
-  return urls.length;
+  return count;
 }
 
 // --- feed -----------------------------------------------------------------
@@ -1021,69 +979,26 @@ function writeFeed(pages) {
   return count;
 }
 
-// --- news sitemap ---------------------------------------------------------
-
-/**
- * Google News sitemap for the daily brief. Google only reads entries from the
- * last two days, so it stays small; the site rebuilds on every publish, which
- * is what keeps it current. Written even when empty so the URL in robots.txt
- * never 404s.
- */
-function writeNewsSitemap(pages, now = Date.now()) {
-  const cutoff = now - 48 * 3600_000;
-  const entries = pages
-    .filter((page) => page.news && new Date(page.news.published_iso).getTime() >= cutoff)
-    .map(
-      (page) => `  <url>
-    <loc>${SITE}${page.path}</loc>
-    <news:news>
-      <news:publication>
-        <news:name>${escapeXml(AUTHOR)}</news:name>
-        <news:language>en</news:language>
-      </news:publication>
-      <news:publication_date>${new Date(page.news.published_iso).toISOString()}</news:publication_date>
-      <news:title>${escapeXml(page.news.title)}</news:title>
-    </news:news>
-  </url>`
-    );
-
-  writeFileSync(
-    join(DIST, 'news-sitemap.xml'),
-    `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
-${entries.join('\n')}
-</urlset>
-`
-  );
-  return entries.length;
+function writeNewsSitemap(pages) {
+  const { xml, count } = buildNewsSitemap(pages, { site: SITE, author: AUTHOR });
+  writeFileSync(join(DIST, 'news-sitemap.xml'), xml);
+  return count;
 }
 
-// --- llms.txt -------------------------------------------------------------
-
-/**
- * llms.txt (llmstxt.org): a plain-text map of the site for language models
- * and the agents that browse on their behalf. Cheap to produce, and the one
- * file an assistant can read to learn what this site is authoritative on.
- */
-function writeLlmsTxt(crm, crmArticles, dbArticles) {
-  const line = ({ meta }) =>
-    `- [${meta.title}](${SITE}/news/${meta.slug}): ${plainText(meta.excerpt)}`;
-  const news = dbArticles.filter(({ meta }) => meta.category === NEWS_CATEGORY).slice(0, 20);
-  const guides = dbArticles.filter(({ meta }) => meta.category === 'Product Reviews').slice(0, 10);
-
-  const sections = [
-    `# ${AUTHOR}`,
-    `> ${plainText(crm.POSITIONING_STATEMENT)}`,
-    plainText(crm.THESIS),
-    `## About\n\n- [About Dan Pearson](${SITE}/about): fifteen years in sales and business development, then seven SaaS platforms, then AI CRM automation.\n- [Projects](${SITE}/projects): the SaaS platforms and the CRM automation case studies behind them.\n- [News and insights](${SITE}/news): every article, newest first.\n- [AI CRM automation topic hub](${SITE}/topics/ai-crm-automation): all the CRM automation writing in one place.`,
-    `## Services\n\n- [AI CRM automation consulting](${SITE}/ai-crm-automation): the Pipeline Automation Ladder, the 12-point audit and published pricing.\n- [Contact](${SITE}/connect)`,
-    `## AI CRM automation\n\n${crmArticles.map(line).join('\n')}`,
-  ];
-  if (news.length)
-    sections.push(`## Daily AI news briefs (most recent)\n\n${news.map(line).join('\n')}`);
-  if (guides.length) sections.push(`## Optional\n\n${guides.map(line).join('\n')}`);
-
-  writeFileSync(join(DIST, 'llms.txt'), `${sections.join('\n\n')}\n`);
+function writeLlmsTxt(crm, crmArticles, dbArticles, pages) {
+  writeFileSync(
+    join(DIST, 'llms.txt'),
+    buildLlmsTxt({
+      site: SITE,
+      author: AUTHOR,
+      positioning: crm.POSITIONING_STATEMENT,
+      thesis: crm.THESIS,
+      crmArticles,
+      dbArticles,
+      newsCategory: NEWS_CATEGORY,
+      pages,
+    })
+  );
 }
 
 // --- main -----------------------------------------------------------------
@@ -1221,6 +1136,7 @@ for (const page of pages) {
         schemas: page.schemas,
         image: page.image,
         article: page.article,
+        noIndex: page.noIndex,
       }),
       page.content,
       { matched: page.matched }
@@ -1246,7 +1162,7 @@ for (const page of pages) {
 const urlCount = writeSitemap(pages);
 const itemCount = writeFeed(pages);
 const newsCount = writeNewsSitemap(pages);
-writeLlmsTxt(crm, articles, dbArticles);
+writeLlmsTxt(crm, articles, dbArticles, pages);
 console.log(
-  `prerender: ${pages.length} routes (${dbArticles.length} from the database), ${urlCount} sitemap URLs, ${itemCount} feed items, ${newsCount} news sitemap URLs, ${preloadedRoutes} with route chunk preloads`
+  `prerender: ${pages.length} routes (${dbArticles.length} from the database), ${urlCount} sitemap URLs, ${itemCount} feed items, ${newsCount} news sitemap URLs, ${pages.filter((page) => page.noIndex).length} noindexed, ${preloadedRoutes} with route chunk preloads`
 );

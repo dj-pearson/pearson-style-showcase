@@ -603,7 +603,7 @@ const News = () => {
               subscribed. */}
           <div className="py-8 sm:py-12 md:py-16 border-t border-gray-800">
             <div className="max-w-2xl mx-auto">
-              <NewsletterSignup />
+              <NewsletterSignup source="news" />
             </div>
           </div>
         </div>

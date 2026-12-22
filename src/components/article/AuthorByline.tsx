@@ -1,8 +1,8 @@
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Linkedin, Mail, ExternalLink } from 'lucide-react';
+import { Linkedin, Mail } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { useProfileSettings } from '@/hooks/useProfileSettings';
+import { DEFAULT_BIO_HEADLINE, useProfileSettings } from '@/hooks/useProfileSettings';
 import { trackCTA } from '@/components/Analytics';
 
 interface AuthorBylineProps {
@@ -35,7 +35,7 @@ const AuthorByline = ({ authorName = 'Dan Pearson', showFullBio = true }: Author
 
   const authorInfo = {
     name: 'Dan Pearson',
-    title: profile?.bio_headline || 'AI CRM Automation Consultant',
+    title: profile?.bio_headline || DEFAULT_BIO_HEADLINE,
     bio: profile?.bio_subheadline || DEFAULT_BIO,
     credentials: DEFAULT_CREDENTIALS,
     email: profile?.email || 'dan@danpearson.net',
@@ -130,12 +130,11 @@ const AuthorByline = ({ authorName = 'Dan Pearson', showFullBio = true }: Author
                 className="hover:bg-primary/10 hover:border-primary"
               >
                 <Link
-                  to="/connect"
+                  to="/book-audit"
                   className="flex items-center gap-2"
-                  onClick={() => trackCTA('Schedule a Call', 'Author byline', '/connect')}
+                  onClick={() => trackCTA('Book an audit', 'Author byline', '/book-audit')}
                 >
-                  <ExternalLink className="w-4 h-4" />
-                  Schedule a Call
+                  Book an audit
                 </Link>
               </Button>
             </div>

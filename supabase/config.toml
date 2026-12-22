@@ -223,7 +223,16 @@ verify_jwt = false
 [functions.newsletter-unsubscribe]
 verify_jwt = false
 
+[functions.newsletter-send]
+verify_jwt = true
+
 [functions.send-contact-email]
+verify_jwt = false
+
+[functions.submit-audit-request]
+verify_jwt = false
+
+[functions.crm-scorecard]
 verify_jwt = false
 
 [functions.generate-ai-article]
@@ -272,6 +281,9 @@ verify_jwt = false
 verify_jwt = false
 
 [functions.track-affiliate-click]
+verify_jwt = false
+
+[functions.track-event]
 verify_jwt = false
 
 # --- Diagnostic/admin functions kept authenticated (reviewed, US-059) ---

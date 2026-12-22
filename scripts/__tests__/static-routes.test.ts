@@ -11,6 +11,7 @@ interface StaticRoute {
   description: string;
   h1: string;
   intro: string;
+  noIndex?: boolean;
 }
 
 const routes: StaticRoute[] = STATIC_ROUTES;
@@ -38,6 +39,7 @@ describe('prerender static route table', () => {
       const source = readFileSync(route.source, 'utf8');
       expect(source).toContain(route.titleInSource ?? `title="${route.title}"`);
       expect(source).toContain(`description="${route.description}"`);
+      expect(/\bnoIndex\b/.test(source)).toBe(Boolean(route.noIndex));
     }
   );
 

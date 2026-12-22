@@ -336,6 +336,9 @@ npm run build
 
 # Preview production build
 npm run preview
+
+# Check danpearson.net itself (read-only; also runs nightly in GitHub Actions)
+npm run verify:production
 ```
 
 ### Branch Strategy
@@ -2040,6 +2043,17 @@ For questions or clarifications, refer to:
 **Never delete what Claude Code relies on.** Repo `CLAUDE.md` files, `~/.claude/projects/*/memory/`, `.claude/skills/`, settings. Copy from them freely; removing or stubbing them is Dj's call alone.
 
 **Evidence only.** Verify state from the actual file or command before claiming anything is done or in place. If unsure, say so and go find out.
+
+**Work that waits on Dj is a GitHub issue labelled `on-dj`, and nowhere else.** That one label, across both orgs (`dj-pearson`, `Pearson-Media`), is the operator's to-do list: github.com/issues/assigned, or "Assigned to me" in the GitHub app. No hub, board or doc table has to be running for it.
+- **File only what only Dj can do**: a secret or token to create, an account, a payment, a platform form, a decision, an approval. If an agent could do it, do it instead.
+- **Search before filing**: `gh search issues --label on-dj --state open --owner dj-pearson --owner Pearson-Media "<keywords>"`. If one already covers it, comment there; never open a second.
+- **File in the repo the work belongs to**: `gh issue create --assignee @me --label on-dj --title ... --body-file ...`. Portfolio-wide items go to `dj-pearson/Server`, vault items to `dj-pearson/Hermes`. Always add `--label project:<key>` with the project's registry key, e.g. `project:gradethread` or `project:eatpal` (`project:portfolio` when it spans projects; Server and Hermes carry every key, a project repo carries its own). Add `needs-hub` only if the payoff exists solely while the local ADE Hub is running.
+- **The bar for the body**: an assistant who is not a developer can finish it line by line without asking anyone. Use the sections `## Why` (what it unblocks: story ids, features), `## You need` (logins and tools), `## Steps` (numbered; exact URLs, menu paths, Infisical project/environment/secret NAME, file paths, commands and the folder to run them from; for a decision, the options, a recommendation and how to record the choice), `## Done when` (a check the assistant can run) and `## Notes`. Names of secrets, never values.
+- **Close the loop**: at the start of work, `gh issue list --label on-dj --state closed --search "closed:>=<last run date>"` in this repo, and pick up whatever those closures unblocked. When you can verify an item is done (the secret now exists, the setting is on), close it with a comment saying how you checked.
+
+**Sessions share GitHub, not memory.** On this PC, coord prints a "Shared state" brief when a session starts: open `on-dj` and `agent-work` issues for this project, `on-dj` issues Dj closed in the last 7 days, and open `agent/*` PRs. Read it before planning; where it is absent (another machine, a cloud session), run the same searches with `gh`.
+- **Work you find and will not do in this session is an issue labelled `agent-work`**, never a line in a summary: `gh issue create --label agent-work --label project:<key> --title ... --body-file ...`, in the repo it belongs to, after searching for an existing one. The body says what you found, where (`file:line`), why it matters and what you checked; the next session starts from it.
+- **Starting on one, say so**: comment on the issue before you begin and link the PR when you finish, so two sessions don't take the same one. Close it with the PR or commit that did it.
 
 **Operating principles.** Distilled from the ADE Hub's design rules (the Server repo's `hub/CLAUDE.md`, with the reasoning in its `docs/engineering-log.md`); they hold in every repo.
 

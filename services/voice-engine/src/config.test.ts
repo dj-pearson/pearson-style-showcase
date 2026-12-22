@@ -13,7 +13,7 @@ const good = {
 describe('loadConfig', () => {
   it('applies the documented defaults', () => {
     const c = loadConfig(good);
-    expect(c.model).toBe('claude-opus-5-5');
+    expect(c.model).toBe('claude-opus-5-6');
     expect(c.dryRun).toBe(true);
     expect(c.handle).toBe('@danpearson');
     expect(c.denyTerms).toEqual([]);

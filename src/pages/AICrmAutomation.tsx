@@ -7,13 +7,16 @@ import SEO from '@/components/SEO';
 import StructuredData from '@/components/SEO/StructuredData';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import { useAnalytics } from '@/components/Analytics';
+import { bookAuditPath } from '@/lib/lead-form';
 import { getCanonicalUrl } from '@/lib/seo';
 import {
   AUDIT_CHECKS,
+  AUDIT_SEAT_BAND,
   CRM_FAQS,
   FAILURE_MODES,
   METHOD_ARTICLES,
   PIPELINE_AUTOMATION_LADDER,
+  SCORECARD_PATH,
   SERVICE_TIERS,
   THESIS,
   type AuditCheck,
@@ -49,7 +52,7 @@ const AICrmAutomation = () => {
           url: PAGE_URL,
           audience: {
             '@type': 'BusinessAudience',
-            name: 'Sales-led revenue teams of 5-50 seats',
+            name: `Sales-led revenue teams of ${AUDIT_SEAT_BAND.min}-${AUDIT_SEAT_BAND.max} seats`,
           },
           offerCatalogName: 'AI CRM Automation Services',
           offers: SERVICE_TIERS.map((tier) => ({
@@ -123,7 +126,8 @@ const AICrmAutomation = () => {
             </p>
             <div className="flex flex-col sm:flex-row gap-4">
               <Link
-                to="/connect"
+                to={bookAuditPath('crm-page-hero')}
+                state={{ from: '/ai-crm-automation' }}
                 onClick={() => trackCTA('Book an audit', 'CRM money page hero')}
                 className="btn-futuristic mobile-button inline-flex items-center justify-center text-base font-bold"
               >
@@ -301,6 +305,18 @@ const AICrmAutomation = () => {
                 </div>
               ))}
             </div>
+
+            <p className="mt-10 text-base sm:text-lg text-muted-foreground leading-relaxed max-w-[68ch]">
+              The free scorecard turns these twelve into questions and tells you which rung
+              you&apos;re on and what to fix first. No email needed.{' '}
+              <Link
+                to={SCORECARD_PATH}
+                onClick={() => trackCTA('Score your CRM', 'CRM money page audit', SCORECARD_PATH)}
+                className="text-primary underline underline-offset-2"
+              >
+                Score your CRM
+              </Link>
+            </p>
           </section>
 
           {/* Offer ladder ------------------------------------------------------ */}
@@ -516,7 +532,8 @@ const AICrmAutomation = () => {
               me which CRM you are on and what your pipeline is lying about.
             </p>
             <Link
-              to="/connect"
+              to={bookAuditPath('crm-page-footer')}
+              state={{ from: '/ai-crm-automation' }}
               onClick={() => trackCTA('Book an audit', 'CRM money page footer')}
               className="btn-futuristic mobile-button inline-flex items-center justify-center text-base font-bold"
             >

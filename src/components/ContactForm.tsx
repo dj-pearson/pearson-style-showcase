@@ -17,31 +17,20 @@ import {
 } from '@/components/ui/form';
 import { Progress } from '@/components/ui/progress';
 import { invokeEdgeFunction } from '@/lib/edge-functions';
+import {
+  CONTACT_EMAIL,
+  leadEmail,
+  leadName,
+  useLeadSource,
+  useSubmissionId,
+  type LeadResponse,
+} from '@/lib/lead-form';
 import { logger } from '@/lib/logger';
 import { useAnalytics } from '@/components/Analytics';
 
-/*
- * Letters from any script, plus the combining marks that accented and
- * non-Latin names are built from, and the four separators real names use:
- * space, hyphen, apostrophe (straight and the curly one phone keyboards
- * insert), and the period in an initial.
- *
- * The previous rule was /^[a-zA-Z\s]+$/, which rejected O'Brien, Mary-Jane,
- * Jose Garcia spelled with its accent, and every name not written in Latin
- * letters - people who then had no way to send a message at all.
- */
-const NAME_PATTERN = /^[\p{L}\p{M}][\p{L}\p{M}\s'\u2019.-]*$/u;
-
 export const contactSchema = z.object({
-  name: z
-    .string()
-    .min(2, 'Name must be at least 2 characters')
-    .max(50, 'Name must be less than 50 characters')
-    .regex(NAME_PATTERN, 'Name must start with a letter and contain no digits or symbols'),
-  email: z
-    .string()
-    .email('Please enter a valid email address')
-    .max(100, 'Email must be less than 100 characters'),
+  name: leadName,
+  email: leadEmail,
   subject: z
     .string()
     .min(5, 'Subject must be at least 5 characters')
@@ -54,16 +43,16 @@ export const contactSchema = z.object({
 
 type ContactFormData = z.infer<typeof contactSchema>;
 
-// The address the rest of the site publishes (Footer, Connect, AuthorByline).
-const CONTACT_EMAIL = 'dan@danpearson.net';
-
 const ContactForm = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [sentTo, setSentTo] = useState<string | null>(null);
+  const [notified, setNotified] = useState(true);
   const [submitError, setSubmitError] = useState(false);
   const startTracked = useRef(false);
   const sentHeadingRef = useRef<HTMLHeadingElement>(null);
   const { trackContactForm } = useAnalytics();
+  const submissionIdFor = useSubmissionId();
+  const source = useLeadSource('connect-form');
 
   const form = useForm<ContactFormData>({
     resolver: zodResolver(contactSchema),
@@ -97,12 +86,14 @@ const ContactForm = () => {
     trackContactForm('submit');
 
     try {
-      const { error } = await invokeEdgeFunction('send-contact-email', {
+      const { data: stored, error } = await invokeEdgeFunction<LeadResponse>('send-contact-email', {
         body: {
           name: data.name,
           email: data.email,
           subject: data.subject,
           message: data.message,
+          submission_id: submissionIdFor(data),
+          ...source,
         },
       });
 
@@ -111,6 +102,7 @@ const ContactForm = () => {
       }
 
       trackContactForm('success');
+      setNotified(stored?.notified !== false);
       setSentTo(data.email);
     } catch (error) {
       // The raw error is for the log; the reader gets a way to reach me.
@@ -137,7 +129,9 @@ const ContactForm = () => {
   // inserted together with its text is often not announced at all, so the
   // text changes here instead.
   const statusMessage = sentTo
-    ? `Message sent. I'll reply to ${sentTo} within one business day.`
+    ? notified
+      ? `Message sent. I'll reply to ${sentTo} within one business day.`
+      : `Message saved, but the email telling me about it failed. If it's urgent, write to ${CONTACT_EMAIL}.`
     : isSubmitting
       ? 'Sending your message...'
       : '';
@@ -158,12 +152,25 @@ const ContactForm = () => {
             tabIndex={-1}
             className="mobile-heading-sm mb-2 focus:outline-none"
           >
-            Message sent.
+            {notified ? 'Message sent.' : 'Message saved.'}
           </h2>
           <p className="text-base text-muted-foreground">
             I&apos;ll reply to <span className="font-medium text-foreground">{sentTo}</span> within
             one business day.
           </p>
+          {!notified && (
+            <p className="text-base text-muted-foreground mt-3">
+              The email that tells me about it failed, so I may see it late. If it&apos;s urgent,
+              write to{' '}
+              <a
+                href={`mailto:${CONTACT_EMAIL}`}
+                className="font-medium text-foreground underline underline-offset-2"
+              >
+                {CONTACT_EMAIL}
+              </a>
+              .
+            </p>
+          )}
         </div>
       </div>
     );
@@ -331,7 +338,8 @@ const ContactForm = () => {
             </Button>
 
             <p className="text-xs text-muted-foreground text-center">
-              We use the details you provide only to respond to your message. See our{' '}
+              We use the details you provide to respond to your message, and keep a note of the page
+              and link that brought you here. See our{' '}
               <Link to="/privacy" className="underline underline-offset-2 hover:text-primary">
                 Privacy Policy
               </Link>{' '}

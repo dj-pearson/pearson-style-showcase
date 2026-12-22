@@ -53,6 +53,9 @@ const {
   AITools,
   AICrmAutomation,
   Connect,
+  BookAudit,
+  CrmScorecard,
+  CrmScorecardResult,
   AdminLogin,
   AdminDashboard,
   NotFound,
@@ -151,6 +154,12 @@ const App = () => (
                   <Route path="/ai-crm-automation" element={<AICrmAutomation />} />
                   <Route path="/ai-tools" element={<AITools />} />
                   <Route path="/connect" element={<Connect />} />
+                  <Route path="/book-audit" element={<BookAudit />} />
+                  <Route path="/tools/crm-automation-scorecard" element={<CrmScorecard />} />
+                  <Route
+                    path="/tools/crm-automation-scorecard/r/:id"
+                    element={<CrmScorecardResult />}
+                  />
                   <Route path="/search" element={<Search />} />
                   {/* Public system status page (no auth required) */}
                   <Route path="/status" element={<Status />} />

@@ -374,7 +374,10 @@ that set is rejected with 401 before it loads.
 - `oauth-proxy` - OAuth authorize and callback
 - `receive-email` - Email webhook receiver
 - `send-contact-email` - Contact form handler
+- `submit-audit-request` - Audit intake from /book-audit
+- `crm-scorecard` - Free CRM scorecard: save, read and email a result
 - `track-affiliate-click` - Affiliate tracking
+- `track-event` - First-party funnel events
 
 **Authenticated Functions** (require JWT):
 

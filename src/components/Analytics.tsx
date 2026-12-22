@@ -1,6 +1,8 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
-import { hasConsent } from '@/lib/consent';
+import { hasConsent, onConsentChange } from '@/lib/consent';
+import { recordFunnelEvent, type FunnelCta, type FunnelLocation } from '@/lib/funnel-events';
+import { redactIds } from '@/lib/redact-ids';
 import { shouldSuppressForOddTraffic } from '@/lib/traffic-detection';
 
 /*
@@ -34,7 +36,7 @@ function isUnderSegment(pathname: string, segment: string): boolean {
  * tracked at all. Admin and auth pages are skipped; newsletter pages drop the
  * whole query (their links carry one-time tokens); everywhere else the
  * credential-bearing params are removed. The hash is always dropped, since
- * Supabase puts access tokens there on OAuth redirects.
+ * Supabase puts access tokens there on OAuth redirects. Record ids are redacted.
  */
 export function sanitizePageLocation(href: string): string | null {
   let url: URL;
@@ -45,11 +47,30 @@ export function sanitizePageLocation(href: string): string | null {
   }
   const { pathname } = url;
   if (isUnderSegment(pathname, '/admin') || isUnderSegment(pathname, '/auth')) return null;
-  if (isUnderSegment(pathname, '/newsletter')) return `${url.origin}${pathname}`;
+  if (isUnderSegment(pathname, '/newsletter')) return redactIds(`${url.origin}${pathname}`);
 
   for (const name of SENSITIVE_PARAMS) url.searchParams.delete(name);
   url.hash = '';
-  return url.toString();
+  return redactIds(url.toString());
+}
+
+/** gtag reads document.referrer by itself, so it needs the same treatment. */
+const pageReferrer = () => sanitizePageLocation(document.referrer) ?? '';
+
+/**
+ * The defaults for events gtag sends without us (Enhanced Measurement), which
+ * would otherwise carry the raw URL and referrer. 'set' rather than 'config':
+ * a config call sends its own page_view, which doubled every navigation.
+ */
+function setPageDefaults(): void {
+  if (typeof window.gtag !== 'function' || !hasConsent('analytics')) return;
+  const pageLocation = sanitizePageLocation(window.location.href);
+  if (!pageLocation) return;
+  window.gtag('set', {
+    page_path: redactIds(window.location.pathname),
+    page_location: pageLocation,
+    page_referrer: pageReferrer(),
+  });
 }
 
 /**
@@ -65,7 +86,11 @@ function sendEvent(name: string, params: Record<string, unknown> = {}): void {
   if (shouldSuppressForOddTraffic()) return;
   const pageLocation = sanitizePageLocation(window.location.href);
   if (!pageLocation) return;
-  window.gtag('event', name, { ...params, page_location: pageLocation });
+  window.gtag('event', name, {
+    ...params,
+    page_location: pageLocation,
+    page_referrer: pageReferrer(),
+  });
 }
 
 /** Legacy positional event: (action, category, label, value). */
@@ -96,7 +121,10 @@ export function trackConversion(conversionType: string, label?: string, value?: 
  */
 export function trackNewsletterSignup(status: 'attempt' | 'success' | 'failure') {
   trackEvent(`newsletter_${status}`, 'Newsletter', `Newsletter signup ${status}`);
-  if (status === 'success') sendEvent('sign_up', { method: 'newsletter' });
+  if (status === 'success') {
+    sendEvent('sign_up', { method: 'newsletter' });
+    recordFunnelEvent('newsletter_requested');
+  }
 }
 
 /** The subscriber clicked the opt-in link and the address is now confirmed. */
@@ -112,6 +140,19 @@ export function trackContactForm(status: 'start' | 'submit' | 'success' | 'failu
   trackEvent(`contact_form_${status}`, 'Contact', `Contact form ${status}`);
   if (status === 'success') {
     sendEvent('generate_lead', { lead_source: 'contact_form', currency: 'USD', value: LEAD_VALUE });
+    recordFunnelEvent('contact_sent');
+  }
+}
+
+export function trackAuditRequest(status: 'submit' | 'success' | 'failure') {
+  trackEvent(`audit_request_${status}`, 'Audit', `Audit request ${status}`);
+  if (status === 'success') {
+    sendEvent('generate_lead', {
+      lead_source: 'audit_request',
+      currency: 'USD',
+      value: LEAD_VALUE,
+    });
+    recordFunnelEvent('audit_requested');
   }
 }
 
@@ -119,9 +160,29 @@ export function trackOutboundLink(url: string, label?: string) {
   trackEvent('outbound_click', 'Outbound Link', label || url);
 }
 
-/** A call-to-action click. `location` names where on the site it sits. */
-export function trackCTA(name: string, location: string, linkUrl?: string) {
+/**
+ * A call-to-action click. `location` names where on the site it sits. Both are
+ * on the lists in _shared/funnel-events.ts, and nothing else is accepted, so
+ * neither can hold something a visitor typed. An audit CTA is one whose
+ * label says so or that opens /book-audit.
+ */
+export function trackCTA(name: FunnelCta, location: FunnelLocation, linkUrl?: string) {
   sendEvent('cta_click', { cta_name: name, cta_location: location, link_url: linkUrl });
+  const isAudit = /\baudit\b/i.test(name) || linkUrl?.startsWith('/book-audit');
+  recordFunnelEvent(isAudit ? 'audit_cta_clicked' : 'cta_clicked', {
+    cta: name,
+    location,
+    page: redactIds(window.location.pathname),
+  });
+}
+
+/**
+ * The visitor opened the calendar. What they do there happens on another
+ * site, so this is the last booking step the page can see.
+ */
+export function trackBookingIntent(name: string, location: string, linkUrl: string) {
+  sendEvent('cta_click', { cta_name: name, cta_location: location, link_url: linkUrl });
+  recordFunnelEvent('booking_opened');
 }
 
 /** A search the visitor settled on. Empty terms are ignored; long ones are capped. */
@@ -145,6 +206,13 @@ export function trackShare(method: string, slug: string) {
 export const usePageViewTracking = () => {
   const { pathname } = useLocation();
 
+  // Not left to idle time: gtag.js may send something of its own before then.
+  // Consent given later on this page loads gtag.js at that moment.
+  useEffect(() => {
+    setPageDefaults();
+    return onConsentChange(setPageDefaults);
+  }, [pathname]);
+
   useEffect(() => {
     const trackPageView = () => {
       if (typeof window === 'undefined' || typeof window.gtag !== 'function') return;
@@ -152,13 +220,11 @@ export const usePageViewTracking = () => {
       const pageLocation = sanitizePageLocation(window.location.href);
       if (!pageLocation) return;
 
-      // 'set' rather than 'config': a config call sends its own page_view,
-      // which doubled every navigation with the explicit event below.
-      window.gtag('set', { page_path: pathname });
       window.gtag('event', 'page_view', {
         page_title: document.title,
         page_location: pageLocation,
-        page_path: pathname,
+        page_referrer: pageReferrer(),
+        page_path: redactIds(pathname),
       });
     };
 
@@ -182,8 +248,10 @@ const helpers = {
   trackNewsletterSignup,
   trackNewsletterConfirmed,
   trackContactForm,
+  trackAuditRequest,
   trackOutboundLink,
   trackCTA,
+  trackBookingIntent,
   trackSearch,
   trackShare,
 };

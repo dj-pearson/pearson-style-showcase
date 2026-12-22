@@ -12,6 +12,7 @@ import { Tables } from '@/integrations/supabase/types';
 import { ArticleListSkeleton } from '@/components/skeletons';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import { validateUrlParam } from '@/lib/security';
+import { isListingIndexed } from '@/lib/indexing';
 import {
   fetchSeededStaticSlugs,
   selectStaticArticles,
@@ -89,8 +90,9 @@ const CategoryArchive = () => {
     category;
   const canonicalPath = `/news/category/${encodeURIComponent(canonicalCategory)}`;
 
-  // A failed load or an empty category is a thin page; keep it out of the index.
-  const noIndex = !isLoading && (!!error || (articles?.length ?? 0) === 0);
+  // A failed load, an empty category, or one holding only noindexed articles stays
+  // out of the index.
+  const noIndex = !isLoading && (!!error || !isListingIndexed(articles ?? []));
 
   // Format category name for display
   const categoryDisplay = category

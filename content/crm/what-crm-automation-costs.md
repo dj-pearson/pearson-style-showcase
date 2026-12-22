@@ -2,6 +2,7 @@
 title: 'What CRM Automation Actually Costs in 2026'
 slug: what-crm-automation-costs
 category: CRM
+ctaKind: calculator
 tags: ['CRM', 'CRM Automation', 'Pricing', 'RevOps', 'Sales Automation', 'Pipeline']
 target_keyword: CRM automation cost
 seo_title: 'What CRM Automation Costs in 2026 (Worked Arithmetic)'

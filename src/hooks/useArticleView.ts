@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { getDbForCurrentUser } from '@/integrations/supabase/public-client';
+import { recordFunnelEventOnConsent } from '@/lib/funnel-events';
 import { logger } from '@/lib/logger';
 
 /** How long a reader has to stay before the visit counts as a read. */
@@ -28,6 +29,25 @@ function markCounted(slug: string): void {
   } catch {
     // Nothing to do: the guard above already treats a failing store as counted.
   }
+}
+
+/**
+ * Records article_viewed for the funnel after the same five seconds. Unlike
+ * the counter below it doesn't need a database row, so it also covers an
+ * article shown from the copy built into the site.
+ */
+export function useArticleFunnelView(slug: string | null | undefined, enabled = true): void {
+  useEffect(() => {
+    if (!slug || !enabled) return;
+    let stopWaiting = () => {};
+    const timer = setTimeout(() => {
+      stopWaiting = recordFunnelEventOnConsent('article_viewed', { slug });
+    }, DWELL_MS);
+    return () => {
+      clearTimeout(timer);
+      stopWaiting();
+    };
+  }, [slug, enabled]);
 }
 
 /**

@@ -2,8 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { publicDb } from '@/integrations/supabase/public-client';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
-import { ExternalLink, Github, Rocket, TrendingUp } from 'lucide-react';
+import { ExternalLink, Github, TrendingUp } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 
 interface Venture {
@@ -43,7 +42,6 @@ const statusLabels = {
 const CurrentVentures = () => {
   const {
     data: ventures,
-    isLoading,
     isError,
     refetch,
   } = useQuery({
@@ -59,101 +57,64 @@ const CurrentVentures = () => {
     },
   });
 
-  if (isLoading) {
-    return (
-      <div
-        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
-        role="status"
-        aria-label="Loading ventures"
-      >
-        {[1, 2, 3].map((i) => (
-          <Card key={i} className="overflow-hidden">
-            <CardContent className="p-0">
-              {/* Screenshot placeholder */}
-              <Skeleton className="h-48 w-full" />
-              {/* Content */}
-              <div className="p-6 space-y-4">
-                <div className="flex items-start justify-between">
-                  <div className="space-y-2 flex-1">
-                    <Skeleton className="h-6 w-3/4" />
-                    <Skeleton className="h-4 w-1/2" />
-                  </div>
-                  <Skeleton className="w-10 h-10 rounded" />
-                </div>
-                <div className="space-y-2">
-                  <Skeleton className="h-4 w-full" />
-                  <Skeleton className="h-4 w-5/6" />
-                  <Skeleton className="h-4 w-4/5" />
-                </div>
-                {/* Tech stack placeholder */}
-                <div className="flex gap-2">
-                  <Skeleton className="h-6 w-16" />
-                  <Skeleton className="h-6 w-14" />
-                  <Skeleton className="h-6 w-18" />
-                </div>
-                {/* Buttons placeholder */}
-                <div className="flex gap-2 pt-2">
-                  <Skeleton className="h-9 flex-1" />
-                  <Skeleton className="h-9 w-10" />
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
-    );
-  }
-
-  if (isError) {
-    return (
-      <p className="py-8 text-center text-sm text-muted-foreground" role="alert">
-        Couldn't load this section.{' '}
-        <button
-          type="button"
-          onClick={() => refetch()}
-          className="font-medium text-primary underline underline-offset-4 hover:no-underline"
-        >
-          Retry
-        </button>
-      </p>
-    );
-  }
-
-  if (!ventures || ventures.length === 0) {
-    return (
-      <div className="text-center py-12">
-        <Rocket className="w-16 h-16 mx-auto mb-4 text-muted-foreground" />
-        <p className="text-lg text-muted-foreground">
-          Currently building exciting new platforms. Check back soon!
-        </p>
-      </div>
-    );
+  // No rows, or none yet: no heading and no placeholder, so an empty table
+  // leaves no trace on the page.
+  if (!isError && (!ventures || ventures.length === 0)) {
+    return null;
   }
 
   return (
-    <div className="space-y-8">
-      {/* Featured ventures in grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-        {ventures
-          .filter((v) => v.featured)
-          .map((venture) => (
-            <VentureCard key={venture.id} venture={venture} featured />
-          ))}
-      </div>
-
-      {/* Non-featured ventures in smaller grid */}
-      {ventures.filter((v) => !v.featured).length > 0 && (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {ventures
-            .filter((v) => !v.featured)
-            .map((venture) => (
-              <VentureCard key={venture.id} venture={venture} />
-            ))}
+    <section className="mobile-section mobile-container">
+      <div className="max-w-6xl mx-auto">
+        <div className="text-center mb-10 sm:mb-12">
+          <h2 className="mobile-heading-lg text-primary mb-4">Current Ventures</h2>
+          <p className="mobile-body text-muted-foreground max-w-3xl mx-auto">
+            Building 7 AI-powered SaaS platforms under Pearson Media LLC. Here's what I'm working on
+            right now.
+          </p>
         </div>
-      )}
-    </div>
+        {isError ? (
+          <p className="py-8 text-center text-sm text-muted-foreground" role="alert">
+            Couldn't load this section.{' '}
+            <button
+              type="button"
+              onClick={() => refetch()}
+              className="font-medium text-primary underline underline-offset-4 hover:no-underline"
+            >
+              Retry
+            </button>
+          </p>
+        ) : (
+          <VentureGrid ventures={ventures ?? []} />
+        )}
+      </div>
+    </section>
   );
 };
+
+const VentureGrid = ({ ventures }: { ventures: Venture[] }) => (
+  <div className="space-y-8">
+    {/* Featured ventures in grid */}
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+      {ventures
+        .filter((v) => v.featured)
+        .map((venture) => (
+          <VentureCard key={venture.id} venture={venture} featured />
+        ))}
+    </div>
+
+    {/* Non-featured ventures in smaller grid */}
+    {ventures.filter((v) => !v.featured).length > 0 && (
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {ventures
+          .filter((v) => !v.featured)
+          .map((venture) => (
+            <VentureCard key={venture.id} venture={venture} />
+          ))}
+      </div>
+    )}
+  </div>
+);
 
 const VentureCard = ({ venture, featured = false }: { venture: Venture; featured?: boolean }) => {
   return (

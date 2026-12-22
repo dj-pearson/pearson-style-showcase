@@ -18,6 +18,28 @@ export const POSITIONING_STATEMENT =
 export const THESIS =
   'Most AI CRM projects fail because they automate the reporting layer instead of the capture layer. Teams buy AI that summarises a pipeline nobody updated. Fix capture first — automate what the seller actually does between 8am and 6pm — and the forecasting AI gets clean data for free.';
 
+/**
+ * Team sizes the audit is for, inclusive at both ends. /book-audit offers a
+ * call inside this band and says why it does not outside it.
+ */
+export const AUDIT_SEAT_BAND = { min: 5, max: 50 } as const;
+
+export const isAuditSeatCount = (seats: number): boolean =>
+  seats >= AUDIT_SEAT_BAND.min && seats <= AUDIT_SEAT_BAND.max;
+
+/**
+ * CRM choices on the /book-audit form. The value is what audit_requests
+ * stores: lowercase letters, digits and hyphens.
+ */
+export const CRM_OPTIONS = [
+  { value: 'hubspot', label: 'HubSpot' },
+  { value: 'salesforce', label: 'Salesforce' },
+  { value: 'pipedrive', label: 'Pipedrive' },
+  { value: 'gohighlevel', label: 'GoHighLevel' },
+  { value: 'zoho', label: 'Zoho' },
+  { value: 'other', label: 'Another CRM' },
+] as const;
+
 export interface LadderRung {
   rung: number;
   name: string;
@@ -96,6 +118,9 @@ export interface AuditCheck {
   name: string;
   question: string;
 }
+
+/** The free self-serve version of the audit below. */
+export const SCORECARD_PATH = '/tools/crm-automation-scorecard';
 
 /**
  * The 12-Point CRM Automation Audit. Published openly on purpose: the scoring

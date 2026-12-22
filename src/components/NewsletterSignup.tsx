@@ -7,12 +7,16 @@ import { Loader2, Mail, ArrowRight, CheckCircle } from 'lucide-react';
 import { useAnalytics } from '@/components/Analytics';
 import { invokeEdgeFunction } from '@/lib/edge-functions';
 import { logger } from '@/lib/logger';
+import { NEWSLETTER_PITCH } from '@/lib/newsletter-pitch';
 import { validateEmail } from '@/lib/security';
 import { cn } from '@/lib/utils';
+import type { NewsletterSource } from '../../supabase/functions/_shared/newsletter-consent.ts';
 
 interface NewsletterSignupProps {
   /** Inline variant for the end of an article: no icon, smaller heading, less padding. */
   compact?: boolean;
+  /** Which form this is, stored with the subscriber. New values go in newsletter-consent.ts. */
+  source?: NewsletterSource;
 }
 
 type Result = { email: string; alreadySubscribed: boolean };
@@ -24,7 +28,7 @@ const INVALID_EMAIL = 'Please enter a valid email address';
  * react-hook-form + zod pulled a 24 KB gzipped form-vendor chunk onto that
  * page for a single email field.
  */
-const NewsletterSignup = ({ compact = false }: NewsletterSignupProps) => {
+const NewsletterSignup = ({ compact = false, source }: NewsletterSignupProps) => {
   const id = React.useId();
   const fieldId = `${id}-email`;
   const errorId = `${id}-email-error`;
@@ -50,7 +54,7 @@ const NewsletterSignup = ({ compact = false }: NewsletterSignupProps) => {
 
     try {
       const { data, error } = await invokeEdgeFunction('newsletter-signup', {
-        body: { email: valid },
+        body: { email: valid, ...(source && { source }) },
       });
 
       if (error) throw error;
@@ -107,11 +111,8 @@ const NewsletterSignup = ({ compact = false }: NewsletterSignupProps) => {
                   <Mail className="w-6 h-6 text-primary" aria-hidden="true" />
                 </div>
               )}
-              <h3 className={cn(heading, 'font-bold mb-2')}>The pipeline notes</h3>
-              <p className="text-muted-foreground">
-                One email when a new teardown or CRM automation guide goes up. What broke, why, and
-                the fix. No more than twice a month.
-              </p>
+              <h3 className={cn(heading, 'font-bold mb-2')}>{NEWSLETTER_PITCH.heading}</h3>
+              <p className="text-muted-foreground">{NEWSLETTER_PITCH.text}</p>
             </div>
 
             <form onSubmit={onSubmit} noValidate className="space-y-4">

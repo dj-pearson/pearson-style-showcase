@@ -99,9 +99,17 @@ These are automatically available to all Edge Functions when deployed to Supabas
 
 ### Email (Resend)
 
-| Variable     | Type   | Required     | Used By                                                   | Description                             |
-| ------------ | ------ | ------------ | --------------------------------------------------------- | --------------------------------------- |
-| `RESEND_API` | Secret | **Required** | `send-contact-email`, `newsletter-signup`, `health-check` | Resend API key for transactional emails |
+| Variable     | Type   | Required     | Used By                                                                    | Description                             |
+| ------------ | ------ | ------------ | -------------------------------------------------------------------------- | --------------------------------------- |
+| `RESEND_API` | Secret | **Required** | `send-contact-email`, `newsletter-signup`, `crm-scorecard`, `health-check` | Resend API key for transactional emails |
+
+### Newsletter
+
+| Variable                    | Type       | Required       | Used By                                                                                | Description                                                                               |
+| --------------------------- | ---------- | -------------- | -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `NEWSLETTER_TOKEN_SECRET`   | Secret     | **Required**   | `newsletter-signup`, `newsletter-confirm`, `newsletter-unsubscribe`, `newsletter-send` | Signs unsubscribe links. Changing it breaks the links in mail already sent.               |
+| `NEWSLETTER_POSTAL_ADDRESS` | Plain text | **Required**   | `newsletter-signup`, `newsletter-confirm`, `newsletter-send`                           | Physical address printed in newsletter email. Unset: no welcome email, issues or nurture. |
+| `NEWSLETTER_SEND_ENABLED`   | Plain text | Optional (off) | `newsletter-send`, `newsletter-confirm`                                                | Issues and the nurture sequence go out only when this is exactly `true`.                  |
 
 ### Email (Amazon SES SMTP)
 
@@ -243,6 +251,7 @@ supabase secrets set ALLOWED_ORIGIN=https://danpearson.net
 | `admin-auth`                  | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`                                                                                                           | `AMAZON_SMTP_*`                                                      |
 | `amazon-article-pipeline`     | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `LOVABLE_API_KEY`                                                                                        | `SERPAPI_KEY`, `GOOGLE_SEARCH_*`, `CLOUDFLARE_PAGES_DEPLOY_HOOK_URL` |
 | `ai-content-generator`        | `OPENAI_API`                                                                                                                                          |                                                                      |
+| `crm-scorecard`               | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `RESEND_API`                                                                                             | `CONTACT_FROM`, `NEWSLETTER_POSTAL_ADDRESS`                          |
 | `email-webhook-receiver`      | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`                                                                                                           |                                                                      |
 | `extract-from-url`            | `LOVABLE_API_KEY`                                                                                                                                     |                                                                      |
 | `generate-ai-article`         | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `LOVABLE_API_KEY`                                                                                        | `CLOUDFLARE_PAGES_DEPLOY_HOOK_URL`                                   |
@@ -257,13 +266,15 @@ supabase secrets set ALLOWED_ORIGIN=https://danpearson.net
 | `receive-email`               | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`                                                                                                           | `MAKE_WEBHOOK_SECRET`                                                |
 | `secure-vault`                | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `VAULT_ENCRYPTION_KEY`                                                                                   |                                                                      |
 | `send-article-webhook`        | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`                                                                                                           |                                                                      |
-| `send-contact-email`          | `RESEND_API`                                                                                                                                          |                                                                      |
+| `send-contact-email`          | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `RESEND_API`                                                                                             | `CONTACT_EMAIL`, `CONTACT_FROM`                                      |
 | `send-notification-email`     | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`                                                                                                           | `AMAZON_SMTP_*`                                                      |
 | `send-ticket-email`           | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`                                                                                                           | `AMAZON_SMTP_*` (or from mailbox config)                             |
 | `slack-test`                  | (none - webhook URL passed in request)                                                                                                                |                                                                      |
+| `submit-audit-request`        | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `RESEND_API`                                                                                             | `CONTACT_EMAIL`, `CONTACT_FROM`                                      |
 | `test-ai-model`               | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`                                                                                                           | Dynamic from `ai_model_configs`                                      |
 | `test-api-setup`              |                                                                                                                                                       | `SERPAPI_KEY`, `GOOGLE_SEARCH_*`, `LOVABLE_API_KEY`, `DATAFORSEO_*`  |
 | `track-affiliate-click`       | `SUPABASE_URL`, `SUPABASE_ANON_KEY`                                                                                                                   |                                                                      |
+| `track-event`                 | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`                                                                                                           | `ALLOWED_ORIGINS`                                                    |
 | `voice-run-now`               | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `VOICE_SERVICE_URL`, `VOICE_RUN_SECRET`                                                                  |                                                                      |
 | `voice-notify`                | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `AMAZON_SMTP_ENDPOINT`, `AMAZON_SMTP_USER_NAME`, `AMAZON_SMTP_PASSWORD`, `VOICE_NOTIFY_EMAIL` (optional) | Service role only. Recipient falls back to notification_settings.    |
 | `voice-test-webhook`          | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `VOICE_WEBHOOK_SECRET`                                                                                   |                                                                      |

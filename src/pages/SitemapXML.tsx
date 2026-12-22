@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { logger } from '@/lib/logger';
 import { publicDb } from '@/integrations/supabase/public-client';
 import { SEO_CONFIG, escapeXml, generateSlug } from '@/lib/seo';
-import { TOPIC_HUBS } from './TopicHub';
+import { isArticleIndexed, isListingIndexed } from '@/lib/indexing';
+import { TOPIC_HUBS, selectTopicArticles } from '@/lib/prerenderData';
 
 interface SitemapUrl {
   loc: string;
@@ -39,7 +40,9 @@ const SitemapXML = () => {
             .order('updated_at', { ascending: false }),
         ]);
 
-        const articles = articlesRes.data || [];
+        // Noindexed articles are left out here, so the categories, tags and
+        // authors derived below only cover archives with something to index.
+        const articles = (articlesRes.data || []).filter(isArticleIndexed);
         const projects = projectsRes.data || [];
         const aiTools = aiToolsRes.data || [];
 
@@ -79,6 +82,12 @@ const SitemapXML = () => {
             lastmod: aiTools[0]?.updated_at,
           },
           { path: '/connect', priority: '0.7', changefreq: 'monthly' as const },
+          { path: '/book-audit', priority: '0.8', changefreq: 'monthly' as const },
+          {
+            path: '/tools/crm-automation-scorecard',
+            priority: '0.8',
+            changefreq: 'monthly' as const,
+          },
           { path: '/faq', priority: '0.8', changefreq: 'weekly' as const },
           { path: '/topics', priority: '0.8', changefreq: 'weekly' as const },
           { path: '/accessibility', priority: '0.3', changefreq: 'yearly' as const },
@@ -97,7 +106,8 @@ const SitemapXML = () => {
         });
 
         // 1b. Topic Hub pages (programmatic SEO)
-        Object.keys(TOPIC_HUBS).forEach((topicSlug) => {
+        Object.entries(TOPIC_HUBS).forEach(([topicSlug, hub]) => {
+          if (!isListingIndexed(selectTopicArticles(articles, hub))) return;
           allUrls.push({
             loc: `${BASE_URL}/topics/${topicSlug}`,
             lastmod: currentDate,

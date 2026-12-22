@@ -648,3 +648,24 @@ tracking; health-check probe bounded.
 - Docker image built and run locally (proxy CA added only in a throwaway Dockerfile copy).
 - Root: lint 0 errors, typecheck clean, 735 tests passing.
 - Not reachable from the session: the Server repo (coord, hub voice file, hub Story Bank reader) and the five product sites (proxy refused them), so sources were tested on fixtures only.
+
+### Iteration - Live-site repairs and the lead funnel (US-122..124, LEAP-001..004, 007, 009)
+**Date**: 2026-12-22
+**Branch**: claude/charming-pascal-lg5h7j
+**Stories Completed**: 8; LEAP-004 is built but waits on the audience decision; US-125 is an operator story
+
+A deep dive compared the code with the live site, then eight build agents ran in two waves of
+worktrees with an independent review after each. Details are in each story's notes.
+
+Learned:
+- The 2026-11-17 baseline recorded older migrations as applied without checking. Run
+  scripts/sql/audit-schema-drift.sql before trusting the tracker.
+- This repo and its issues are public. Open security gaps go to the owner directly.
+- generate-ai-article and amazon-article-pipeline publish as Dan Pearson, so a byline does not
+  prove an article is his.
+- .husky/_ is missing in new git worktrees, so hooks do not run there. Run lint-staged by hand.
+
+#### Pending on the owner
+- Apply 20261221000101..000601 (numbers not reserved through coord), then deploy the functions
+  straight after. In the other order the contact and newsletter forms fail.
+- Run the drift audit before and after.

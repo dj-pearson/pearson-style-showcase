@@ -16,6 +16,7 @@ import { ArticleListSkeleton } from '@/components/skeletons';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import { SEO_CONFIG, getCanonicalUrl, generateSlug } from '@/lib/seo';
 import { validateUrlParam } from '@/lib/security';
+import { isListingIndexed } from '@/lib/indexing';
 import {
   TOPIC_HUBS,
   TOPIC_HUB_COLUMNS,
@@ -116,6 +117,7 @@ const TopicHub = () => {
         keywords={topicConfig.keywords.join(', ')}
         url={getCanonicalUrl(`/topics/${topic}`)}
         type="website"
+        noIndex={!!articles && !isListingIndexed(articles)}
       />
 
       {/* Breadcrumb Schema */}
@@ -264,9 +266,11 @@ const TopicHub = () => {
                               <h3 className="font-semibold line-clamp-2 hover:text-tech-cyan transition-colors">
                                 {article.title}
                               </h3>
-                              <p className="text-sm text-muted-foreground mt-1">
-                                {article.view_count || 0} views
-                              </p>
+                              {article.view_count != null && (
+                                <p className="text-sm text-muted-foreground mt-1">
+                                  {article.view_count} views
+                                </p>
+                              )}
                             </div>
                           </div>
                         </Link>

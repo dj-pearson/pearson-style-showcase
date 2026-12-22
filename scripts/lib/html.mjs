@@ -13,6 +13,7 @@
  *   ctx.nav                  PRERENDER_NAV classes from src/lib/prerender-classes.ts
  *   ctx.navLinks             [{ href, label }] for the header
  *   ctx.footerLinks          [{ href, label }] for the footer
+ *   ctx.robotsNoIndex        ROBOTS_NOINDEX from src/lib/indexing.ts
  *   ctx.year                 copyright year; defaults to the current one
  */
 
@@ -69,6 +70,7 @@ export function removeTag(html, attr, name) {
  * is { url, width?, height? }, and the dimensions are only emitted when known,
  * so an article's own image never claims to be 1200x630. The description is
  * cut the way SEO.tsx cuts it, so the head does not change when React mounts.
+ * `noIndex` writes the same robots value SEO.tsx writes for its noIndex prop.
  */
 export function applyHead(
   template,
@@ -92,7 +94,7 @@ export function applyHead(
   }
 
   html = setTag(html, 'name', 'description', summary);
-  if (noIndex) html = setTag(html, 'name', 'robots', 'noindex, follow');
+  if (noIndex) html = setTag(html, 'name', 'robots', ctx.robotsNoIndex);
   html = setTag(html, 'property', 'og:title', title);
   html = setTag(html, 'property', 'og:description', summary);
   html = setTag(html, 'property', 'og:type', type);
@@ -285,7 +287,7 @@ export function spaShellHtml(template, ctx) {
 // --- feed -----------------------------------------------------------------
 
 /**
- * dist/rss.xml from the pages that carry a `feed` entry, newest first.
+ * dist/rss.xml from the indexed pages that carry a `feed` entry, newest first.
  * Returns { xml, count }.
  *
  *   feed.site, feed.title, feed.description, feed.image, feed.author, feed.limit
@@ -296,7 +298,7 @@ export function buildFeed(pages, feed) {
   const now = feed.now ?? new Date();
   const feedTime = (page) => page.feed.published_iso || `${page.feed.published_at}T12:00:00Z`;
   const items = pages
-    .filter((page) => page.feed)
+    .filter((page) => page.feed && !page.noIndex)
     .sort((a, b) => new Date(feedTime(b)) - new Date(feedTime(a)))
     .slice(0, feed.limit)
     .map((page) => {

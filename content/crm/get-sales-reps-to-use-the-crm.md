@@ -2,6 +2,7 @@
 title: How to Get Sales Reps to Actually Use the CRM
 slug: get-sales-reps-to-use-the-crm
 category: CRM
+ctaKind: scorecard
 tags: ['CRM', 'CRM Automation', 'Sales Automation', 'Pipeline', 'RevOps']
 target_keyword: how to get sales reps to use the CRM
 seo_title: How to Get Sales Reps to Actually Use the CRM (Without Nagging)

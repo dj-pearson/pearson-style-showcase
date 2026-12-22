@@ -36,6 +36,7 @@ import {
   Globe,
   ChevronDown,
   Megaphone,
+  Inbox,
 } from 'lucide-react';
 import { useKeyboardShortcuts, KeyboardShortcut } from '@/hooks/useKeyboardShortcuts';
 import { KeyboardShortcutsHelp } from '@/components/admin/KeyboardShortcutsHelp';
@@ -85,6 +86,8 @@ const AmazonPipelineManager = lazy(() =>
 );
 const AnalyticsSettings = lazy(() => import('@/components/admin/AnalyticsSettings'));
 const SEOManager = lazy(() => import('@/components/admin/SEOManager'));
+const LeadsManager = lazy(() => import('@/components/admin/LeadsManager'));
+const FunnelReport = lazy(() => import('@/components/admin/FunnelReport'));
 const NewsletterManager = lazy(() => import('@/components/admin/NewsletterManager'));
 const WebhookSettings = lazy(() =>
   import('@/components/admin/WebhookSettings').then((m) => ({ default: m.WebhookSettings }))
@@ -331,6 +334,7 @@ const AdminDashboard = () => {
       id: 'operations',
       label: 'Operations',
       items: [
+        { id: 'leads', label: 'Leads', icon: Inbox },
         { id: 'amazon', label: 'Amazon Pipeline', icon: ShoppingCart },
         { id: 'traffic-watch', label: 'Traffic Watch', icon: Globe },
         { id: 'newsletter', label: 'Newsletter', icon: Mail },
@@ -666,6 +670,17 @@ const AdminDashboard = () => {
             <SectionErrorBoundary sectionName="Amazon Pipeline">
               <AmazonPipelineManager />
             </SectionErrorBoundary>
+          );
+        case 'leads':
+          return (
+            <div className="space-y-6">
+              <SectionErrorBoundary sectionName="Leads">
+                <LeadsManager />
+              </SectionErrorBoundary>
+              <SectionErrorBoundary sectionName="Funnel">
+                <FunnelReport />
+              </SectionErrorBoundary>
+            </div>
           );
         case 'newsletter':
           return (

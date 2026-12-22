@@ -112,6 +112,21 @@ components:
           description: Human-readable error message.
       required:
         - error
+    LeadStored:
+      type: object
+      properties:
+        success: { type: boolean }
+        notified: { type: boolean }
+    LeadAttribution:
+      type: object
+      properties:
+        landing_page: { type: string }
+        referrer: { type: string }
+        utm_source: { type: string }
+        utm_medium: { type: string }
+        utm_campaign: { type: string }
+        utm_term: { type: string }
+        utm_content: { type: string }
     SuccessFlag:
       type: object
       properties:
@@ -584,6 +599,41 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
 
+  /track-event:
+    post:
+      tags: [Utility]
+      operationId: trackEvent
+      summary: Record one funnel event
+      description: >-
+        Public; 120 per 10 minutes per address, 1024 bytes at most, and only from
+        an allowed Origin. The site calls it after analytics consent. Event names
+        and the properties each may carry are declared in
+        supabase/functions/_shared/funnel-events.ts; anything else is a 400.
+      security: []
+      requestBody:
+        required: true
+        content:
+          text/plain:
+            schema:
+              type: string
+              description: >-
+                JSON text with event, session_id (a random UUID) and optional
+                properties. Sent as text/plain to avoid a CORS preflight.
+            example: '{"event":"article_viewed","session_id":"4fa85f64-5717-4562-b3fc-2c963f66afa6","properties":{"slug":"what-crm-automation-costs"}}'
+      responses:
+        '204':
+          description: Event stored.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          description: The Origin is missing or not allowed.
+        '413':
+          description: The body is over 1024 bytes.
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          description: The event could not be stored.
+
   /process-accounting-document:
     post:
       tags: [Accounting]
@@ -638,8 +688,11 @@ paths:
     post:
       tags: [Notifications]
       operationId: sendContactEmail
-      summary: Send a contact-form email
-      description: Public; rate limited (3/hour). HTML fields are escaped server-side.
+      summary: Store a contact-form message and email it
+      description: >-
+        Public; rate limited (3/hour). The message is written to
+        contact_submissions before any email is sent; if it cannot be stored the
+        response is a 500. HTML fields are escaped server-side.
       security: []
       requestBody:
         required: true
@@ -652,6 +705,13 @@ paths:
                 email: { type: string, format: email, maxLength: 255 }
                 subject: { type: string, minLength: 3, maxLength: 200 }
                 message: { type: string, minLength: 10, maxLength: 5000 }
+                submission_id:
+                  type: string
+                  format: uuid
+                  description: Reused on a retry so the same message is stored once.
+                cta_id: { type: string }
+                referring_page: { type: string }
+                attribution: { $ref: '#/components/schemas/LeadAttribution' }
               required: [name, email, subject, message]
             example:
               name: Jane Doe
@@ -660,15 +720,131 @@ paths:
               message: I'd like to discuss an AI automation project.
       responses:
         '200':
-          description: Email sent.
+          description: Message stored. `notified` is false when the email failed.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/SuccessFlag'
+                $ref: '#/components/schemas/LeadStored'
         '400':
           $ref: '#/components/responses/BadRequest'
         '429':
           $ref: '#/components/responses/RateLimited'
+        '500':
+          description: The message could not be stored. Nothing was emailed.
+
+  /submit-audit-request:
+    post:
+      tags: [Notifications]
+      operationId: submitAuditRequest
+      summary: Store a CRM automation audit request and email it
+      description: >-
+        Public; rate limited (5/hour). Backs the /book-audit form. The answers are
+        written to audit_requests before the owner is emailed.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: { type: string, minLength: 2, maxLength: 100 }
+                email: { type: string, format: email, maxLength: 255 }
+                seat_count: { type: integer, minimum: 1 }
+                crm: { type: string, pattern: '^[a-z0-9-]{1,40}$' }
+                ladder_rung: { type: integer, minimum: 0 }
+                biggest_complaint: { type: string, minLength: 10, maxLength: 2000 }
+                scorecard_result_id: { type: string, nullable: true }
+                submission_id:
+                  type: string
+                  format: uuid
+                  description: Reused on a retry so the same request is stored once.
+                cta_id: { type: string }
+                referring_page: { type: string }
+                attribution: { $ref: '#/components/schemas/LeadAttribution' }
+              required: [name, email, seat_count, crm, ladder_rung, biggest_complaint]
+            example:
+              name: Jane Doe
+              email: jane@example.com
+              seat_count: 12
+              crm: hubspot
+              ladder_rung: 1
+              biggest_complaint: Reps update deal stages on Friday from memory.
+      responses:
+        '200':
+          description: Request stored. `notified` is false when the email failed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LeadStored'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          description: The request could not be stored. Nothing was emailed.
+
+  /crm-scorecard:
+    post:
+      tags: [Notifications]
+      operationId: crmScorecard
+      summary: Save, read or email a CRM Automation Scorecard result
+      description: >-
+        Public; rate limited per client (save 20/hour, read 60/minute, report
+        5/hour). Reports are also limited to 3 a day per address and 100 a day in
+        total. `save` scores the answers on the server and returns a random id.
+        `read` returns a result to anyone who has its id. `report` emails the
+        scored report for a saved result and is not newsletter consent.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                action: { type: string, enum: [save, read, report] }
+                answers:
+                  type: object
+                  description: For save. Check id to answer position, one per check.
+                  additionalProperties: { type: integer, minimum: 0 }
+                id: { type: string, format: uuid, description: For read. }
+                result_id: { type: string, format: uuid, description: For report. }
+                email: { type: string, format: email, description: For report. }
+              required: [action]
+            example: { action: read, id: 4fa85f64-5717-4562-b3fc-2c963f66afa6 }
+      responses:
+        '200':
+          description: save returns the id, read the answers and date, report `status` sent.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id: { type: string, format: uuid }
+                  answers:
+                    type: object
+                    additionalProperties: { type: integer }
+                  created_at: { type: string, format: date-time }
+                  status: { type: string, enum: [sent] }
+        '202':
+          description: The mail provider did not answer, so the report may or may not arrive.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string, enum: [unknown] }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          description: No result has that id.
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '502':
+          description: The report email was not accepted by the mail provider.
 
   /newsletter-signup:
     post:
@@ -685,8 +861,12 @@ paths:
               type: object
               properties:
                 email: { type: string, format: email }
+                source:
+                  type: string
+                  description: Which form the signup came from. An unlisted value is a 400.
+                  enum: [homepage, news, article, scorecard, calculator, book-audit]
               required: [email]
-            example: { email: subscriber@example.com }
+            example: { email: subscriber@example.com, source: article }
       responses:
         '200':
           description: Subscribed (or already subscribed).
@@ -696,6 +876,42 @@ paths:
                 $ref: '#/components/schemas/SuccessFlag'
         '400':
           $ref: '#/components/responses/BadRequest'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+
+  /newsletter-send:
+    post:
+      tags: [Notifications]
+      operationId: newsletterSend
+      summary: Test, send and stop newsletter issues; run the nurture sequence
+      description: >-
+        Admin JWT at aal2 for every action except tick, which takes the service
+        role key. Nothing is mailed unless NEWSLETTER_SEND_ENABLED is exactly
+        "true". start is refused unless this version was tested and
+        confirmed_count still matches the audience.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                action:
+                  type: string
+                  enum: [overview, audience, test, start, stop, continue, tick]
+                issue_id: { type: string, format: uuid }
+                content_hash: { type: string }
+                confirmed_count: { type: integer }
+                include_legacy: { type: boolean }
+              required: [action]
+            example: { action: overview }
+      responses:
+        '200':
+          description: Result of the action.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          description: Sending is off or not configured, or the issue can't start as asked.
         '429':
           $ref: '#/components/responses/RateLimited'
 

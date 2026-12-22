@@ -3,11 +3,15 @@
 // Article metadata without the bodies, for listing pages. Edit the markdown in
 // content/crm and regenerate.
 
+/** Allowed ctaKind values, from CTA_KINDS in scripts/lib/content.mjs. */
+export type CtaKind = 'scorecard' | 'calculator' | 'book-audit' | 'newsletter';
+
 export interface StaticArticleSummary {
   slug: string;
   title: string;
   excerpt: string;
   category: string;
+  ctaKind: CtaKind;
   tags: string[];
   author: string;
   read_time: string;
@@ -25,6 +29,7 @@ export const CRM_ARTICLE_INDEX: StaticArticleSummary[] = [
     "title": "Agentic CRM: What Actually Works Today",
     "excerpt": "Agentic CRM works today for narrow, bounded, reviewable tasks and fails predictably at everything else. The failures are almost never model failures; they are prerequisite failures. The capability map below shows which side of it a vendor demo sits on.",
     "category": "CRM",
+    "ctaKind": "book-audit",
     "tags": [
       "CRM",
       "CRM Automation",
@@ -55,6 +60,7 @@ export const CRM_ARTICLE_INDEX: StaticArticleSummary[] = [
     "title": "AI CRM Automation: The Complete 2026 Guide",
     "excerpt": "AI CRM automation means using language models and agents to do the CRM work people currently do by hand. The catch is sequence: teams that automate reporting before capture end up with better-looking dashboards built on the same bad data. This guide covers what works, in the order it works.",
     "category": "CRM",
+    "ctaKind": "scorecard",
     "tags": [
       "CRM",
       "CRM Automation",
@@ -85,6 +91,7 @@ export const CRM_ARTICLE_INDEX: StaticArticleSummary[] = [
     "title": "Automating Call Logging and Note Capture: A Build Teardown",
     "excerpt": "Call and meeting capture is the first path worth automating, and roughly a fifth of the work is the AI. This teardown covers the whole build: the extraction schema, the confidence thresholds, where the write-back lands, and the seven failure modes that decide whether it is still running next year.",
     "category": "CRM",
+    "ctaKind": "calculator",
     "tags": [
       "CRM",
       "CRM Automation",
@@ -115,6 +122,7 @@ export const CRM_ARTICLE_INDEX: StaticArticleSummary[] = [
     "title": "CRM Automation for Construction Companies",
     "excerpt": "Construction breaks generic CRM automation for three specific reasons: the pipeline unit is a bid, not a deal; the real system of record is the estimating software; and the relationships that decide who gets invited to bid live in inboxes nobody logs. The fix is automating capture around bids instead.",
     "category": "CRM",
+    "ctaKind": "book-audit",
     "tags": [
       "CRM",
       "CRM Automation",
@@ -145,6 +153,7 @@ export const CRM_ARTICLE_INDEX: StaticArticleSummary[] = [
     "title": "CRM Automation for Real Estate Teams",
     "excerpt": "Real estate teams automate the first five minutes and neglect the next eighteen months, which is where the money actually is. Speed to lead is a solved problem. A database of 4,000 contacts nobody knows anything about is not.",
     "category": "CRM",
+    "ctaKind": "book-audit",
     "tags": [
       "CRM",
       "CRM Automation",
@@ -175,6 +184,7 @@ export const CRM_ARTICLE_INDEX: StaticArticleSummary[] = [
     "title": "How to Get Sales Reps to Actually Use the CRM",
     "excerpt": "You do not get reps to use the CRM by asking harder. Every lever most teams reach for (mandatory fields, adoption dashboards, tying it to comp) makes the data worse, because none of them address the actual reason. The fix starts with why the CRM is empty.",
     "category": "CRM",
+    "ctaKind": "scorecard",
     "tags": [
       "CRM",
       "CRM Automation",
@@ -202,6 +212,7 @@ export const CRM_ARTICLE_INDEX: StaticArticleSummary[] = [
     "title": "How to Choose a CRM Automation Consultant (2026 Buyer Guide)",
     "excerpt": "Most teams hire the wrong type of provider for the problem they actually have. There are three kinds of CRM automation consultant, nine questions that tell you which one is in front of you, and a handful of answers worth walking away from.",
     "category": "CRM",
+    "ctaKind": "book-audit",
     "tags": [
       "CRM",
       "CRM Automation",
@@ -232,6 +243,7 @@ export const CRM_ARTICLE_INDEX: StaticArticleSummary[] = [
     "title": "HubSpot Breeze vs Salesforce Agentforce for Teams Under 50 Seats",
     "excerpt": "For most teams under 50 seats, HubSpot Breeze is the better buy. The more useful answer is that a third of the teams asking should not buy either yet. The real pricing arithmetic and an honest verdict on each follow.",
     "category": "CRM",
+    "ctaKind": "book-audit",
     "tags": [
       "CRM",
       "CRM Automation",
@@ -261,6 +273,7 @@ export const CRM_ARTICLE_INDEX: StaticArticleSummary[] = [
     "title": "The Pipeline Automation Ladder: A Maturity Model for CRM Automation",
     "excerpt": "Five rungs, from a CRM nobody updates to a revenue system that maintains itself. The load-bearing rule is that rung 2 cannot be skipped, and this is what each rung looks like from inside a real team.",
     "category": "CRM",
+    "ctaKind": "scorecard",
     "tags": [
       "CRM",
       "CRM Automation",
@@ -291,6 +304,7 @@ export const CRM_ARTICLE_INDEX: StaticArticleSummary[] = [
     "title": "What CRM Automation Actually Costs in 2026",
     "excerpt": "A first capture-layer build for a 20-seat team lands somewhere between $15,000 and $60,000 all-in for year one. The arithmetic behind that range splits into four buckets, and it sits next to a much larger number most teams already pay without seeing it on an invoice.",
     "category": "CRM",
+    "ctaKind": "calculator",
     "tags": [
       "CRM",
       "CRM Automation",
@@ -320,6 +334,7 @@ export const CRM_ARTICLE_INDEX: StaticArticleSummary[] = [
     "title": "Why AI CRM Projects Fail: Five Failure Modes",
     "excerpt": "Most AI CRM projects fail for a single reason: they automate the reporting layer instead of the capture layer. That root cause shows up as five recognisable failure modes. Here is how to tell which one you are in.",
     "category": "CRM",
+    "ctaKind": "scorecard",
     "tags": [
       "CRM",
       "CRM Automation",
@@ -349,6 +364,7 @@ export const CRM_ARTICLE_INDEX: StaticArticleSummary[] = [
     "title": "Zapier vs Make vs n8n for CRM Automation",
     "excerpt": "Start on Zapier, move to Make when the logic branches, run n8n when you need control over data and cost. The tool matters far less than most comparisons suggest. Error handling decides whether your automation survives a year.",
     "category": "CRM",
+    "ctaKind": "calculator",
     "tags": [
       "CRM",
       "CRM Automation",

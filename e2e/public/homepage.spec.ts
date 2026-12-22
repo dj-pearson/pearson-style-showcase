@@ -11,8 +11,25 @@ test.describe('Homepage', () => {
 
   test('featured content section loads', async ({ page }) => {
     await page.goto('/');
-    // The homepage renders its highlighted services/featured content statically.
-    await expect(page.getByRole('heading', { name: /Current Ventures/i })).toBeVisible();
+    // The homepage renders its thesis and framework statically.
+    await expect(
+      page.getByRole('heading', { name: /why most ai crm projects fail/i })
+    ).toBeVisible();
+  });
+
+  test('sections with no rows leave no heading or empty state', async ({ page }) => {
+    // The mockSupabase fixture answers every table with an empty list.
+    const requested = Promise.all(
+      ['ventures', 'case_studies'].map((table) => page.waitForResponse(`**/rest/v1/${table}?*`))
+    );
+    await page.goto('/');
+    await page.locator('#newsletter').scrollIntoViewIfNeeded();
+    await page.locator('#case-studies').scrollIntoViewIfNeeded();
+    await requested;
+    await expect(page.getByRole('heading', { name: /current ventures|case studies/i })).toHaveCount(
+      0
+    );
+    await expect(page.getByText(/check back soon/i)).toHaveCount(0);
   });
 
   test('navigation menu has all expected links', async ({ page }) => {
@@ -21,7 +38,7 @@ test.describe('Homepage', () => {
     await expect(nav).toBeVisible();
     // Mirrors navItems in src/components/Navigation.tsx. /ai-tools lives in the
     // footer rather than the primary nav and is covered by the footer test.
-    for (const path of ['/ai-crm-automation', '/projects', '/news', '/about', '/connect']) {
+    for (const path of ['/ai-crm-automation', '/projects', '/news', '/about', '/book-audit']) {
       await expect(nav.locator(`a[href="${path}"]`).first()).toHaveCount(1);
     }
   });

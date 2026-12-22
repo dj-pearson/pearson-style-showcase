@@ -5,7 +5,10 @@ const { rpc } = vi.hoisted(() => ({ rpc: vi.fn() }));
 vi.mock('@/integrations/supabase/client', () => ({ supabase: { rpc } }));
 vi.mock('@/integrations/supabase/public-client', () => import('@/test/mocks/public-client'));
 
-import { useArticleView } from '../useArticleView';
+const { recordFunnelEvent } = vi.hoisted(() => ({ recordFunnelEvent: vi.fn() }));
+vi.mock('@/lib/funnel-events', () => ({ recordFunnelEventOnConsent: recordFunnelEvent }));
+
+import { useArticleFunnelView, useArticleView } from '../useArticleView';
 
 describe('useArticleView', () => {
   beforeEach(() => {
@@ -63,5 +66,38 @@ describe('useArticleView', () => {
     rpc.mockResolvedValue({ error: { message: 'function does not exist' } });
     renderHook(() => useArticleView('crm-alpha'));
     await expect(vi.advanceTimersByTimeAsync(5000)).resolves.not.toThrow();
+  });
+});
+
+describe('useArticleFunnelView', () => {
+  const stopWaiting = vi.fn();
+  beforeEach(() => {
+    vi.useFakeTimers();
+    recordFunnelEvent.mockReset().mockReturnValue(stopWaiting);
+    stopWaiting.mockReset();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('records the slug after five seconds and stops waiting for consent on leaving', async () => {
+    const { unmount } = renderHook(() => useArticleFunnelView('crm-alpha'));
+    await vi.advanceTimersByTimeAsync(4999);
+    expect(recordFunnelEvent).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(recordFunnelEvent).toHaveBeenCalledExactlyOnceWith('article_viewed', {
+      slug: 'crm-alpha',
+    });
+    unmount();
+    expect(stopWaiting).toHaveBeenCalledOnce();
+  });
+
+  it('records nothing for a bounce, a missing slug or an article that did not load', async () => {
+    const { unmount } = renderHook(() => useArticleFunnelView('crm-alpha'));
+    renderHook(() => useArticleFunnelView(null));
+    renderHook(() => useArticleFunnelView('crm-beta', false));
+    unmount();
+    await vi.advanceTimersByTimeAsync(6000);
+    expect(recordFunnelEvent).not.toHaveBeenCalled();
   });
 });

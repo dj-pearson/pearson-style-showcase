@@ -12,6 +12,9 @@
  *
  * `titleInSource` covers pages whose layout appends " | Dan Pearson" itself
  * (LegalPageLayout), so the test can still find the literal in the page.
+ *
+ * `noIndex: true` gives a route a robots noindex and drops it from sitemap.xml
+ * and llms.txt. Set `noIndex` on the page's <SEO> as well; the test checks both.
  */
 
 export const STATIC_ROUTES = [
@@ -65,6 +68,32 @@ export const STATIC_ROUTES = [
       "$2,500 flat, two weeks, and the findings are yours whether or not you build with me. Tell me which CRM you're on and what your pipeline gets wrong.",
     schemaType: 'ContactPage',
     crumb: 'Connect',
+    sitemap: { priority: '0.8', changefreq: 'monthly' },
+  },
+  {
+    path: '/book-audit',
+    source: 'src/pages/BookAudit.tsx',
+    title: 'CRM Audit Intake: Four Questions, Then a Call | Dan Pearson',
+    description:
+      'Start a CRM automation audit: your seat count, your CRM, how much of the pipeline is automated today, and what it gets wrong. Then we set a time to talk.',
+    h1: 'Four questions, then we talk',
+    intro:
+      'I read your answers before the call, so it starts with your pipeline and skips the introductions.',
+    schemaType: 'ContactPage',
+    crumb: 'Book an audit',
+    sitemap: { priority: '0.8', changefreq: 'monthly' },
+  },
+  {
+    path: '/tools/crm-automation-scorecard',
+    source: 'src/pages/CrmScorecard.tsx',
+    title: 'Free CRM Automation Scorecard: Find Your Rung | Dan Pearson',
+    description:
+      "Answer twelve questions about your CRM and see which rung of the Pipeline Automation Ladder you're on, with the three fixes to make first. No email needed.",
+    h1: 'Score your own CRM',
+    intro:
+      'Twelve questions, the same twelve checks as my paid audit. You get your rung on the Pipeline Automation Ladder and the three fixes to make first, on this page, without giving an email address.',
+    schemaType: 'WebPage',
+    crumb: 'CRM Automation Scorecard',
     sitemap: { priority: '0.8', changefreq: 'monthly' },
   },
   {
@@ -199,8 +228,9 @@ export const NAV_LINKS = [
   { href: '/connect', label: 'Connect' },
 ];
 
-/** Footer links: the legal pages and the feed. */
+/** Footer links: the scorecard, the legal pages and the feed. */
 export const FOOTER_LINKS = [
+  { href: '/tools/crm-automation-scorecard', label: 'CRM Scorecard' },
   { href: '/privacy', label: 'Privacy' },
   { href: '/terms', label: 'Terms' },
   { href: '/cookies', label: 'Cookies' },

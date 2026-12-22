@@ -89,12 +89,18 @@ const PUBLIC_FUNCTIONS = new Set([
   // fetched anonymously and would 401 without this.
   'health-dashboard',
   'track-affiliate-click',
+  // Funnel events from visitors who accepted analytics.
+  'track-event',
   'newsletter-signup',
   // Opened from links in newsletter email; the one-click unsubscribe POST
   // comes straight from mail providers. Both check their own token.
   'newsletter-confirm',
   'newsletter-unsubscribe',
   'send-contact-email',
+  // The /book-audit intake form.
+  'submit-audit-request',
+  // The free scorecard: saves a result, reads one by its id, emails a report.
+  'crm-scorecard',
   'receive-email',
   'email-webhook-receiver',
 ]);
@@ -181,7 +187,8 @@ const FEATURE_ENV: Record<string, string[]> = {
     'AMAZON_SMTP_PASSWORD',
   ],
   'receive-email webhook': ['MAKE_WEBHOOK_SECRET'],
-  newsletter: ['NEWSLETTER_TOKEN_SECRET'],
+  // NEWSLETTER_SEND_ENABLED is left out on purpose: off is a valid setting.
+  newsletter: ['NEWSLETTER_TOKEN_SECRET', 'NEWSLETTER_POSTAL_ADDRESS'],
   'secure vault': ['VAULT_ENCRYPTION_KEY'],
   'oauth-proxy state': ['OAUTH_STATE_SECRET'],
   'AI (seeded Claude config)': ['CLAUDE_API_KEY'],
@@ -230,6 +237,8 @@ const BUILTIN_TIMEOUTS_MS: Record<string, number> = {
   'amazon-article-pipeline': 300_000,
   // run_due waits for the content pipelines above.
   'maintenance-runner': 600_000,
+  // One bounded batch: 40 seconds of sending plus a last 15 second request.
+  'newsletter-send': 120_000,
   // Single AI or vision calls with retries.
   'ai-content-generator': 150_000,
   'create-invoice-from-document': 150_000,

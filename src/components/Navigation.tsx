@@ -126,7 +126,7 @@ const Navigation = () => {
     { name: 'News', path: '/news' },
     { name: 'About', path: '/about' },
   ];
-  const ctaItem = { name: 'Book an audit', path: '/connect' };
+  const ctaItem = { name: 'Book an audit', path: '/book-audit' } as const;
 
   const isActive = (path: string) => location.pathname === path;
 

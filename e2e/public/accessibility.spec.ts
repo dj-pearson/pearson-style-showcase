@@ -18,6 +18,8 @@ const PUBLIC_PAGES = [
   '/news',
   '/projects',
   '/connect',
+  '/book-audit',
+  '/tools/crm-automation-scorecard',
   '/search',
   '/ai-crm-automation',
   '/topics/ai-crm-automation',
@@ -64,6 +66,16 @@ test.describe('Accessibility affordances', () => {
     await page.goto('/');
     await page.getByRole('button', { name: 'Open search' }).first().click();
     await expect(page.getByRole('combobox')).toBeVisible();
+    // Mid-fade, axe measures blended colours that nobody reads. Let the opening
+    // animation and the button's colour change finish; endless ones are skipped.
+    await page.evaluate(() =>
+      Promise.all(
+        document
+          .getAnimations()
+          .filter((a) => Number.isFinite(a.effect?.getComputedTiming().endTime))
+          .map((a) => a.finished.catch(() => undefined))
+      )
+    );
 
     const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
     const seriousOrCritical = results.violations.filter(
